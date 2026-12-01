@@ -6,7 +6,8 @@ These items are intentionally not marked complete until there is evidence.
 
 | Item | Current state | What is needed |
 |---|---|---|
-| OBS Windows runtime appearance | Not tested | Production-stage test in the user's OBS Studio |\n| Camera transparency/compositing | Camera frame background changed to transparent so a camera source beneath the overlay can show through | Confirm camera source alignment/crop in OBS; overlay does not capture a camera itself |
+| OBS Windows runtime appearance | Not tested | Production-stage test in the user's OBS Studio |
+| Camera transparency/compositing | Camera frame background changed to transparent so a camera source beneath the overlay can show through | Confirm camera source alignment/crop in OBS; overlay does not capture a camera itself |
 | Social Stream Ninja live chat | Source integration implemented; not connected to a real session | User's generated Social Stream Ninja session ID and, if enabled, session password |
 | YouTube/Facebook chat routing | Source filters implemented; not runtime verified | Confirm real YouTube and Facebook messages appear only in their respective panels |
 | Local image library | Loader and effects implemented; interval (30–1800 seconds) and effect selection configurable; no images bundled | User-owned/licensed image files in `assets/images/` and runtime test |
