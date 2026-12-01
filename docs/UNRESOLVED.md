@@ -14,7 +14,7 @@ These items are intentionally not marked complete until there is evidence.
 | RSS ticker | IGN Gaming + The Verge Tech feeds implemented through rss2json.com; scroll duration configurable from 10–180 seconds; `ticker=off` hides the ticker and skips feed fetching | Verify live responses, rate limits, cached fallback, and ticker readability over time |
 | Breaking News alert | Manual URL-triggered animation implemented with configurable 3–120 second duration or persistent mode | Runtime check of show/hide and animation timing |
 | General stream alert | URL-triggered alert with info/success/warning styles, timed dismissal, and reserved layout band implemented | Runtime check of placement, timing, and overlap with Breaking News |
-| Camera frame controls | URL controls implemented: hide camera, adjust width/height, change caption | Runtime validation in OBS; confirm sizing is visually suitable |
+| Camera frame and status controls | URL controls implemented: hide camera, adjust width/height, change caption; `status=off` hides only the ON AIR/clock strip | Runtime validation in OBS; confirm sizing and visibility are visually suitable |
 | Chat visibility controls | URL controls implemented: hide both chat panels or hide YouTube/Facebook individually; grid rebalances in source | Verify panel visibility and remaining layout in OBS for Gaming and Broadcast scenes |
 | Final Gaming/Broadcast composition | Configurable labels added; Broadcast center now has a decorative Gothic plaque and emblem | Complete visual refinement and verify both scenes in OBS |
 | Offline typography | Remote Google Fonts dependency removed; system serif fallback used | Inspect font rendering in target Windows OBS environment |
