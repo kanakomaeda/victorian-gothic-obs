@@ -14,7 +14,7 @@ These items are intentionally not marked complete until there is evidence.
 | Breaking News alert | Manual URL-triggered animation implemented with configurable 3–120 second duration or persistent mode | Runtime check of show/hide and animation timing |
 | General stream alert | URL-triggered alert with info/success/warning styles, timed dismissal, and reserved layout band implemented | Runtime check of placement, timing, and overlap with Breaking News |
 | Camera frame controls | URL controls implemented: hide camera, adjust width/height, change caption | Runtime validation in OBS; confirm sizing is visually suitable |
-| Final Gaming/Broadcast composition | Foundation refined; final visual pass not complete | Complete design refinement and verify both scenes in OBS |
+| Final Gaming/Broadcast composition | Foundation refined; configurable brand, ticker, gaming-frame, and broadcast-center labels added | Complete visual refinement and verify both scenes in OBS |
 | Offline typography | Remote Google Fonts dependency removed; system serif fallback used | Inspect font rendering in target Windows OBS environment |
 | Control/configuration workflow | URL parameters are the current configuration method | Decide whether an in-overlay settings workflow is needed; no separate installer/app is in scope |
 
