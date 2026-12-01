@@ -55,7 +55,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("ssnSession", app)
         self.assertIn("onlyfrom", app)
         self.assertIn("120000", app)
-        self.assertIn("300000", app)
+        self.assertIn("180001", app)
         self.assertIn("Alt+Shift+F", app)
 
     def test_no_installer_or_launcher_in_repository_source(self):
