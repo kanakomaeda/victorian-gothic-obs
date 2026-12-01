@@ -12,8 +12,10 @@ These items are intentionally not marked complete until there is evidence.
 | Local image library | Loader and effects implemented; no images bundled | User-owned/licensed image files in `assets/images/` and runtime test |
 | RSS ticker | IGN Gaming + The Verge Tech feeds implemented through rss2json.com | Verify live responses, rate limits, and cached fallback over time |
 | Breaking News alert | Manual URL-triggered animation implemented | Runtime check of show/hide and animation timing |
-| Camera frame controls | Current medium frame is styled; adjustable controls not implemented | Finalize desired sizing/position behavior during scene refinement |
-| Final Gaming/Broadcast composition | Foundation exists; final visual pass not complete | Complete design refinement and verify both scenes in OBS |
+| General stream alert | URL-triggered alert with info/success/warning styles and timed dismissal implemented | Runtime check of placement, timing, and overlap with Breaking News |
+| Camera frame controls | URL controls implemented: hide camera, adjust width/height, change caption | Runtime validation in OBS; confirm sizing is visually suitable |
+| Final Gaming/Broadcast composition | Foundation refined; final visual pass not complete | Complete design refinement and verify both scenes in OBS |
+| Offline typography | Remote Google Fonts dependency removed; system serif fallback used | Inspect font rendering in target Windows OBS environment |
 | Control/configuration workflow | URL parameters are the current configuration method | Decide whether an in-overlay settings workflow is needed; no separate installer/app is in scope |
 
 ## Fixed project constraints
