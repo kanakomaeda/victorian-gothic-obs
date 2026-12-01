@@ -150,3 +150,6 @@ body { color: #e8e0e1; font-family: var(--serif); }
 
 /* Explicitly allow URL configuration to remove the ticker from the composition. */
 .ticker[hidden] { display: none !important; }
+
+/* Optional removal of the ON AIR / clock strip without hiding the camera frame. */
+.status-panel[hidden] { display: none !important; }
