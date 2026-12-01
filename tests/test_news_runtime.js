@@ -98,15 +98,11 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.match(invalidCache.ticker.children[0].textContent, /Cached & safe/);
   assert.doesNotMatch(invalidCache.ticker.children[0].textContent, /Ignored source type|123/);
 
-  let timeoutSignal;
-  const stalled = await runNews('', [], async (_url, options) => {
-    timeoutSignal = options.signal;
-    return new Promise(() => {});
-  });
+  const stalled = await runNews('', [], async () => new Promise(() => {}));
   assert.equal(stalled.requestSignals.length, 2);
-  assert.equal(timeoutSignal.aborted, false);
+  assert.equal(stalled.requestSignals[0].aborted, false);
   stalled.timers[0].callback();
-  assert.equal(timeoutSignal.aborted, true, 'the request timeout aborts a stalled fetch');
+  assert.equal(stalled.requestSignals[0].aborted, true, 'the request timeout aborts a stalled fetch');
 
   const hidden = await runNews('?ticker=off');
   assert.equal(hidden.fetchCalls.length, 0);
