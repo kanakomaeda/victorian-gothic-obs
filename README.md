@@ -8,7 +8,7 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 
 - 1920 × 1080 transparent overlay canvas
 - Victorian Gothic styling: black, burgundy, antique silver, and crimson
-- Separate Gaming and Broadcast layouts
+- Separate Gaming and Broadcast layouts with higher-contrast chat headers and contained chat embeds
 - Transparent camera-frame window designed to let an OBS camera source beneath the overlay remain visible
 - Decorative frame, camera frame, chat panel areas, breaking-news banner, ticker, and on-air clock
 - URL parameters for selecting a scene, configuring camera/chat layout, and showing stream alerts
