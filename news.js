@@ -14,6 +14,7 @@
     { label: 'IGN GAMING', url: 'https://feeds.feedburner.com/ign/games-all' },
     { label: 'THE VERGE TECH', url: 'https://www.theverge.com/rss/tech/index.xml' }
   ];
+  const validSources = new Set(feeds.map(feed => feed.label));
   const cacheKey = 'victorian-gothic-news-cache-v1';
   const boundedNumber = (name, fallback, min, max) => {
     const raw = params.get(name);
@@ -30,8 +31,10 @@
   const readCache = () => {
     try {
       const value = JSON.parse(window.localStorage.getItem(cacheKey) || '[]');
-      return Array.isArray(value) ? value.filter(item => item && typeof item.title === 'string' && typeof item.source === 'string')
-        .slice(0, maxItems).map(item => ({ title: cleanTitle(item.title), source: item.source.slice(0, 40) })) : [];
+      return Array.isArray(value) ? value.filter(item =>
+        item && typeof item.title === 'string' && typeof item.source === 'string' &&
+        validSources.has(item.source)
+      ).slice(0, maxItems).map(item => ({ title: cleanTitle(item.title), source: item.source })) : [];
     } catch (_) { return []; }
   };
   const writeCache = items => {
