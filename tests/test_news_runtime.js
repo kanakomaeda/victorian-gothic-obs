@@ -5,6 +5,11 @@ const vm = require('node:vm');
 
 const newsSource = fs.readFileSync(path.join(__dirname, '..', 'news.js'), 'utf8');
 
+class MockAbortController {
+  constructor() { this.signal = { aborted: false }; }
+  abort() { this.signal.aborted = true; }
+}
+
 class MockElement {
   constructor() {
     this.textContent = '';
@@ -43,7 +48,7 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
     return fetchImpl(...args);
   };
   const context = {
-    document, window, URL, URLSearchParams, AbortController, fetch,
+    document, window, URL, URLSearchParams, AbortController: MockAbortController, fetch,
     Promise, Number, String, Array, Set, Math, JSON
   };
   vm.runInNewContext(newsSource, context, { filename: 'news.js' });
