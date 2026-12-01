@@ -321,7 +321,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIsNotNone(first_segment)
         self.assertIn("text-overflow: ellipsis", first_segment.group(1))
         self.assertIn("overflow: hidden", first_segment.group(1))
-        self.assertRegex(reduced_motion, r"\.ticker-track span:not\(\:first-child\\)\s*\{\s*display:\s*none")
+        self.assertRegex(reduced_motion, r"\.ticker-track span:not\(:first-child\)\s*\{\s*display:\s*none")
 
     def test_camera_caption_parameter_is_trimmed_and_bounded(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
