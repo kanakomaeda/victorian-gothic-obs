@@ -6,13 +6,13 @@ These items are intentionally not marked complete until there is evidence.
 
 | Item | Current state | What is needed |
 |---|---|---|
-| OBS Windows runtime appearance | Not tested | Production-stage test in the user's OBS Studio |
+| OBS Windows runtime appearance | Not tested | Production-stage test in the user's OBS Studio |\n| Camera transparency/compositing | Camera frame background changed to transparent so a camera source beneath the overlay can show through | Confirm camera source alignment/crop in OBS; overlay does not capture a camera itself |
 | Social Stream Ninja live chat | Source integration implemented; not connected to a real session | User's generated Social Stream Ninja session ID and, if enabled, session password |
 | YouTube/Facebook chat routing | Source filters implemented; not runtime verified | Confirm real YouTube and Facebook messages appear only in their respective panels |
 | Local image library | Loader and effects implemented; no images bundled | User-owned/licensed image files in `assets/images/` and runtime test |
 | RSS ticker | IGN Gaming + The Verge Tech feeds implemented through rss2json.com | Verify live responses, rate limits, and cached fallback over time |
 | Breaking News alert | Manual URL-triggered animation implemented | Runtime check of show/hide and animation timing |
-| General stream alert | URL-triggered alert with info/success/warning styles and timed dismissal implemented | Runtime check of placement, timing, and overlap with Breaking News |
+| General stream alert | URL-triggered alert with info/success/warning styles, timed dismissal, and reserved layout band implemented | Runtime check of placement, timing, and overlap with Breaking News |
 | Camera frame controls | URL controls implemented: hide camera, adjust width/height, change caption | Runtime validation in OBS; confirm sizing is visually suitable |
 | Final Gaming/Broadcast composition | Foundation refined; final visual pass not complete | Complete design refinement and verify both scenes in OBS |
 | Offline typography | Remote Google Fonts dependency removed; system serif fallback used | Inspect font rendering in target Windows OBS environment |
