@@ -93,6 +93,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("rss2json.com", news)
         self.assertIn("refreshMinutes", news)
         self.assertIn("localStorage", news)
+        self.assertIn("requestTimeoutMs = 12000", news)
+        self.assertIn("controller.abort()", news)
+        self.assertIn("if (refreshInProgress) return", news)
+        self.assertIn("refreshInProgress = false", news)
 
     def test_app_dom_id_references_exist_in_both_scenes(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
