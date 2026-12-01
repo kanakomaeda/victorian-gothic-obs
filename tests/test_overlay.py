@@ -84,6 +84,16 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("refreshMinutes", news)
         self.assertIn("localStorage", news)
 
+    def test_app_dom_id_references_exist_in_both_scenes(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        referenced_ids = set(re.findall(r"getElementById\\(['\"]([^'\"]+)['\"]\\)", app))
+        self.assertTrue(referenced_ids)
+        for filename in ("index.html", "broadcast.html"):
+            parser = OverlayParser()
+            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
+            missing = referenced_ids - parser.ids
+            self.assertFalse(missing, f"{filename} is missing app.js targets: {sorted(missing)}")
+
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
         for filename in ("index.html", "broadcast.html", "app.js", "news.js", "styles.css"):
