@@ -9,11 +9,15 @@ class OverlayParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids = set()
+        self.duplicate_ids = set()
         self.assets = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if attrs.get("id"):
-            self.ids.add(attrs["id"])
+            element_id = attrs["id"]
+            if element_id in self.ids:
+                self.duplicate_ids.add(element_id)
+            self.ids.add(element_id)
         for key in ("src", "href"):
             value = attrs.get(key, "")
             if value and not value.startswith(("http://", "https://", "#", "data:")):
@@ -104,6 +108,13 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("Keep the abort timer active through body download and JSON parsing", news)
         self.assertIn(".slice(0, 160)", news)
         self.assertIn("typeof item.title === 'string'", news)
+
+    def test_scene_documents_do_not_duplicate_dom_ids(self):
+        for filename in ("index.html", "broadcast.html"):
+            parser = OverlayParser()
+            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
+            self.assertFalse(parser.duplicate_ids,
+                             f"{filename} contains duplicate DOM ids: {sorted(parser.duplicate_ids)}")
 
     def test_gaming_and_broadcast_scenes_keep_matching_dom_ids(self):
         scene_ids = {}
