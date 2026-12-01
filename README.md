@@ -51,7 +51,7 @@ Optional URL parameters:
 - `ticker=YOUR%20TICKER%20TEXT`
 - `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
 - `images=assets/images/one.png,assets/images/two.jpg` for local image flashes
-- `flashes=off` disables automatic image flashes
+- `flashes=off` disables automatic image flashes\n- `flashMinSeconds=120` and `flashMaxSeconds=300` set the random image-flash interval (30–1800 seconds; defaults to 2–5 minutes)\n- `flashEffects=fade,glitch` chooses allowed effects; valid values are `fade`, `flash`, and `glitch`
 - `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner
 - `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
 
@@ -66,7 +66,7 @@ This is the first visual foundation, not a production-complete overlay. Social S
 3. Camera frame and layout controls
 4. Social Stream Ninja chat integration (implemented: pass your shared session with `ssnSession`; optional `ssnPassword`; YouTube/Facebook are filtered separately)
 5. Gaming and Technology RSS ticker (IGN Gaming + The Verge Tech), source attribution, duplicate-title filtering, local cache, default five-minute refresh
-6. Local image library via `?images=path1,path2`; automatic random 2–5 minute fade/flash/glitch effects; disable with `flashes=off`; manual flash via OBS Browser Source Interact → Alt+Shift+F
+6. Local image library via `?images=path1,path2`; automatic random 2–5 minute fade/flash/glitch effects (configurable interval and effect selection); disable with `flashes=off`; manual flash via OBS Browser Source Interact → Alt+Shift+F
 7. Control panel and persistent settings
 8. Package the overlay files for direct OBS Browser Source use (no installer)
 9. Production checks and user-led runtime test in OBS Studio
