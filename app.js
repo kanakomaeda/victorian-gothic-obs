@@ -88,9 +88,18 @@
   const imageList = imageParam ? imageParam.split(',').map(v => v.trim()).filter(Boolean).slice(0, 40) : [];
   const flashLayer = document.getElementById('flashLayer');
   const flashImage = document.getElementById('flashImage');
-  let flashTimer = null;
   let lastImage = -1;
   const flashEnabled = imageList.length > 0 && params.get('flashes') !== 'off';
+  const flashMinSeconds = boundedNumber('flashMinSeconds', 120, 30, 1800);
+  const flashMaxSeconds = Math.max(
+    flashMinSeconds,
+    boundedNumber('flashMaxSeconds', 300, 30, 1800)
+  );
+  const flashEffectsParam = params.get('flashEffects');
+  const allowedFlashEffects = ['fade', 'flash', 'glitch'];
+  const flashEffects = flashEffectsParam
+    ? flashEffectsParam.split(',').map(value => value.trim()).filter(value => allowedFlashEffects.includes(value))
+    : allowedFlashEffects;
   const pickImage = () => {
     if (imageList.length === 1) return 0;
     let next = Math.floor(Math.random() * imageList.length);
@@ -105,7 +114,7 @@
     try { resolved = new URL(source, document.baseURI); } catch (_) { return; }
     if (!['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
     flashImage.onload = () => {
-      const effects = ['fade', 'flash', 'glitch'];
+      const effects = flashEffects.length ? flashEffects : ['fade'];
       const effect = effects[Math.floor(Math.random() * effects.length)];
       flashLayer.dataset.effect = effect;
       flashLayer.classList.remove('is-active');
@@ -118,8 +127,9 @@
   };
   const scheduleFlash = () => {
     if (!flashEnabled) return;
-    const delay = 120000 + Math.floor(Math.random() * 180001);
-    flashTimer = window.setTimeout(() => {
+    const rangeMs = (flashMaxSeconds - flashMinSeconds) * 1000;
+    const delay = flashMinSeconds * 1000 + Math.floor(Math.random() * (rangeMs + 1));
+    window.setTimeout(() => {
       triggerFlash();
       scheduleFlash();
     }, delay);
