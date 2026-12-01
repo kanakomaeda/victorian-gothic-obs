@@ -56,6 +56,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("cameraHeight", app)
         self.assertIn("cameraWidth", app)
         self.assertIn("cameraColumn.hidden", app)
+        self.assertIn("camera-hidden", app)
         self.assertIn("alertSeconds", app)
         self.assertIn("streamAlert", app)
         self.assertIn("onlyfrom", app)
