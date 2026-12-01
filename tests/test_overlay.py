@@ -120,7 +120,8 @@ class OverlayFoundationTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/overlay-checks.yml").read_text(encoding="utf-8")
         self.assertIn("actions/checkout@v7.0.1", workflow)
         self.assertIn("actions/setup-python@v7.1.0", workflow)
-\n    def test_no_installer_or_launcher_in_repository_source(self):
+
+    def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
         for filename in ("index.html", "broadcast.html", "app.js", "news.js", "styles.css"):
             source = (ROOT / filename).read_text(encoding="utf-8").lower()
