@@ -253,7 +253,7 @@ class OverlayFoundationTests(unittest.TestCase):
         status = declarations(".status-panel")
         self.assertIn("flex: 0 0 48px", status)
         self.assertIn("overflow: hidden", status)
-        for selector in (".overlay.camera-hidden .stage", ".overlay.chat-hidden .stage", ".overlay[data-scene=\\"broadcast\\"].chat-hidden .stage"):
+        for selector in (".overlay.camera-hidden .stage", ".overlay.chat-hidden .stage", '.overlay[data-scene="broadcast"].chat-hidden .stage'):
             self.assertIn("minmax(0,", declarations(selector))
 
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
