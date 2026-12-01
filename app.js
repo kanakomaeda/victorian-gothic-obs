@@ -1,9 +1,9 @@
 (() => {
   'use strict';
   const params = new URLSearchParams(window.location.search);
-  const scene = params.get('scene') || document.getElementById('overlay').dataset.scene || 'gaming';
   const root = document.getElementById('overlay');
-  root.dataset.scene = scene;
+  const scene = params.get('scene') || root.dataset.scene || 'gaming';
+  root.dataset.scene = scene === 'broadcast' ? 'broadcast' : 'gaming';
 
   const clock = document.getElementById('clock');
   const updateClock = () => {
@@ -16,11 +16,87 @@
 
   const headline = params.get('headline');
   if (headline) document.getElementById('breakingCopy').textContent = headline;
-
   const ticker = params.get('ticker');
   if (ticker) document.getElementById('tickerTrack').textContent = ticker;
 
-  document.title = scene === 'gaming'
+  // Social Stream Ninja: one shared session, two platform-filtered dock views.
+  const session = params.get('ssnSession');
+  const password = params.get('ssnPassword');
+  if (session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
+    const makeDockUrl = platform => {
+      const url = new URL('https://socialstream.ninja/dock.html');
+      url.searchParams.set('session', session);
+      url.searchParams.set('onlyfrom', platform);
+      url.searchParams.set('hidemenu', '');
+      url.searchParams.set('darkmode', '');
+      if (password) url.searchParams.set('password', password);
+      return url.href;
+    };
+    [['youtubeChat', 'youtube'], ['facebookChat', 'facebook']].forEach(([id, platform]) => {
+      const panel = document.getElementById(id);
+      panel.replaceChildren();
+      const frame = document.createElement('iframe');
+      frame.title = platform + ' live chat';
+      frame.loading = 'eager';
+      frame.referrerPolicy = 'no-referrer';
+      frame.allow = 'autoplay';
+      frame.src = makeDockUrl(platform);
+      panel.append(frame);
+    });
+  }
+
+  // Local image library. Pass a comma-separated list of relative image paths in ?images=...
+  const imageParam = params.get('images');
+  const imageList = imageParam ? imageParam.split(',').map(v => v.trim()).filter(Boolean).slice(0, 40) : [];
+  const flashLayer = document.getElementById('flashLayer');
+  const flashImage = document.getElementById('flashImage');
+  let flashTimer = null;
+  let lastImage = -1;
+  const flashEnabled = imageList.length > 0 && params.get('flashes') !== 'off';
+  const pickImage = () => {
+    if (imageList.length === 1) return 0;
+    let next = Math.floor(Math.random() * imageList.length);
+    if (next === lastImage) next = (next + 1) % imageList.length;
+    lastImage = next;
+    return next;
+  };
+  const triggerFlash = () => {
+    if (!imageList.length) return;
+    const source = imageList[pickImage()];
+    let resolved;
+    try { resolved = new URL(source, document.baseURI); } catch (_) { return; }
+    if (!['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
+    flashImage.onload = () => {
+      const effects = ['fade', 'flash', 'glitch'];
+      const effect = effects[Math.floor(Math.random() * effects.length)];
+      flashLayer.dataset.effect = effect;
+      flashLayer.classList.remove('is-active');
+      void flashLayer.offsetWidth;
+      flashLayer.classList.add('is-active');
+      window.setTimeout(() => flashLayer.classList.remove('is-active'), 2800);
+    };
+    flashImage.onerror = () => flashLayer.classList.remove('is-active');
+    flashImage.src = resolved.href;
+  };
+  const scheduleFlash = () => {
+    if (!flashEnabled) return;
+    const delay = 120000 + Math.floor(Math.random() * 180001);
+    flashTimer = window.setTimeout(() => {
+      triggerFlash();
+      scheduleFlash();
+    }, delay);
+  };
+  if (flashEnabled) scheduleFlash();
+
+  // In OBS, use Sources > right-click Browser Source > Interact, then Alt+Shift+F.
+  window.addEventListener('keydown', event => {
+    if (event.altKey && event.shiftKey && event.code === 'KeyF') {
+      event.preventDefault();
+      triggerFlash();
+    }
+  });
+
+  document.title = root.dataset.scene === 'gaming'
     ? 'Victorian Gothic — Gaming Scene'
     : 'Victorian Gothic — Broadcast Studio';
 })();
