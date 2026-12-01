@@ -37,7 +37,7 @@ For the Broadcast layout, select `broadcast.html` as the Browser Source's local 
 3. Open the generated Main chat overlay / control dock link and copy the session ID from its `session=` value.
 4. Add that value as `ssnSession` in the local overlay URL. If your session uses a password, also add `ssnPassword`.
    Treat the complete URL containing `ssnPassword` as sensitive: it is visible in OBS Browser Source properties, so do not share screenshots or logs that expose it.
-5. Keep the Social Stream Ninja capture sources active while streaming. The overlay filters the shared session into separate YouTube and Facebook panels.
+5. Keep the Social Stream Ninja capture sources active while streaming. The overlay filters the shared session into separate YouTube and Facebook panels and skips loading any panel hidden by URL settings.
 
 See the [Social Stream Ninja OBS guide](https://socialstream.ninja/docs/obs-quick-start) and [platform-filtered overlays guide](https://socialstream.ninja/docs/multiple-overlays-guide).
 
