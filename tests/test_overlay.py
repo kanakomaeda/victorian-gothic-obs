@@ -64,7 +64,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
-        for filename in ("index.html", "broadcast.html", "app.js", "styles.css"):
+        for filename in ("index.html", "broadcast.html", "app.js", "news.js", "styles.css"):
             source = (ROOT / filename).read_text(encoding="utf-8").lower()
             for term in forbidden:
                 self.assertNotIn(term, source)
