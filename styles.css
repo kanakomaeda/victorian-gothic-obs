@@ -174,5 +174,5 @@ body { color: #e8e0e1; font-family: var(--serif); }
     visibility: visible;
     transform: none;
   }
-  .flash-layer.is-active { visibility: hidden !important; }
+  .flash-layer.is-active { animation: none !important; opacity: 0 !important; visibility: hidden !important; }
 }
