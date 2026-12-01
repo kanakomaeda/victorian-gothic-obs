@@ -45,6 +45,7 @@ See the [Social Stream Ninja OBS guide](https://socialstream.ninja/docs/obs-quic
 
 Optional URL parameters:
 - `camera=off` hides the camera column
+- `chat=off` hides both chat panels; `youtube=off` or `facebook=off` hides only the selected platform panel
 - `cameraWidth=330`, `chatWidth=300`, and `cameraHeight=270` adjust layout dimensions (values are safely clamped)
 - `cameraLabel=YOUR%20LABEL` changes the camera frame caption
 - `alert=YOUR%20MESSAGE` shows a general live alert; optional `alertType=info|success|warning` and `alertSeconds=10` (3–60 seconds). While visible, the layout shifts down to reserve an alert band.
