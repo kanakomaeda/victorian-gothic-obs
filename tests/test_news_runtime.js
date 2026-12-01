@@ -1,0 +1,95 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const newsSource = fs.readFileSync(path.join(__dirname, '..', 'news.js'), 'utf8');
+
+class MockElement {
+  constructor() {
+    this.textContent = '';
+    this.children = [];
+    this.style = {};
+  }
+  replaceChildren(...items) { this.children = [...items]; }
+  append(item) { this.children.push(item); }
+}
+
+async function runNews(search, cachedItems = [], fetchImpl = async () => { throw new Error('Unexpected fetch'); }) {
+  const ticker = new MockElement();
+  const storage = new Map([['victorian-gothic-news-cache-v1', JSON.stringify(cachedItems)]]);
+  const fetchCalls = [];
+  const timers = [];
+  const intervals = [];
+  const document = {
+    getElementById(id) { assert.equal(id, 'tickerTrack'); return ticker; },
+    createElement(tag) { assert.equal(tag, 'span'); return new MockElement(); }
+  };
+  const window = {
+    location: { search },
+    localStorage: {
+      getItem(key) { return storage.get(key) ?? null; },
+      setItem(key, value) { storage.set(key, value); }
+    },
+    setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
+    clearTimeout() {},
+    setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; }
+  };
+  const fetch = (...args) => {
+    fetchCalls.push(args[0]);
+    return fetchImpl(...args);
+  };
+  const context = {
+    document, window, URL, URLSearchParams, AbortController, fetch,
+    Promise, Number, String, Array, Set, Math, JSON
+  };
+  vm.runInNewContext(newsSource, context, { filename: 'news.js' });
+  await new Promise(resolve => setImmediate(resolve));
+  return { ticker, storage, fetchCalls, timers, intervals };
+}
+
+(async () => {
+  const cached = [
+    { title: 'Cached IGN title', source: 'IGN GAMING' },
+    { title: 'Cached Verge &amp; update &#8217;', source: 'THE VERGE TECH' }
+  ];
+  const env = await runNews('', cached, async url => {
+    const feedUrl = new URL(url).searchParams.get('rss_url');
+    if (feedUrl.includes('ign')) {
+      return {
+        ok: true,
+        async json() {
+          return {
+            status: 'ok',
+            items: [{ title: 'Fresh &amp; improved &#8217; headline' }]
+          };
+        }
+      };
+    }
+    throw new Error('The Verge feed is temporarily unavailable');
+  });
+
+  assert.equal(env.fetchCalls.length, 2);
+  assert.equal(env.ticker.children.length, 2);
+  const line = env.ticker.children[0].textContent;
+  assert.equal(env.ticker.children[1].textContent, line);
+  assert.match(line, /Fresh & improved ’ headline/);
+  assert.match(line, /Cached Verge & update ’/);
+  assert.doesNotMatch(line, /Cached IGN title/);
+  assert.equal(env.ticker.style.animationDuration, '34s');
+  const saved = JSON.parse(env.storage.get('victorian-gothic-news-cache-v1'));
+  assert.ok(saved.some(item => item.source === 'THE VERGE TECH' && item.title === 'Cached Verge & update ’'));
+
+  const hidden = await runNews('?ticker=off');
+  assert.equal(hidden.fetchCalls.length, 0);
+  assert.equal(hidden.ticker.children.length, 0);
+
+  const manual = await runNews('?ticker=Custom%20headline');
+  assert.equal(manual.fetchCalls.length, 0);
+  assert.equal(manual.ticker.children.length, 0);
+
+  console.log('RSS ticker runtime smoke tests passed.');
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
