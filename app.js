@@ -140,7 +140,10 @@
   const flashLayer = document.getElementById('flashLayer');
   const flashImage = document.getElementById('flashImage');
   let lastImage = -1;
-  const flashEnabled = imageList.length > 0 && params.get('flashes') !== 'off';
+  // Respect the operating-system preference before scheduling or loading visual flashes.
+  const reduceMotion = typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flashEnabled = imageList.length > 0 && params.get('flashes') !== 'off' && !reduceMotion;
   const flashMinSeconds = boundedNumber('flashMinSeconds', 120, 30, 1800);
   const flashMaxSeconds = Math.max(
     flashMinSeconds,
@@ -161,7 +164,7 @@
   let flashRequestId = 0;
   let flashResetTimer = null;
   const triggerFlash = () => {
-    if (!imageList.length) return;
+    if (!imageList.length || reduceMotion) return;
     const source = imageList[pickImage()];
     let resolved;
     try { resolved = new URL(source, document.baseURI); } catch (_) { return; }
