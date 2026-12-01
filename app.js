@@ -23,7 +23,8 @@
   setLabel('.ticker-title', 'tickerLabel', 'THE GOTHIC GAZETTE', 32);
   setLabel('.game-window-label', 'gameLabel', 'THE MAIN ATTRACTION', 40);
   const centerLabel = params.get('centerLabel');
-  root.dataset.centerLabel = centerLabel && centerLabel.trim() ? centerLabel.trim().slice(0, 48) : 'THE BROADCAST SALON';
+  const stage = document.querySelector('.stage');
+  stage.dataset.centerLabel = centerLabel && centerLabel.trim() ? centerLabel.trim().slice(0, 48) : 'THE BROADCAST SALON';
 
   const cameraColumn = document.querySelector('.camera-column');
   if (params.get('camera') === 'off') {
