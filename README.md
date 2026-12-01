@@ -102,3 +102,6 @@ Append `?ticker=off` to the overlay URL to hide the ticker entirely. This also p
 ### Optional status strip visibility
 
 Append `?status=off` to hide only the ON AIR indicator and clock while keeping the camera frame visible. Remove the parameter to restore the status strip. This works with both Gaming and Broadcast scenes.
+
+
+The ticker duplicates its text segment so the horizontal scroll loops continuously without a visible reset gap.
