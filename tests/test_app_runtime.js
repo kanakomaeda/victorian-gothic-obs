@@ -193,6 +193,31 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
+  const env = createEnvironment(
+    '?ssnSession=' + 'A'.repeat(128) +
+    '&ssnPassword=' + encodeURIComponent('a&b=c?#/%')
+  );
+  const youtube = env.elements.youtubeChat.children[0];
+  const facebook = env.elements.facebookChat.children[0];
+  assert.ok(youtube && facebook, 'a session ID at the 128-character upper boundary is accepted');
+  assert.equal(new URL(youtube.src).origin, 'https://socialstream.ninja',
+               'chat iframe origin must remain pinned to the trusted service');
+  assert.equal(new URL(youtube.src).searchParams.get('session'), 'A'.repeat(128));
+  assert.equal(new URL(youtube.src).searchParams.get('password'), 'a&b=c?#/%',
+               'reserved password characters must remain a single encoded query value');
+}
+
+{
+  for (const session of ['ab', 'A'.repeat(129), 'bad session', 'abc&session=attacker']) {
+    const env = createEnvironment('?ssnSession=' + encodeURIComponent(session));
+    assert.equal(env.elements.youtubeChat.children.length, 0,
+                 'invalid session IDs must not create a YouTube iframe');
+    assert.equal(env.elements.facebookChat.children.length, 0,
+                 'invalid session IDs must not create a Facebook iframe');
+  }
+}
+
+{
   const env = createEnvironment('?ssnSession=abc_123&chat=off');
   assert.equal(env.elements.youtubeChat.children.length, 0,
                'hidden YouTube panel must not load an external iframe');

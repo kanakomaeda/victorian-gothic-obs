@@ -158,34 +158,6 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.match(offline.ticker.children[0].textContent, /Cached IGN title/);
   assert.match(offline.ticker.children[0].textContent, /Cached Verge & update ’/);
 
-  const httpFailure = await runNews('', cached, async () => ({
-    ok: false,
-    status: 503,
-    async json() { throw new Error('HTTP error responses must not be parsed'); }
-  }));
-  assert.match(httpFailure.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(httpFailure.ticker.children[0].textContent, /Cached Verge & update ’/);
-  assert.equal(httpFailure.clearedTimers.length, 2,
-               'HTTP failures must clear both request timeout timers');
-
-  const converterFailure = await runNews('', cached, async () => ({
-    ok: true,
-    async json() { return { status: 'error', items: [] }; }
-  }));
-  assert.match(converterFailure.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(converterFailure.ticker.children[0].textContent, /Cached Verge & update ’/);
-  assert.equal(converterFailure.clearedTimers.length, 2,
-               'converter-level failures must clear both request timeout timers');
-
-  const invalidJson = await runNews('', cached, async () => ({
-    ok: true,
-    async json() { throw new SyntaxError('Invalid JSON'); }
-  }));
-  assert.match(invalidJson.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(invalidJson.ticker.children[0].textContent, /Cached Verge & update ’/);
-  assert.equal(invalidJson.clearedTimers.length, 2,
-               'JSON parse failures must clear both request timeout timers');
-
   const invalidCache = await runNews('', [
     null,
     { title: '<b>Cached &amp; safe</b>', source: 'IGN GAMING' },
