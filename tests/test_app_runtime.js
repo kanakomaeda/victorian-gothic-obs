@@ -36,7 +36,7 @@ class MockElement {
   append(...items) { this.children.push(...items); }
 }
 
-function createEnvironment(search = '') {
+function createEnvironment(search = '', reducedMotion = false) {
   const ids = [
     'overlay', 'youtubePanel', 'facebookPanel', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
@@ -78,7 +78,8 @@ function createEnvironment(search = '') {
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
     clearTimeout() {},
     setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; },
-    addEventListener(name, callback) { listeners.push({ name, callback }); }
+    addEventListener(name, callback) { listeners.push({ name, callback }); },
+    matchMedia(query) { return { media: query, matches: reducedMotion }; }
   };
   const context = {
     document, window, URL, URLSearchParams, Image: MockImage,
@@ -211,6 +212,16 @@ function createEnvironment(search = '') {
   keydown.callback({ altKey: true, shiftKey: true, code: 'KeyF', preventDefault() {} });
   assert.equal(env.elements.flashLayer.classList.contains('is-active'), true,
                'manual flash remains available when automatic flashes are disabled');
+}
+
+{
+  const env = createEnvironment('?images=assets/images/one.png&flashMinSeconds=30&flashMaxSeconds=30', true);
+  assert.equal(env.timers.length, 0, 'reduced-motion preference prevents automatic flash scheduling');
+  const keydown = env.listeners.find(listener => listener.name === 'keydown');
+  keydown.callback({ altKey: true, shiftKey: true, code: 'KeyF', preventDefault() {} });
+  assert.equal(env.elements.flashLayer.classList.contains('is-active'), false,
+               'reduced-motion preference also blocks manual image flashes');
+  assert.equal(env.elements.flashImage.src, undefined, 'reduced-motion avoids loading flash images');
 }
 
 console.log('Overlay app runtime smoke tests passed.');
