@@ -13,7 +13,10 @@
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   };
   const cameraColumn = document.querySelector('.camera-column');
-  if (params.get('camera') === 'off') cameraColumn.hidden = true;
+  if (params.get('camera') === 'off') {
+    cameraColumn.hidden = true;
+    root.classList.add('camera-hidden');
+  }
   root.style.setProperty('--camera-width', boundedNumber('cameraWidth', 330, 220, 520) + 'px');
   root.style.setProperty('--chat-width', boundedNumber('chatWidth', 300, 200, 460) + 'px');
   root.style.setProperty('--camera-height', boundedNumber('cameraHeight', 270, 120, 520) + 'px');
