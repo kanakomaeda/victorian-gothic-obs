@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d10">
+  <title>Victorian Gothic — Broadcast Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="overlay" class="overlay" data-scene="broadcast">
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="top-ornament">
+      <span class="ornament-line"></span>
+      <span class="crest">✦</span>
+      <span class="brand">VICTORIAN <i>GOTHIC</i></span>
+      <span class="crest">✦</span>
+      <span class="ornament-line"></span>
+    </header>
+
+    <section class="breaking-news" id="breakingNews" aria-live="polite">
+      <span class="news-label">BREAKING NEWS</span>
+      <span class="news-copy" id="breakingCopy">THE NIGHT IS YOUNG — WELCOME TO THE BROADCAST</span>
+    </section>
+
+    <section class="stage" aria-label="Streaming scene">
+      <aside class="social-column">
+        <section class="panel chat-panel" id="youtubePanel">
+          <h2><span class="platform-mark youtube-mark">▶</span> YOUTUBE CHAT</h2>
+          <div class="panel-inner" id="youtubeChat">
+            <p class="setup-note">Connect your YouTube chat overlay to display messages here.</p>
+          </div>
+        </section>
+        <section class="panel chat-panel facebook-panel" id="facebookPanel">
+          <h2><span class="platform-mark facebook-mark">f</span> FACEBOOK CHAT</h2>
+          <div class="panel-inner" id="facebookChat">
+            <p class="setup-note">Connect your Facebook chat overlay to display messages here.</p>
+          </div>
+        </section>
+      </aside>
+
+      <section class="game-window panel" id="gameWindow">
+        <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+        <div class="game-window-label">THE MAIN ATTRACTION</div>
+      </section>
+
+      <aside class="camera-column">
+        <section class="camera-frame panel" id="cameraFrame">
+          <div class="camera-inner"><span class="camera-label">LIVE FROM THE MANOR</span></div>
+        </section>
+        <section class="status-panel panel">
+          <span class="status-dot"></span><span>ON AIR</span>
+          <span class="status-divider">✦</span><time id="clock">00:00:00</time>
+        </section>
+      </aside>
+    </section>
+
+    <section class="ticker panel" id="ticker">
+      <span class="ticker-title">THE GOTHIC GAZETTE</span>
+      <div class="ticker-window"><div class="ticker-track" id="tickerTrack">GAMING • TECHNOLOGY • LIVE UPDATES • THE GOTHIC GAZETTE</div></div>
+    </section>
+
+    <footer class="bottom-ornament"><span>✦</span><span>EST. IN SHADOW</span><span>✦</span></footer>
+    <div class="flash-layer" id="flashLayer" aria-hidden="true"></div>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
