@@ -89,8 +89,10 @@
     }
   }
   const ticker = params.get('ticker');
+  const tickerSection = document.getElementById('ticker');
   const tickerTrack = document.getElementById('tickerTrack');
-  if (ticker) tickerTrack.textContent = ticker.slice(0, 500);
+  if (ticker === 'off') tickerSection.hidden = true;
+  else if (ticker) tickerTrack.textContent = ticker.slice(0, 500);
   tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 34, 10, 180) + 's';
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
