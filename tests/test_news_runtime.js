@@ -21,6 +21,8 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   const fetchCalls = [];
   const timers = [];
   const intervals = [];
+  const clearedTimers = [];
+  const requestSignals = [];
   const document = {
     getElementById(id) { assert.equal(id, 'tickerTrack'); return ticker; },
     createElement(tag) { assert.equal(tag, 'span'); return new MockElement(); }
@@ -32,11 +34,12 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
       setItem(key, value) { storage.set(key, value); }
     },
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
-    clearTimeout() {},
+    clearTimeout(id) { clearedTimers.push(id); },
     setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; }
   };
   const fetch = (...args) => {
     fetchCalls.push(args[0]);
+    if (args[1] && args[1].signal) requestSignals.push(args[1].signal);
     return fetchImpl(...args);
   };
   const context = {
@@ -45,7 +48,7 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   };
   vm.runInNewContext(newsSource, context, { filename: 'news.js' });
   await new Promise(resolve => setImmediate(resolve));
-  return { ticker, storage, fetchCalls, timers, intervals };
+  return { ticker, storage, fetchCalls, timers, intervals, clearedTimers, requestSignals };
 }
 
 (async () => {
@@ -70,6 +73,7 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   });
 
   assert.equal(env.fetchCalls.length, 2);
+  assert.equal(env.clearedTimers.length, 2, 'successful feed responses clear their request timeouts');
   assert.equal(env.ticker.children.length, 2);
   const line = env.ticker.children[0].textContent;
   assert.equal(env.ticker.children[1].textContent, line);
@@ -79,6 +83,30 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.equal(env.ticker.style.animationDuration, '34s');
   const saved = JSON.parse(env.storage.get('victorian-gothic-news-cache-v1'));
   assert.ok(saved.some(item => item.source === 'THE VERGE TECH' && item.title === 'Cached Verge & update ’'));
+
+  const offline = await runNews('', cached, async () => { throw new Error('Network unavailable'); });
+  assert.equal(offline.ticker.children.length, 2);
+  assert.match(offline.ticker.children[0].textContent, /Cached IGN title/);
+  assert.match(offline.ticker.children[0].textContent, /Cached Verge & update ’/);
+
+  const invalidCache = await runNews('', [
+    null,
+    { title: '<b>Cached &amp; safe</b>', source: 'IGN GAMING' },
+    { title: 123, source: 'THE VERGE TECH' },
+    { title: 'Ignored source type', source: 99 }
+  ], async () => { throw new Error('Network unavailable'); });
+  assert.match(invalidCache.ticker.children[0].textContent, /Cached & safe/);
+  assert.doesNotMatch(invalidCache.ticker.children[0].textContent, /Ignored source type|123/);
+
+  let timeoutSignal;
+  const stalled = await runNews('', [], async (_url, options) => {
+    timeoutSignal = options.signal;
+    return new Promise(() => {});
+  });
+  assert.equal(stalled.requestSignals.length, 2);
+  assert.equal(timeoutSignal.aborted, false);
+  stalled.timers[0].callback();
+  assert.equal(timeoutSignal.aborted, true, 'the request timeout aborts a stalled fetch');
 
   const hidden = await runNews('?ticker=off');
   assert.equal(hidden.fetchCalls.length, 0);
