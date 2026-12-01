@@ -168,7 +168,12 @@
     const source = imageList[pickImage()];
     let resolved;
     try { resolved = new URL(source, document.baseURI); } catch (_) { return; }
-    if (!['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
+    // Image flashes are a local library feature: never let a URL parameter
+    // make the Browser Source load arbitrary local files or third-party URLs.
+    const imageLibrary = new URL('assets/images/', document.baseURI);
+    if (resolved.origin !== imageLibrary.origin ||
+        !resolved.pathname.startsWith(imageLibrary.pathname) ||
+        !['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
 
     // Preload with a fresh Image instance so cached/repeated paths still trigger
     // a new effect reliably in OBS's Chromium Browser Source.
