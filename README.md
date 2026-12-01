@@ -14,7 +14,7 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 - Decorative frame, camera frame, chat panel areas, breaking-news banner, ticker, and on-air clock
 - URL parameters for selecting a scene, configuring camera/chat layout, and showing stream alerts
 - Local system-font stack; no external font download required
-- Respects Windows/Chromium reduced-motion preferences: pauses ticker motion, shows alerts without animation, and cancels/resumes image-flash scheduling when the preference changes
+- Respects Windows/Chromium reduced-motion preferences: shows the first ticker segment as a static, ellipsis-clipped line, shows alerts without animation, and cancels/resumes image-flash scheduling when the preference changes
 
 ## Add it to OBS Studio on Windows
 
