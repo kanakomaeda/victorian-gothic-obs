@@ -36,7 +36,7 @@ class MockElement {
   append(...items) { this.children.push(...items); }
 }
 
-function createEnvironment(search = '', reducedMotion = false) {
+function createEnvironment(search = '', reducedMotion = false, deferImageLoad = false) {
   const ids = [
     'overlay', 'youtubePanel', 'facebookPanel', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
@@ -58,6 +58,15 @@ function createEnvironment(search = '', reducedMotion = false) {
   };
 
   const timers = [];
+  const pendingImages = [];
+  const ImageClass = deferImageLoad
+    ? class extends MockImage {
+      set src(value) {
+        this._src = value;
+        pendingImages.push(this);
+      }
+    }
+    : MockImage;
   const intervals = [];
   const listeners = [];
   const motionListeners = [];
@@ -95,11 +104,11 @@ function createEnvironment(search = '', reducedMotion = false) {
     }
   };
   const context = {
-    document, window, URL, URLSearchParams, Image: MockImage,
+    document, window, URL, URLSearchParams, Image: ImageClass,
     Math, Date, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, document };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document };
 }
 
 {
@@ -251,6 +260,18 @@ function createEnvironment(search = '', reducedMotion = false) {
   assert.equal(env.elements.flashLayer.classList.contains('is-active'), false,
                'reduced-motion preference also blocks manual image flashes');
   assert.equal(env.elements.flashImage.src, undefined, 'reduced-motion avoids loading flash images');
+}
+
+{
+  const env = createEnvironment('?images=assets/images/one.png&flashes=off', false, true);
+  const keydown = env.listeners.find(listener => listener.name === 'keydown');
+  keydown.callback({ altKey: true, shiftKey: true, code: 'KeyF', preventDefault() {} });
+  assert.equal(env.pendingImages.length, 1, 'manual trigger starts an image preload');
+  env.motionListeners[0]({ matches: true });
+  env.pendingImages[0].onload();
+  assert.equal(env.elements.flashImage.src, undefined,
+               'a preload completing after reduced motion is enabled must be ignored');
+  assert.equal(env.elements.flashLayer.classList.contains('is-active'), false);
 }
 
 {
