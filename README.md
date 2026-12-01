@@ -33,11 +33,11 @@ For the Broadcast layout, select `broadcast.html` as the Browser Source's local 
 
 Optional URL parameters:
 - `headline=Your%20headline`
-- `ticker=YOUR%20TICKER%20TEXT`\n- `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels\n- `images=assets/images/one.png,assets/images/two.jpg` for local image flashes\n- `flashes=off` disables automatic image flashes
+- `ticker=YOUR%20TICKER%20TEXT`\n- `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels\n- `images=assets/images/one.png,assets/images/two.jpg` for local image flashes\n- `flashes=off` disables automatic image flashes\n- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner\n- `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
 
 ## Development status
 
-This is the first visual foundation, not a production-complete overlay. Social Stream Ninja chat embedding and the configurable local image flash system are now implemented in source. They still require user-side session/image configuration and runtime validation. RSS/news aggregation and the remaining scene/control refinements are not implemented yet.
+This is the first visual foundation, not a production-complete overlay. Social Stream Ninja chat embedding, configurable local image flashes, and RSS ticker source integration are implemented in source. They still require user-side session/image configuration and runtime validation. The RSS ticker uses rss2json.com as a public RSS-to-JSON bridge; it caches the last successful headlines locally for offline fallback. Remaining scene refinements and full production verification are not complete.
 
 ## Roadmap
 
@@ -45,7 +45,7 @@ This is the first visual foundation, not a production-complete overlay. Social S
 2. Finalize Gaming and Broadcast scene composition
 3. Camera frame and layout controls
 4. Social Stream Ninja chat integration (implemented: pass your shared session with `ssnSession`; optional `ssnPassword`; YouTube/Facebook are filtered separately)
-5. Gaming and Technology news ticker, RSS feeds, manual headlines, attribution, deduplication, cache, adjustable five-minute refresh
+5. Gaming and Technology RSS ticker (IGN Gaming + The Verge Tech), source attribution, duplicate-title filtering, local cache, default five-minute refresh
 6. Local image library via `?images=path1,path2`; automatic random 2–5 minute fade/flash/glitch effects; disable with `flashes=off`; manual flash via OBS Browser Source Interact → Alt+Shift+F
 7. Control panel and persistent settings
 8. Package the overlay files for direct OBS Browser Source use (no installer)
