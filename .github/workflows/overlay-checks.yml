@@ -20,6 +20,6 @@ jobs:
       - name: Validate overlay structure and assets
         run: python -m unittest discover -s tests -v
       - name: Check JavaScript syntax
-        run: node --check app.js && node --check news.js && node --check tests/test_app_runtime.js
+        run: node --check app.js && node --check news.js && node --check tests/test_app_runtime.js && node --check tests/test_news_runtime.js
       - name: Run overlay app runtime smoke tests
-        run: node tests/test_app_runtime.js
+        run: node tests/test_app_runtime.js && node tests/test_news_runtime.js
