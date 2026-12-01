@@ -13,15 +13,16 @@
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   };
   // Text-only scene labels are configurable without changing HTML files.
-  const setLabel = (selector, parameter, fallback, limit = 48) => {
+  const setLabel = (selector, parameter, limit = 48) => {
     const value = params.get(parameter);
     const element = document.querySelector(selector);
+    // Keep the authored HTML when no override is supplied. In particular, the
+    // brand's nested <i> element provides its default Gothic wordmark styling.
     if (element && value !== null && value.trim()) element.textContent = value.trim().slice(0, limit);
-    else if (element && fallback) element.textContent = fallback;
   };
-  setLabel('.brand', 'brand', 'VICTORIAN GOTHIC', 32);
-  setLabel('.ticker-title', 'tickerLabel', 'THE GOTHIC GAZETTE', 32);
-  setLabel('.game-window-label', 'gameLabel', 'THE MAIN ATTRACTION', 40);
+  setLabel('.brand', 'brand', 32);
+  setLabel('.ticker-title', 'tickerLabel', 32);
+  setLabel('.game-window-label', 'gameLabel', 40);
   const centerLabel = params.get('centerLabel');
   const stage = document.querySelector('.stage');
   stage.dataset.centerLabel = centerLabel && centerLabel.trim() ? centerLabel.trim().slice(0, 48) : 'THE BROADCAST SALON';
