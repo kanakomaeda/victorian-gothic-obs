@@ -357,5 +357,28 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("if (cameraLabel && cameraLabel.trim())", app)
         self.assertIn("cameraLabel.trim().slice(0, 48)", app)
 
+
+    def test_alerts_use_a_reserved_band_without_covering_scene_or_each_other(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        def declarations(selector):
+            match = re.search(re.escape(selector) + r"\\s*\\{([^}]*)\\}", css)
+            self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
+            return match.group(1)
+
+        breaking = declarations(".breaking-news")
+        self.assertIn("top: 78px", breaking)
+        self.assertIn("height: 44px", breaking)
+
+        alert = declarations(".stream-alert")
+        self.assertIn("top: 140px", alert)
+        self.assertIn("height: 66px", alert)
+        self.assertIn("overflow: hidden", alert)
+
+        base_stage = declarations(".stage")
+        self.assertIn("inset: 150px 68px 130px", base_stage)
+        reserved_stage = declarations(".overlay.has-stream-alert .stage")
+        self.assertIn("top: 225px", reserved_stage)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
