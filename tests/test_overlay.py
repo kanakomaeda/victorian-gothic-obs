@@ -97,6 +97,9 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("controller.abort()", news)
         self.assertIn("if (refreshInProgress) return", news)
         self.assertIn("refreshInProgress = false", news)
+        self.assertIn("Keep the abort timer active through body download and JSON parsing", news)
+        self.assertIn(".slice(0, 160)", news)
+        self.assertIn("typeof item.title === 'string'", news)
 
     def test_app_dom_id_references_exist_in_both_scenes(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
