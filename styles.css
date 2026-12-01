@@ -147,3 +147,6 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .overlay[data-scene="broadcast"].chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
 .overlay.youtube-chat-hidden .social-column,
 .overlay.facebook-chat-hidden .social-column { gap: 0; }
+
+/* Explicitly allow URL configuration to remove the ticker from the composition. */
+.ticker[hidden] { display: none !important; }
