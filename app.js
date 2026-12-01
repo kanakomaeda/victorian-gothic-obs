@@ -121,11 +121,13 @@
       if (password) url.searchParams.set('password', password);
       return url.href;
     };
-    [['youtubeChat', 'youtube'], ['facebookChat', 'facebook']].forEach(([id, platform]) => {
+    [['youtubeChat', 'youtube', 'youtubePanel'], ['facebookChat', 'facebook', 'facebookPanel']]
+      .forEach(([id, platform, visibilityId]) => {
       const panel = document.getElementById(id);
       panel.replaceChildren();
-      // Do not contact the external chat service for a panel the user hid.
-      if (panel.hidden) return;
+      // Visibility belongs to the outer panel, not the inner iframe container.
+      // Do not contact the external chat service when that outer panel is hidden.
+      if (document.getElementById(visibilityId).hidden) return;
       const frame = document.createElement('iframe');
       frame.title = platform + ' live chat';
       frame.loading = 'eager';
