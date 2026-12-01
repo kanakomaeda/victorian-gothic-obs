@@ -52,7 +52,7 @@ Optional URL parameters:
 - `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
 - `images=assets/images/one.png,assets/images/two.jpg` for local image flashes
 - `flashes=off` disables automatic image flashes\n- `flashMinSeconds=120` and `flashMaxSeconds=300` set the random image-flash interval (30–1800 seconds; defaults to 2–5 minutes)\n- `flashEffects=fade,glitch` chooses allowed effects; valid values are `fade`, `flash`, and `glitch`
-- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner
+- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner; `breakingSeconds=15` controls its duration (3–120 seconds; default 15), while `breakingSeconds=0` keeps it visible until the Browser Source reloads\n- `tickerSpeedSeconds=34` controls ticker scroll duration (10–180 seconds; lower values scroll faster)
 - `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
 
 ## Development status
