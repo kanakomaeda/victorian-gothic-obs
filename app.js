@@ -172,6 +172,8 @@
     // make the Browser Source load arbitrary local files or third-party URLs.
     const imageLibrary = new URL('assets/images/', document.baseURI);
     if (resolved.origin !== imageLibrary.origin ||
+        resolved.protocol !== imageLibrary.protocol ||
+        resolved.host !== imageLibrary.host ||
         !resolved.pathname.startsWith(imageLibrary.pathname) ||
         !['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
 
