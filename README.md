@@ -26,6 +26,16 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 
 For the Broadcast layout, select `broadcast.html` as the Browser Source's local file. For Gaming, select `index.html`. Both files use the same shared styles and scripts.
 
+## Social Stream Ninja setup
+
+1. Install and enable the Social Stream Ninja browser extension.
+2. Open your YouTube live chat and Facebook Live page and make sure both sources are being captured.
+3. Open the generated Main chat overlay / control dock link and copy the session ID from its `session=` value.
+4. Add that value as `ssnSession` in the local overlay URL. If your session uses a password, also add `ssnPassword`.
+5. Keep the Social Stream Ninja capture sources active while streaming. The overlay filters the shared session into separate YouTube and Facebook panels.
+
+See the [Social Stream Ninja OBS guide](https://socialstream.ninja/docs/obs-quick-start) and [platform-filtered overlays guide](https://socialstream.ninja/docs/multiple-overlays-guide).
+
 ## Browser Source URLs (when hosted)
 
 - Gaming: `https://YOUR-HOST/index.html?scene=gaming`
@@ -33,7 +43,12 @@ For the Broadcast layout, select `broadcast.html` as the Browser Source's local 
 
 Optional URL parameters:
 - `headline=Your%20headline`
-- `ticker=YOUR%20TICKER%20TEXT`\n- `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels\n- `images=assets/images/one.png,assets/images/two.jpg` for local image flashes\n- `flashes=off` disables automatic image flashes\n- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner\n- `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
+- `ticker=YOUR%20TICKER%20TEXT`
+- `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
+- `images=assets/images/one.png,assets/images/two.jpg` for local image flashes
+- `flashes=off` disables automatic image flashes
+- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner
+- `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
 
 ## Development status
 
