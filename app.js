@@ -15,7 +15,11 @@
   window.setInterval(updateClock, 1000);
 
   const headline = params.get('headline');
-  if (headline) document.getElementById('breakingCopy').textContent = headline;
+  const breakingNews = document.getElementById('breakingNews');
+  if (headline && params.get('breaking') === '1') {
+    document.getElementById('breakingCopy').textContent = headline;
+    breakingNews.classList.add('is-visible');
+  }
   const ticker = params.get('ticker');
   if (ticker) document.getElementById('tickerTrack').textContent = ticker;
 
