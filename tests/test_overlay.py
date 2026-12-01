@@ -1,0 +1,59 @@
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class OverlayParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.assets = []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        for key in ("src", "href"):
+            value = attrs.get(key, "")
+            if value and not value.startswith(("http://", "https://", "#", "data:")):
+                self.assets.append(value.split("?")[0])
+
+class OverlayFoundationTests(unittest.TestCase):
+    def test_both_scene_documents_exist_and_are_transparent(self):
+        for filename, scene in (("index.html", "gaming"), ("broadcast.html", "broadcast")):
+            source = (ROOT / filename).read_text(encoding="utf-8")
+            parser = OverlayParser()
+            parser.feed(source)
+            self.assertIn(f'data-scene="{scene}"', source)
+            self.assertIn('id="overlay"', source)
+            self.assertIn("./styles.css", parser.assets)
+            self.assertIn("./app.js", parser.assets)
+
+    def test_local_assets_exist(self):
+        for filename in ("index.html", "broadcast.html"):
+            parser = OverlayParser()
+            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
+            for asset in parser.assets:
+                self.assertTrue((ROOT / asset).is_file(), f"{filename} references missing asset: {asset}")
+
+    def test_overlay_canvas_is_1920_by_1080_and_transparent(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.overlay\s*\{[^}]*width:\s*1920px")
+        self.assertRegex(css, r"\.overlay\s*\{[^}]*height:\s*1080px")
+        self.assertRegex(css, r"html, body\s*\{[^}]*background:\s*transparent")
+
+    def test_required_visual_components_exist(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        for element_id in ("breakingNews", "youtubeChat", "facebookChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
+            self.assertIn(f'id="{element_id}"', html)
+
+    def test_no_installer_or_launcher_in_repository_source(self):
+        forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
+        for filename in ("index.html", "broadcast.html", "app.js", "styles.css"):
+            source = (ROOT / filename).read_text(encoding="utf-8").lower()
+            for term in forbidden:
+                self.assertNotIn(term, source)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
