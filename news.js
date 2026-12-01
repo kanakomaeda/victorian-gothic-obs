@@ -13,6 +13,7 @@
   const cacheKey = 'victorian-gothic-news-cache-v1';
   const refreshMinutes = Math.min(60, Math.max(1, Number(params.get('newsRefreshMinutes')) || 5));
   const maxItems = 12;
+  const tickerSpeedSeconds = Math.min(180, Math.max(10, Number(params.get('tickerSpeedSeconds')) || 34));
 
   const readCache = () => {
     try {
@@ -28,7 +29,7 @@
     if (!items.length) return;
     const line = items.map(item => item.title + '  —  ' + item.source).join('     ✦     ');
     ticker.textContent = line;
-    ticker.style.animationDuration = Math.max(34, Math.min(100, line.length * 0.18)) + 's';
+    ticker.style.animationDuration = tickerSpeedSeconds + 's';
   };
 
   let cached = readCache();
