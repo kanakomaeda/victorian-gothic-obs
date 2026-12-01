@@ -154,3 +154,25 @@ body { color: #e8e0e1; font-family: var(--serif); }
 
 /* Optional removal of the ON AIR / clock strip without hiding the camera frame. */
 .status-panel[hidden] { display: none !important; }
+
+
+/* Honor the operating system's reduced-motion preference in OBS Chromium. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-track { transform: none !important; }
+  .breaking-news.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+  .stream-alert.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .flash-layer.is-active { visibility: hidden !important; }
+}
