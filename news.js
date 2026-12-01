@@ -2,7 +2,7 @@
   'use strict';
   const params = new URLSearchParams(window.location.search);
   const ticker = document.getElementById('tickerTrack');
-  if (!ticker) return;
+  if (!ticker || params.has('ticker')) return;
 
   // Public RSS feeds are converted to JSON by rss2json.com because browser
   // pages cannot reliably read third-party RSS XML directly across origins.
