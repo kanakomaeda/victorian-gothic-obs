@@ -161,5 +161,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("breaking=1&headline=YOUR%20HEADLINE", readme)
         self.assertIn("`headline` alone does not trigger it", readme)
 
+    def test_readme_warns_about_password_in_browser_source_url(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Treat the complete URL containing `ssnPassword` as sensitive", readme)
+        self.assertIn("visible in OBS Browser Source properties", readme)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
