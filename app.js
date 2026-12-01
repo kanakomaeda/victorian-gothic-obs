@@ -26,6 +26,21 @@
   const stage = document.querySelector('.stage');
   stage.dataset.centerLabel = centerLabel && centerLabel.trim() ? centerLabel.trim().slice(0, 48) : 'THE BROADCAST SALON';
 
+  // Optional chat visibility controls for scenes that need a cleaner layout.
+  const youtubePanel = document.getElementById('youtubePanel');
+  const facebookPanel = document.getElementById('facebookPanel');
+  if (params.get('chat') === 'off') {
+    youtubePanel.hidden = true;
+    facebookPanel.hidden = true;
+    root.classList.add('chat-hidden');
+  } else {
+    if (params.get('youtube') === 'off') youtubePanel.hidden = true;
+    if (params.get('facebook') === 'off') facebookPanel.hidden = true;
+    if (youtubePanel.hidden && facebookPanel.hidden) root.classList.add('chat-hidden');
+    else if (youtubePanel.hidden) root.classList.add('youtube-chat-hidden');
+    else if (facebookPanel.hidden) root.classList.add('facebook-chat-hidden');
+  }
+
   const cameraColumn = document.querySelector('.camera-column');
   if (params.get('camera') === 'off') {
     cameraColumn.hidden = true;
