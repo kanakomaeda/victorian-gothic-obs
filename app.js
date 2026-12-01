@@ -148,23 +148,38 @@
     lastImage = next;
     return next;
   };
+  let flashRequestId = 0;
+  let flashResetTimer = null;
   const triggerFlash = () => {
     if (!imageList.length) return;
     const source = imageList[pickImage()];
     let resolved;
     try { resolved = new URL(source, document.baseURI); } catch (_) { return; }
     if (!['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
-    flashImage.onload = () => {
+
+    // Preload with a fresh Image instance so cached/repeated paths still trigger
+    // a new effect reliably in OBS's Chromium Browser Source.
+    const requestId = ++flashRequestId;
+    const preload = new Image();
+    preload.onload = () => {
+      if (requestId !== flashRequestId) return;
+      flashImage.src = resolved.href;
       const effects = flashEffects.length ? flashEffects : ['fade'];
       const effect = effects[Math.floor(Math.random() * effects.length)];
       flashLayer.dataset.effect = effect;
       flashLayer.classList.remove('is-active');
       void flashLayer.offsetWidth;
       flashLayer.classList.add('is-active');
-      window.setTimeout(() => flashLayer.classList.remove('is-active'), 2800);
+      if (flashResetTimer !== null) window.clearTimeout(flashResetTimer);
+      flashResetTimer = window.setTimeout(() => {
+        flashLayer.classList.remove('is-active');
+        flashResetTimer = null;
+      }, 2800);
     };
-    flashImage.onerror = () => flashLayer.classList.remove('is-active');
-    flashImage.src = resolved.href;
+    preload.onerror = () => {
+      if (requestId === flashRequestId) flashLayer.classList.remove('is-active');
+    };
+    preload.src = resolved.href;
   };
   const scheduleFlash = () => {
     if (!flashEnabled) return;
