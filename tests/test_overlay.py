@@ -183,6 +183,14 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("Treat the complete URL containing `ssnPassword` as sensitive", readme)
         self.assertIn("visible in OBS Browser Source properties", readme)
 
+    def test_rss_headlines_decode_common_entities_as_plain_text(self):
+        news = (ROOT / "news.js").read_text(encoding="utf-8")
+        self.assertIn("const decodeEntities = value =>", news)
+        self.assertIn("String.fromCodePoint(codePoint)", news)
+        self.assertIn("amp: '&', lt: '<', gt: '>'", news)
+        self.assertIn("decodeEntities(String(value || '')", news)
+        self.assertIn("segment.textContent = line", news)
+
     def test_rss_refresh_preserves_cached_items_for_a_failed_feed(self):
         news = (ROOT / "news.js").read_text(encoding="utf-8")
         self.assertIn("const results = await Promise.allSettled(feeds.map(fetchFeed));", news)
