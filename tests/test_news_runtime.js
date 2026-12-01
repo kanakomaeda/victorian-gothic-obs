@@ -110,6 +110,30 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.match(malformedLine, /Cached Verge & update ’/);
   assert.doesNotMatch(malformedLine, /undefined|null|not-an-object/);
 
+  const malformedTitles = await runNews('', cached, async url => {
+    const feedUrl = new URL(url).searchParams.get('rss_url');
+    if (!feedUrl.includes('ign')) throw new Error('The Verge feed is temporarily unavailable');
+    return {
+      ok: true,
+      async json() {
+        return {
+          status: 'ok',
+          items: [
+            { title: { text: 'Object title must be rejected' } },
+            { title: 123 },
+            { title: null },
+            { title: 'Valid string title after malformed titles' }
+          ]
+        };
+      }
+    };
+  });
+  const malformedTitlesLine = malformedTitles.ticker.children[0].textContent;
+  assert.match(malformedTitlesLine, /Valid string title after malformed titles/);
+  assert.match(malformedTitlesLine, /Cached Verge & update ’/);
+  assert.doesNotMatch(malformedTitlesLine, /Object title must be rejected|123|null|\[object Object\]/,
+                      'RSS items with non-string titles must be ignored');
+
   const oversizedFeed = await runNews('', [], async url => {
     const feedUrl = new URL(url).searchParams.get('rss_url');
     if (!feedUrl.includes('ign')) throw new Error('The Verge feed is temporarily unavailable');

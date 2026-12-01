@@ -78,7 +78,7 @@
       if (!response.ok) throw new Error('RSS converter HTTP ' + response.status);
       const data = await response.json();
       if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('RSS feed unavailable');
-      return data.items.filter(item => item && typeof item === 'object').slice(0, 32).map(item => ({
+      return data.items.filter(item => item && typeof item === 'object' && typeof item.title === 'string').slice(0, 32).map(item => ({
         title: cleanTitle(item.title),
         source: feed.label
       })).filter(item => item.title).slice(0, 8);
