@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const params = new URLSearchParams(window.location.search);
-  const scene = params.get('scene') === 'broadcast' ? 'broadcast' : 'gaming';
+  const scene = params.get('scene') || document.getElementById('overlay').dataset.scene || 'gaming';
   const root = document.getElementById('overlay');
   root.dataset.scene = scene;
 
