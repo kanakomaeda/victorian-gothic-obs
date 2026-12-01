@@ -86,7 +86,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_app_dom_id_references_exist_in_both_scenes(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        referenced_ids = set(re.findall(r"getElementById\\(['\"]([^'\"]+)['\"]\\)", app))
+        referenced_ids = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", app))
         self.assertTrue(referenced_ids)
         for filename in ("index.html", "broadcast.html"):
             parser = OverlayParser()
