@@ -161,4 +161,16 @@ function createEnvironment(search = '') {
   assert.equal(env.elements.facebookChat.children.length, 0);
 }
 
+{
+  const env = createEnvironment('?alert=LIVE%20UPDATE&alertSeconds=4&breaking=1&headline=HEADLINE&breakingSeconds=5');
+  assert.equal(env.elements.streamAlert.classList.contains('is-visible'), true);
+  assert.equal(env.elements.breakingNews.classList.contains('is-visible'), true);
+  assert.deepEqual(env.timers.map(timer => timer.delay), [4000, 5000]);
+  env.timers[0].callback();
+  assert.equal(env.elements.streamAlert.classList.contains('is-visible'), false);
+  assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), false);
+  env.timers[1].callback();
+  assert.equal(env.elements.breakingNews.classList.contains('is-visible'), false);
+}
+
 console.log('Overlay app runtime smoke tests passed.');
