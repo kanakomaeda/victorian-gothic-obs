@@ -109,6 +109,14 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   stalled.timers[0].callback();
   assert.equal(stalled.requestSignals[0].aborted, true, 'the request timeout aborts a stalled fetch');
 
+  const boundedSettings = await runNews('?newsRefreshMinutes=999&tickerSpeedSeconds=1', cached);
+  assert.equal(boundedSettings.ticker.style.animationDuration, '10s');
+  assert.equal(boundedSettings.intervals[0].delay, 60 * 60 * 1000);
+
+  const defaultSettings = await runNews('?newsRefreshMinutes=invalid&tickerSpeedSeconds=999', cached);
+  assert.equal(defaultSettings.ticker.style.animationDuration, '180s');
+  assert.equal(defaultSettings.intervals[0].delay, 5 * 60 * 1000);
+
   const hidden = await runNews('?ticker=off');
   assert.equal(hidden.fetchCalls.length, 0);
   assert.equal(hidden.ticker.children.length, 0);
