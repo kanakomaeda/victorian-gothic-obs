@@ -45,7 +45,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_required_visual_components_exist(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        for element_id in ("breakingNews", "youtubeChat", "facebookChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
+        for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "youtubeChat", "facebookChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
             self.assertIn(f'id="{element_id}"', html)
 
     def test_social_chat_and_image_flash_hooks_exist(self):
@@ -53,6 +53,11 @@ class OverlayFoundationTests(unittest.TestCase):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="flashImage"', html)
         self.assertIn("ssnSession", app)
+        self.assertIn("cameraHeight", app)
+        self.assertIn("cameraWidth", app)
+        self.assertIn("cameraColumn.hidden", app)
+        self.assertIn("alertSeconds", app)
+        self.assertIn("streamAlert", app)
         self.assertIn("onlyfrom", app)
         self.assertIn("120000", app)
         self.assertIn("180001", app)
