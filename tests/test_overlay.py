@@ -130,7 +130,9 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn(f"getElementById('{selector}')", app)
         self.assertIn(".textContent = alertText.slice(0, 180)", app)
         self.assertIn(".textContent = headline.slice(0, 180)", app)
-        self.assertIn("tickerTrack.textContent = ticker.slice(0, 500)", app)
+        self.assertIn("setTickerLine(ticker.slice(0, 500))", app)
+        self.assertIn("tickerTrack.replaceChildren()", app)
+        self.assertIn("segment.textContent = value", app)
 
     def test_social_stream_session_is_validated_and_query_encoded(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -165,6 +167,15 @@ class OverlayFoundationTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("Treat the complete URL containing `ssnPassword` as sensitive", readme)
         self.assertIn("visible in OBS Browser Source properties", readme)
+
+    def test_ticker_uses_duplicate_segments_for_seamless_loop(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        news = (ROOT / "news.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("for (let index = 0; index < 2; index += 1)", app)
+        self.assertIn("ticker.append(segment)", news)
+        self.assertIn("translateX(-50%)", css)
+        self.assertIn(".ticker-track span", css)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
