@@ -12,6 +12,19 @@
     const value = Number(raw);
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   };
+  // Text-only scene labels are configurable without changing HTML files.
+  const setLabel = (selector, parameter, fallback, limit = 48) => {
+    const value = params.get(parameter);
+    const element = document.querySelector(selector);
+    if (element && value !== null && value.trim()) element.textContent = value.trim().slice(0, limit);
+    else if (element && fallback) element.textContent = fallback;
+  };
+  setLabel('.brand', 'brand', 'VICTORIAN GOTHIC', 32);
+  setLabel('.ticker-title', 'tickerLabel', 'THE GOTHIC GAZETTE', 32);
+  setLabel('.game-window-label', 'gameLabel', 'THE MAIN ATTRACTION', 40);
+  const centerLabel = params.get('centerLabel');
+  if (centerLabel && centerLabel.trim()) root.dataset.centerLabel = centerLabel.trim().slice(0, 48);
+
   const cameraColumn = document.querySelector('.camera-column');
   if (params.get('camera') === 'off') {
     cameraColumn.hidden = true;
