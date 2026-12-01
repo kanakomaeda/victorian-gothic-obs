@@ -12,6 +12,14 @@ class MockClassList {
   contains(value) { return this.values.has(value); }
 }
 
+class MockImage {
+  set src(value) {
+    this._src = value;
+    if (this.onload) this.onload();
+  }
+  get src() { return this._src; }
+}
+
 class MockElement {
   constructor(text = '') {
     this.textContent = text;
@@ -73,7 +81,7 @@ function createEnvironment(search = '') {
     addEventListener(name, callback) { listeners.push({ name, callback }); }
   };
   const context = {
-    document, window, URL, URLSearchParams, Image: class {},
+    document, window, URL, URLSearchParams, Image: MockImage,
     Math, Date, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
@@ -171,6 +179,38 @@ function createEnvironment(search = '') {
   assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), false);
   env.timers[1].callback();
   assert.equal(env.elements.breakingNews.classList.contains('is-visible'), false);
+}
+
+{
+  const env = createEnvironment(
+    '?images=assets/images/one.png,assets/images/two.png' +
+    '&flashMinSeconds=30&flashMaxSeconds=30&flashEffects=flash'
+  );
+  assert.equal(env.timers.length, 1);
+  assert.equal(env.timers[0].delay, 30000);
+  const keydown = env.listeners.find(listener => listener.name === 'keydown');
+  assert.ok(keydown);
+  let prevented = false;
+  keydown.callback({
+    altKey: true,
+    shiftKey: true,
+    code: 'KeyF',
+    preventDefault() { prevented = true; }
+  });
+  assert.equal(prevented, true);
+  assert.equal(env.elements.flashImage.src, 'file:///C:/Victorian-Gothic-OBS/assets/images/one.png');
+  assert.equal(env.elements.flashLayer.dataset.effect, 'flash');
+  assert.equal(env.elements.flashLayer.classList.contains('is-active'), true);
+  assert.equal(env.timers[1].delay, 2800);
+}
+
+{
+  const env = createEnvironment('?images=assets/images/one.png&flashes=off');
+  assert.equal(env.timers.length, 0, 'automatic image flashes are disabled');
+  const keydown = env.listeners.find(listener => listener.name === 'keydown');
+  keydown.callback({ altKey: true, shiftKey: true, code: 'KeyF', preventDefault() {} });
+  assert.equal(env.elements.flashLayer.classList.contains('is-active'), true,
+               'manual flash remains available when automatic flashes are disabled');
 }
 
 console.log('Overlay app runtime smoke tests passed.');
