@@ -171,10 +171,21 @@
     // Image flashes are a local library feature: never let a URL parameter
     // make the Browser Source load arbitrary local files or third-party URLs.
     const imageLibrary = new URL('assets/images/', document.baseURI);
-    if (resolved.origin !== imageLibrary.origin ||
+    let decodedPath;
+    let decodedLibraryPath;
+    try {
+      decodedPath = decodeURIComponent(resolved.pathname);
+      decodedLibraryPath = decodeURIComponent(imageLibrary.pathname);
+    } catch (_) { return; }
+    // Reject encoded path separators and traversal even when the URL parser
+    // leaves them percent-encoded in pathname (notably file:// URLs).
+    if (/%2f|%5c/i.test(resolved.pathname) ||
+        decodedPath.includes('\\') ||
+        decodedPath.split('/').includes('..') ||
+        resolved.origin !== imageLibrary.origin ||
         resolved.protocol !== imageLibrary.protocol ||
         resolved.host !== imageLibrary.host ||
-        !resolved.pathname.startsWith(imageLibrary.pathname) ||
+        !decodedPath.startsWith(decodedLibraryPath) ||
         !['file:', 'http:', 'https:'].includes(resolved.protocol)) return;
 
     // Preload with a fresh Image instance so cached/repeated paths still trigger
