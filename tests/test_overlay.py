@@ -64,7 +64,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("has-stream-alert", app)
         self.assertIn("root.classList.remove('has-stream-alert')", app)
         self.assertIn("onlyfrom", app)
-        self.assertIn("120000", app)
+        self.assertIn("flashMinSeconds * 1000", app)
         self.assertIn("rangeMs + 1", app)
         self.assertIn("flashMinSeconds", app)
         self.assertIn("flashMaxSeconds", app)
