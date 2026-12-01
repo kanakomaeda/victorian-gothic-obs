@@ -10,7 +10,8 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 - Victorian Gothic styling: black, burgundy, antique silver, and crimson
 - Separate Gaming and Broadcast layouts
 - Decorative frame, camera frame, chat panel areas, breaking-news banner, ticker, and on-air clock
-- URL parameters for selecting a scene and setting headline/ticker text
+- URL parameters for selecting a scene, configuring camera/chat layout, and showing stream alerts
+- Local system-font stack; no external font download required
 
 ## Add it to OBS Studio on Windows
 
@@ -42,6 +43,10 @@ See the [Social Stream Ninja OBS guide](https://socialstream.ninja/docs/obs-quic
 - Broadcast: `https://YOUR-HOST/index.html?scene=broadcast`
 
 Optional URL parameters:
+- `camera=off` hides the camera column
+- `cameraWidth=330`, `chatWidth=300`, and `cameraHeight=270` adjust layout dimensions (values are safely clamped)
+- `cameraLabel=YOUR%20LABEL` changes the camera frame caption
+- `alert=YOUR%20MESSAGE` shows a general live alert; optional `alertType=info|success|warning` and `alertSeconds=10` (3–60 seconds)
 - `headline=Your%20headline`
 - `ticker=YOUR%20TICKER%20TEXT`
 - `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
