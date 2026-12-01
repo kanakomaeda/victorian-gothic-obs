@@ -216,7 +216,7 @@ class OverlayFoundationTests(unittest.TestCase):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
 
         def declarations(selector):
-            match = re.search(re.escape(selector) + r"\\s*\\{([^}]*)\\}", css)
+            match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
             self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
             return match.group(1)
 
