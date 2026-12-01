@@ -127,6 +127,10 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   const stalled = await runNews('', [], async () => new Promise(() => {}));
   assert.equal(stalled.requestSignals.length, 2);
   assert.equal(stalled.requestSignals[0].aborted, false);
+  stalled.intervals[0].callback();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stalled.fetchCalls.length, 2,
+               'scheduled refresh must not start overlapping feed requests');
   stalled.timers[0].callback();
   assert.equal(stalled.requestSignals[0].aborted, true, 'the request timeout aborts a stalled fetch');
 
