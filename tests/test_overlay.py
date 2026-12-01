@@ -166,5 +166,17 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("Treat the complete URL containing `ssnPassword` as sensitive", readme)
         self.assertIn("visible in OBS Browser Source properties", readme)
 
+    def test_camera_caption_is_clipped_inside_resizable_frame(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        camera_label = re.search(r"\.camera-label\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(camera_label)
+        for declaration in ("max-width:", "overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"):
+            self.assertIn(declaration, camera_label.group(1))
+
+    def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
+        self.assertNotRegex(css, r"@import\s+url\(['\"]?https?://")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
