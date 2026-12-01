@@ -298,7 +298,9 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertIn("animation: none !important", css)
         self.assertIn("transition: none !important", css)
-        self.assertIn(".ticker-track { transform: none !important; }", css)
+        self.assertIn(".ticker-track {", css)
+        self.assertIn("animation: none !important;", css)
+        self.assertIn(".ticker-track span:not(:first-child) { display: none; }", css)
         reduced_motion = css[css.rfind("@media (prefers-reduced-motion: reduce)"):]
         self.assertIn(".breaking-news.is-visible", reduced_motion)
         self.assertIn("opacity: 1", re.search(r"\.breaking-news\.is-visible\s*\{([^}]*)\}", reduced_motion).group(1))
