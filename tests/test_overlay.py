@@ -232,6 +232,30 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("border: 0", iframe)
         self.assertIn("minmax(0, 1fr)", declarations(".stage"))
 
+
+    def test_scene_columns_and_camera_stack_cannot_force_grid_overflow(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        def declarations(selector):
+            match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+            self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
+            return match.group(1)
+
+        stage = declarations(".stage")
+        self.assertIn("minmax(0, var(--chat-width))", stage)
+        self.assertIn("minmax(0, 1fr)", stage)
+        camera_column = declarations(".camera-column")
+        self.assertIn("min-width: 0", camera_column)
+        self.assertIn("min-height: 0", camera_column)
+        camera_frame = declarations(".camera-frame")
+        self.assertIn("flex: 0 0 var(--camera-height)", camera_frame)
+        self.assertIn("min-width: 0", camera_frame)
+        status = declarations(".status-panel")
+        self.assertIn("flex: 0 0 48px", status)
+        self.assertIn("overflow: hidden", status)
+        for selector in (".overlay.camera-hidden .stage", ".overlay.chat-hidden .stage", ".overlay[data-scene=\\"broadcast\\"].chat-hidden .stage"):
+            self.assertIn("minmax(0,", declarations(selector))
+
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
