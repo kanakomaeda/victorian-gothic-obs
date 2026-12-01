@@ -145,9 +145,11 @@
   const flashImage = document.getElementById('flashImage');
   let lastImage = -1;
   // Respect the operating-system preference before scheduling or loading visual flashes.
-  const reduceMotion = typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const flashEnabled = imageList.length > 0 && params.get('flashes') !== 'off' && !reduceMotion;
+  const motionPreference = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  let reduceMotion = Boolean(motionPreference && motionPreference.matches);
+  const flashConfigured = imageList.length > 0 && params.get('flashes') !== 'off';
   const flashMinSeconds = boundedNumber('flashMinSeconds', 120, 30, 1800);
   const flashMaxSeconds = Math.max(
     flashMinSeconds,
@@ -166,6 +168,7 @@
     return next;
   };
   let flashRequestId = 0;
+  let flashScheduleTimer = null;
   let flashResetTimer = null;
   const triggerFlash = () => {
     if (!imageList.length || reduceMotion) return;
@@ -217,15 +220,40 @@
     preload.src = resolved.href;
   };
   const scheduleFlash = () => {
-    if (!flashEnabled) return;
+    if (!flashConfigured || reduceMotion) return;
     const rangeMs = (flashMaxSeconds - flashMinSeconds) * 1000;
     const delay = flashMinSeconds * 1000 + Math.floor(Math.random() * (rangeMs + 1));
-    window.setTimeout(() => {
+    flashScheduleTimer = window.setTimeout(() => {
+      flashScheduleTimer = null;
+      if (reduceMotion) return;
       triggerFlash();
       scheduleFlash();
     }, delay);
   };
-  if (flashEnabled) scheduleFlash();
+  const handleMotionPreferenceChange = event => {
+    const nextPreference = Boolean(event.matches);
+    if (nextPreference === reduceMotion) return;
+    reduceMotion = nextPreference;
+    if (reduceMotion) {
+      if (flashScheduleTimer !== null) window.clearTimeout(flashScheduleTimer);
+      flashScheduleTimer = null;
+      if (flashResetTimer !== null) window.clearTimeout(flashResetTimer);
+      flashResetTimer = null;
+      // Ignore an image preload that completes after reduced motion is enabled.
+      flashRequestId += 1;
+      flashLayer.classList.remove('is-active');
+    } else if (flashConfigured) {
+      scheduleFlash();
+    }
+  };
+  if (motionPreference) {
+    if (typeof motionPreference.addEventListener === 'function') {
+      motionPreference.addEventListener('change', handleMotionPreferenceChange);
+    } else if (typeof motionPreference.addListener === 'function') {
+      motionPreference.addListener(handleMotionPreferenceChange);
+    }
+  }
+  if (flashConfigured && !reduceMotion) scheduleFlash();
 
   // In OBS, use Sources > right-click Browser Source > Interact, then Alt+Shift+F.
   window.addEventListener('keydown', event => {
