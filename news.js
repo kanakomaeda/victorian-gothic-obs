@@ -31,7 +31,7 @@
   const writeCache = items => {
     try { window.localStorage.setItem(cacheKey, JSON.stringify(items)); } catch (_) {}
   };
-  const decodeEntities = value => value.replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity) => {
+  const decodeEntities = value => value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity) => {
     const key = entity.toLowerCase();
     if (key[0] === '#') {
       const codePoint = key.startsWith('#x') ? Number.parseInt(key.slice(2), 16) : Number.parseInt(key.slice(1), 10);
@@ -40,7 +40,7 @@
     }
     return ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' })[key] || '';
   });
-  const cleanTitle = value => decodeEntities(String(value || '').replace(/<[^>]*>/g, '')).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 160);
+  const cleanTitle = value => decodeEntities(String(value || '').replace(/<[^>]*>/g, '')).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
   const render = items => {
     if (!items.length) return;
     const line = items.map(item => item.title + '  —  ' + item.source).join('     ✦     ');
