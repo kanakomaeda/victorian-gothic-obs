@@ -10,6 +10,8 @@ class OverlayParser(HTMLParser):
         super().__init__()
         self.ids = set()
         self.duplicate_ids = set()
+        self.inline_event_handlers = []
+        self.javascript_urls = []
         self.assets = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -18,6 +20,11 @@ class OverlayParser(HTMLParser):
             if element_id in self.ids:
                 self.duplicate_ids.add(element_id)
             self.ids.add(element_id)
+        for key, value in attrs.items():
+            if key.lower().startswith("on"):
+                self.inline_event_handlers.append((tag, key))
+            if key.lower() in ("src", "href") and value.strip().lower().startswith("javascript:"):
+                self.javascript_urls.append((tag, key))
         for key in ("src", "href"):
             value = attrs.get(key, "")
             if value and not value.startswith(("http://", "https://", "#", "data:")):
@@ -108,6 +115,15 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("Keep the abort timer active through body download and JSON parsing", news)
         self.assertIn(".slice(0, 160)", news)
         self.assertIn("typeof item.title === 'string'", news)
+
+    def test_scene_documents_do_not_expose_inline_script_execution_hooks(self):
+        for filename in ("index.html", "broadcast.html"):
+            parser = OverlayParser()
+            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
+            self.assertFalse(parser.inline_event_handlers,
+                             f"{filename} contains inline event handlers: {parser.inline_event_handlers}")
+            self.assertFalse(parser.javascript_urls,
+                             f"{filename} contains javascript: URLs: {parser.javascript_urls}")
 
     def test_scene_documents_do_not_duplicate_dom_ids(self):
         for filename in ("index.html", "broadcast.html"):
