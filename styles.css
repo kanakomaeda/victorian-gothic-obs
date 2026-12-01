@@ -39,15 +39,15 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .youtube-mark { background: #a51d2d; }.facebook-mark { background: #315a9a; font-weight: 700; font-size: 16px; }
 .panel-inner { flex: 1; min-width: 0; min-height: 0; padding: 8px; overflow: hidden; background: rgba(5,4,6,.34); }
 .setup-note { margin: 0; color: #95888d; font: italic 15px 'IM Fell English', Georgia, serif; line-height: 1.5; text-align: center; }
-.game-window { min-width: 0; background: transparent; border: 1px solid rgba(177,161,166,.35); box-shadow: inset 0 0 0 5px rgba(10,8,10,.32), 0 8px 28px #0005; }
+.game-window { min-width: 0; min-height: 0; background: transparent; border: 1px solid rgba(177,161,166,.35); box-shadow: inset 0 0 0 5px rgba(10,8,10,.32), 0 8px 28px #0005; }
 .game-window-label { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 18px; background: rgba(13,10,13,.84); border: 1px solid var(--line); font-size: 10px; letter-spacing: 3px; color: #b9aeb1; white-space: nowrap; }
 .corner { position: absolute; width: 35px; height: 35px; border-color: var(--silver); opacity: .8; }
 .corner-tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }.corner-tr { top: -1px; right: -1px; border-top: 2px solid; border-right: 2px solid; }.corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid; border-left: 2px solid; }.corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
-.camera-column { display: flex; flex-direction: column; gap: 16px; }
-.camera-frame { height: var(--camera-height); padding: 9px; background: transparent; box-shadow: 0 0 0 1px rgba(177,161,166,.22), inset 0 0 0 1px rgba(177,161,166,.12); }
+.camera-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.camera-frame { flex: 0 0 var(--camera-height); min-width: 0; min-height: 0; height: var(--camera-height); padding: 9px; background: transparent; box-shadow: 0 0 0 1px rgba(177,161,166,.22), inset 0 0 0 1px rgba(177,161,166,.12); }
 .camera-inner { width: 100%; height: 100%; border: 1px solid rgba(177,161,166,.45); background: transparent; display: flex; align-items: flex-end; justify-content: center; }
 .camera-label { display: block; width: calc(100% - 16px); max-width: calc(100% - 16px); margin: 0 8px 8px; padding: 5px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(12,9,12,.78); font-size: 9px; letter-spacing: 2px; color: #b8aeb0; text-align: center; }
-.status-panel { height: 48px; display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 11px; letter-spacing: 2px; }
+.status-panel { flex: 0 0 48px; min-width: 0; height: 48px; overflow: hidden; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 11px; letter-spacing: 2px; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); animation: pulse 1.8s infinite; }
 .status-divider { color: var(--gold); }.status-panel time { color: #c4b7bb; font-size: 12px; }
 .ticker { position: absolute; left: 68px; right: 68px; bottom: 58px; height: 48px; display: flex; align-items: center; overflow: hidden; }
@@ -127,8 +127,8 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .camera-column[hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .stream-alert.is-visible { animation: none; opacity: 1; transform: none; } }
 
-.overlay.camera-hidden .stage { grid-template-columns: var(--chat-width) minmax(0, 1fr); }
-.overlay.camera-hidden[data-scene="broadcast"] .stage { grid-template-columns: var(--chat-width) minmax(0, 1fr); }
+.overlay.camera-hidden .stage { grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr); }
+.overlay.camera-hidden[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr); }
 
 /* When a timed alert is active, reserve its own band instead of covering the scene. */
 .overlay.has-stream-alert .stage { top: 225px; }
@@ -137,12 +137,12 @@ body { color: #e8e0e1; font-family: var(--serif); }
 /* URL-controlled chat visibility; keep the remaining columns balanced. */
 .chat-panel[hidden] { display: none !important; }
 .overlay.chat-hidden .social-column { display: none; }
-.overlay.chat-hidden .stage { grid-template-columns: minmax(0, 1fr) var(--camera-width); }
+.overlay.chat-hidden .stage { grid-template-columns: minmax(0, 1fr) minmax(0, var(--camera-width)); }
 .overlay.chat-hidden .stage .camera-column { grid-column: 2; }
 .overlay.chat-hidden .stage .game-window { grid-column: 1; }
 .overlay.chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
 .overlay.chat-hidden.camera-hidden .stage .game-window { grid-column: 1; }
-.overlay[data-scene="broadcast"].chat-hidden .stage { grid-template-columns: minmax(0, 1fr) var(--camera-width); }
+.overlay[data-scene="broadcast"].chat-hidden .stage { grid-template-columns: minmax(0, 1fr) minmax(0, var(--camera-width)); }
 .overlay[data-scene="broadcast"].chat-hidden .stage .camera-column { grid-column: 2; }
 .overlay[data-scene="broadcast"].chat-hidden .stage::after { grid-column: 1; }
 .overlay[data-scene="broadcast"].chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
