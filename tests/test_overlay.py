@@ -77,6 +77,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashEffects", app)
         self.assertIn("breakingSeconds", app)
         self.assertIn("tickerSpeedSeconds", app)
+        self.assertIn("ticker === 'off'", app)
+        self.assertIn(".ticker[hidden]", (ROOT / "styles.css").read_text(encoding="utf-8"))
         self.assertIn("tickerLabel", app)
         self.assertIn("gameLabel", app)
         self.assertIn("centerLabel", app)
