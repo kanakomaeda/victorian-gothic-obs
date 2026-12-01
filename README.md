@@ -80,6 +80,8 @@ This is the first visual foundation, not a production-complete overlay. Social S
 8. Package the overlay files for direct OBS Browser Source use (no installer)
 9. Production checks and user-led runtime test in OBS Studio
 
+The GitHub Actions source-check workflow pins its official actions to full commit SHAs, grants only read access to repository contents, and disables persisted checkout credentials.
+
 ## Verification policy
 
 A successful source check does not prove the overlay works visually in OBS. Production status will only be marked verified after the relevant checks and an actual OBS runtime test.
