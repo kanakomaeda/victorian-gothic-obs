@@ -163,7 +163,20 @@ body { color: #e8e0e1; font-family: var(--serif); }
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .ticker-track { transform: none !important; }
+  .ticker-track {
+    width: 100% !important;
+    min-width: 0;
+    transform: none !important;
+    animation: none !important;
+  }
+  .ticker-track span:first-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    padding-right: 0;
+    text-overflow: ellipsis;
+  }
+  .ticker-track span:not(:first-child) { display: none; }
   .breaking-news.is-visible {
     opacity: 1;
     visibility: visible;
