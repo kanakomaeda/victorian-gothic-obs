@@ -16,7 +16,7 @@ These items are intentionally not marked complete until there is evidence.
 | General stream alert | URL-triggered alert with info/success/warning styles, timed dismissal, and reserved layout band implemented | Runtime check of placement, timing, and overlap with Breaking News |
 | Camera frame and status controls | URL controls implemented: hide camera, adjust width/height, change caption; `status=off` hides only the ON AIR/clock strip | Runtime validation in OBS; confirm sizing and visibility are visually suitable |
 | Chat visibility controls | URL controls implemented: hide both chat panels or hide YouTube/Facebook individually; grid rebalances in source | Verify panel visibility and remaining layout in OBS for Gaming and Broadcast scenes |
-| Final Gaming/Broadcast composition | Configurable labels added; Broadcast center now has a decorative Gothic plaque and emblem | Complete visual refinement and verify both scenes in OBS |
+| Final Gaming/Broadcast composition | Configurable labels added; Broadcast center has a decorative Gothic plaque and emblem; camera captions are clipped safely within narrow resized frames | Complete visual refinement and verify both scenes in OBS |
 | Offline typography | Remote Google Fonts dependency removed; system serif fallback used | Inspect font rendering in target Windows OBS environment |
 | Control/configuration workflow | URL parameters are the current configuration method; user-supplied alert/headline/ticker text uses text-only DOM rendering, Social Stream Ninja session IDs are format-validated and URL-encoded, and layout visibility combinations have regression coverage | Decide whether an in-overlay settings workflow is needed; no separate installer/app is in scope |
 
