@@ -110,6 +110,25 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.match(malformedLine, /Cached Verge & update ’/);
   assert.doesNotMatch(malformedLine, /undefined|null|not-an-object/);
 
+  const oversizedFeed = await runNews('', [], async url => {
+    const feedUrl = new URL(url).searchParams.get('rss_url');
+    if (!feedUrl.includes('ign')) throw new Error('The Verge feed is temporarily unavailable');
+    return {
+      ok: true,
+      async json() {
+        return {
+          status: 'ok',
+          items: Array.from({ length: 40 }, (_, index) => ({ title: 'Bounded headline ' + index }))
+        };
+      }
+    };
+  });
+  const oversizedLine = oversizedFeed.ticker.children[0].textContent;
+  assert.match(oversizedLine, /Bounded headline 0/);
+  assert.match(oversizedLine, /Bounded headline 7/);
+  assert.doesNotMatch(oversizedLine, /Bounded headline 8/,
+                       'each feed contributes at most eight headlines');
+
   const offline = await runNews('', cached, async () => { throw new Error('Network unavailable'); });
   assert.equal(offline.ticker.children.length, 2);
   assert.match(offline.ticker.children[0].textContent, /Cached IGN title/);
