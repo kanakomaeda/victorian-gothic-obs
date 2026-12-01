@@ -125,10 +125,12 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertFalse(missing, f"{filename} is missing app.js targets: {sorted(missing)}")
 
 
-    def test_github_actions_use_current_node24_action_releases(self):
+    def test_github_actions_are_sha_pinned_and_read_only(self):
         workflow = (ROOT / ".github/workflows/overlay-checks.yml").read_text(encoding="utf-8")
-        self.assertIn("actions/checkout@v7.0.1", workflow)
-        self.assertIn("actions/setup-python@v7.1.0", workflow)
+        self.assertIn("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1", workflow)
+        self.assertIn("actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0", workflow)
+        self.assertIn("permissions:\n  contents: read", workflow)
+        self.assertIn("persist-credentials: false", workflow)
 
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
