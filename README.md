@@ -63,7 +63,7 @@ Optional URL parameters:
 
 ## Development status
 
-This is the first visual foundation, not a production-complete overlay. Social Stream Ninja chat embedding, configurable local image flashes, and RSS ticker source integration are implemented in source. They still require user-side session/image configuration and runtime validation. The RSS ticker uses rss2json.com as a public RSS-to-JSON bridge; it caches the last successful headlines locally for offline fallback, applies a 12-second request timeout, and prevents overlapping refresh cycles. A custom `ticker=` URL value takes priority and disables automatic RSS replacement. Remaining scene refinements and full production verification are not complete.
+This is the first visual foundation, not a production-complete overlay. Social Stream Ninja chat embedding, configurable local image flashes, and RSS ticker source integration are implemented in source. They still require user-side session/image configuration and runtime validation. The RSS ticker uses rss2json.com as a public RSS-to-JSON bridge; it caches the last successful headlines locally for offline fallback, applies a 12-second timeout across the complete feed response (including body parsing), limits headline text length, and prevents overlapping refresh cycles. A custom `ticker=` URL value takes priority and disables automatic RSS replacement. Remaining scene refinements and full production verification are not complete.
 
 ## Roadmap
 
