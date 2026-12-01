@@ -30,9 +30,13 @@
     document.getElementById('streamAlertCopy').textContent = alertText.slice(0, 180);
     const alertType = params.get('alertType');
     if (['info', 'success', 'warning'].includes(alertType)) streamAlert.dataset.type = alertType;
+    root.classList.add('has-stream-alert');
     streamAlert.classList.add('is-visible');
     const alertSeconds = boundedNumber('alertSeconds', 10, 3, 60);
-    window.setTimeout(() => streamAlert.classList.remove('is-visible'), alertSeconds * 1000);
+    window.setTimeout(() => {
+      streamAlert.classList.remove('is-visible');
+      root.classList.remove('has-stream-alert');
+    }, alertSeconds * 1000);
   }
 
   const clock = document.getElementById('clock');
