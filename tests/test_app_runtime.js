@@ -165,6 +165,22 @@ function createEnvironment(search = '', reducedMotion = false) {
 }
 
 {
+  const env = createEnvironment('?ssnSession=abc_123&chat=off');
+  assert.equal(env.elements.youtubeChat.children.length, 0,
+               'hidden YouTube panel must not load an external iframe');
+  assert.equal(env.elements.facebookChat.children.length, 0,
+               'hidden Facebook panel must not load an external iframe');
+}
+
+{
+  const env = createEnvironment('?ssnSession=abc_123&youtube=off');
+  assert.equal(env.elements.youtubeChat.children.length, 0,
+               'disabled YouTube panel must not load an external iframe');
+  assert.equal(env.elements.facebookChat.children.length, 1,
+               'visible Facebook panel still loads its iframe');
+}
+
+{
   const env = createEnvironment('?ssnSession=bad%20session');
   assert.equal(env.elements.youtubeChat.children.length, 0);
   assert.equal(env.elements.facebookChat.children.length, 0);
