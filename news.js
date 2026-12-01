@@ -34,7 +34,8 @@
       return Array.isArray(value) ? value.filter(item =>
         item && typeof item.title === 'string' && typeof item.source === 'string' &&
         validSources.has(item.source)
-      ).slice(0, maxItems).map(item => ({ title: cleanTitle(item.title), source: item.source })) : [];
+      ).slice(0, maxItems).map(item => ({ title: cleanTitle(item.title), source: item.source }))
+        .filter(item => item.title) : [];
     } catch (_) { return []; }
   };
   const writeCache = items => {

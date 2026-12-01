@@ -168,6 +168,16 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.match(invalidCache.ticker.children[0].textContent, /Cached & safe/);
   assert.doesNotMatch(invalidCache.ticker.children[0].textContent, /Ignored source type|Ignored unknown source|UNVERIFIED FEED|123/);
 
+  const cleanedEmptyCache = await runNews('', [
+    { title: '  <b></b>  ', source: 'IGN GAMING' },
+    { title: '&nbsp; &#0; ', source: 'THE VERGE TECH' },
+    { title: '<b>Cached headline survives</b>', source: 'IGN GAMING' }
+  ], async () => { throw new Error('Network unavailable'); });
+  const cleanedEmptyLine = cleanedEmptyCache.ticker.children[0].textContent;
+  assert.match(cleanedEmptyLine, /Cached headline survives/);
+  assert.doesNotMatch(cleanedEmptyLine, /IGN GAMING.*THE VERGE TECH|THE VERGE TECH.*IGN GAMING/,
+                      'cache entries that clean to empty text must be discarded');
+
   const stalled = await runNews('', [], async () => new Promise(() => {}));
   assert.equal(stalled.requestSignals.length, 2);
   assert.equal(stalled.requestSignals[0].aborted, false);
