@@ -74,7 +74,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("tickerLabel", app)
         self.assertIn("gameLabel", app)
         self.assertIn("centerLabel", app)
-        self.assertIn("data-center-label", css)
+        self.assertIn("data-center-label", (ROOT / "styles.css").read_text(encoding="utf-8"))
         self.assertIn("params.get('breakingSeconds') !== '0'", app)
         self.assertIn("Alt+Shift+F", app)
         news = (ROOT / "news.js").read_text(encoding="utf-8")
