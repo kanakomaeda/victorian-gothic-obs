@@ -61,7 +61,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .overlay[data-scene="broadcast"] .stage { grid-template-columns: var(--chat-width) 1fr var(--camera-width); }
 .overlay[data-scene="broadcast"] .social-column { grid-column: 1; }
 .overlay[data-scene="broadcast"] .camera-column { grid-column: 3; }
-.overlay[data-scene="broadcast"] .stage::after { content: 'THE BROADCAST SALON'; grid-column: 2; align-self: center; justify-self: center; color: rgba(191,174,181,.45); font-size: 26px; letter-spacing: 8px; }
+.overlay[data-scene="broadcast"] .stage::after { content: attr(data-center-label); grid-column: 2; align-self: center; justify-self: center; color: rgba(191,174,181,.45); font-size: 26px; letter-spacing: 8px; }
 .overlay[data-scene="broadcast"] .chat-panel { min-height: 0; }
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
