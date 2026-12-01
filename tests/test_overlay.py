@@ -211,6 +211,27 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("-webkit-line-clamp: 2", alert_copy)
         self.assertIn("overflow: hidden", alert_copy)
 
+
+    def test_chat_panels_have_high_contrast_headers_and_contained_embeds(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        def declarations(selector):
+            match = re.search(re.escape(selector) + r"\\s*\\{([^}]*)\\}", css)
+            self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
+            return match.group(1)
+
+        header = declarations(".chat-panel h2")
+        for declaration in ("flex: 0 0 48px", "min-height: 48px", "background:", "color: #eee5e7", "font-size: 13px", "text-shadow:"):
+            self.assertIn(declaration, header)
+        inner = declarations(".panel-inner")
+        for declaration in ("min-width: 0", "min-height: 0", "overflow: hidden", "background:"):
+            self.assertIn(declaration, inner)
+        iframe = declarations(".chat-embed iframe")
+        self.assertIn("width: 100%", iframe)
+        self.assertIn("height: 100%", iframe)
+        self.assertIn("border: 0", iframe)
+        self.assertIn("minmax(0, 1fr)", declarations(".stage"))
+
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
