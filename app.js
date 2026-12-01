@@ -53,7 +53,7 @@
   root.style.setProperty('--chat-width', boundedNumber('chatWidth', 300, 200, 460) + 'px');
   root.style.setProperty('--camera-height', boundedNumber('cameraHeight', 270, 120, 520) + 'px');
   const cameraLabel = params.get('cameraLabel');
-  if (cameraLabel) document.querySelector('.camera-label').textContent = cameraLabel.slice(0, 48);
+  if (cameraLabel && cameraLabel.trim()) document.querySelector('.camera-label').textContent = cameraLabel.trim().slice(0, 48);
 
   // General-purpose live alert, separate from Breaking News.
   const alertText = params.get('alert');
