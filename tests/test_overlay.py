@@ -189,15 +189,15 @@ class OverlayFoundationTests(unittest.TestCase):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
 
         def declarations(selector):
-            match = re.search(re.escape(selector) + r"\\s*\\{([^}]*)\\}", css)
+            match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
             self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
             return match.group(1)
 
         breaking = declarations(".breaking-news")
         alert = declarations(".stream-alert")
         alert_stage = declarations(".overlay.has-stream-alert .stage")
-        breaking_top = int(re.search(r"top:\\s*(\\d+)px", breaking).group(1))
-        breaking_height = int(re.search(r"height:\\s*(\\d+)px", breaking).group(1))
+        breaking_top = int(re.search(r"top:\s*(\d+)px", breaking).group(1))
+        breaking_height = int(re.search(r"height:\s*(\d+)px", breaking).group(1))
         alert_top = int(re.search(r"top:\\s*(\\d+)px", alert).group(1))
         alert_height = int(re.search(r"height:\\s*(\\d+)px", alert).group(1))
         stage_top = int(re.search(r"top:\\s*(\\d+)px", alert_stage).group(1))
