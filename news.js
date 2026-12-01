@@ -20,7 +20,8 @@
   const readCache = () => {
     try {
       const value = JSON.parse(window.localStorage.getItem(cacheKey) || '[]');
-      return Array.isArray(value) ? value.filter(item => item && typeof item.title === 'string' && typeof item.source === 'string')\n        .slice(0, maxItems).map(item => ({ title: cleanTitle(item.title), source: item.source.slice(0, 40) })) : [];
+      return Array.isArray(value) ? value.filter(item => item && typeof item.title === 'string' && typeof item.source === 'string')
+        .slice(0, maxItems).map(item => ({ title: cleanTitle(item.title), source: item.source.slice(0, 40) })) : [];
     } catch (_) { return []; }
   };
   const writeCache = items => {
