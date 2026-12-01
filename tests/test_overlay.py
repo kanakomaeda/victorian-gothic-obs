@@ -122,5 +122,39 @@ class OverlayFoundationTests(unittest.TestCase):
             for term in forbidden:
                 self.assertNotIn(term, source)
 
+    def test_user_supplied_text_is_rendered_without_html_injection(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertNotIn("innerHTML", app)
+        self.assertNotIn("insertAdjacentHTML", app)
+        for selector in ("streamAlertCopy", "breakingCopy", "tickerTrack"):
+            self.assertIn(f"getElementById('{selector}')", app)
+        self.assertIn(".textContent = alertText.slice(0, 180)", app)
+        self.assertIn(".textContent = headline.slice(0, 180)", app)
+        self.assertIn("tickerTrack.textContent = ticker.slice(0, 500)", app)
+
+    def test_social_stream_session_is_validated_and_query_encoded(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("/^[a-zA-Z0-9_-]{3,128}$/.test(session)", app)
+        self.assertIn("url.searchParams.set('session', session)", app)
+        self.assertIn("url.searchParams.set('password', password)", app)
+        self.assertIn("url.searchParams.set('onlyfrom', platform)", app)
+
+    def test_layout_visibility_combinations_have_explicit_css_rules(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        required_rules = (
+            ".overlay.camera-hidden .stage",
+            ".overlay.chat-hidden.camera-hidden .stage",
+            ".overlay[data-scene=\"broadcast\"].chat-hidden .stage",
+            ".overlay[data-scene=\"broadcast\"].chat-hidden.camera-hidden .stage",
+            ".overlay.youtube-chat-hidden .social-column",
+            ".overlay.facebook-chat-hidden .social-column",
+            ".camera-column[hidden]",
+            ".chat-panel[hidden]",
+            ".status-panel[hidden]",
+            ".ticker[hidden]",
+        )
+        for rule in required_rules:
+            self.assertIn(rule, css, f"Missing layout visibility rule: {rule}")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
