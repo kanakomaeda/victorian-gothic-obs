@@ -142,6 +142,12 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.equal(defaultSettings.ticker.style.animationDuration, '180s');
   assert.equal(defaultSettings.intervals[0].delay, 5 * 60 * 1000);
 
+  const minimumSettings = await runNews('?newsRefreshMinutes=0&tickerSpeedSeconds=0', cached);
+  assert.equal(minimumSettings.ticker.style.animationDuration, '10s',
+               'zero ticker speed is clamped to the documented minimum');
+  assert.equal(minimumSettings.intervals[0].delay, 60 * 1000,
+               'zero refresh interval is clamped to the documented minimum');
+
   const hidden = await runNews('?ticker=off');
   assert.equal(hidden.fetchCalls.length, 0);
   assert.equal(hidden.ticker.children.length, 0);
