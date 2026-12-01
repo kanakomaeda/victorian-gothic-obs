@@ -51,11 +51,18 @@
   const headline = params.get('headline');
   const breakingNews = document.getElementById('breakingNews');
   if (headline && params.get('breaking') === '1') {
-    document.getElementById('breakingCopy').textContent = headline;
+    document.getElementById('breakingCopy').textContent = headline.slice(0, 180);
     breakingNews.classList.add('is-visible');
+    // Use breakingSeconds=0 to keep the banner visible until the source reloads.
+    if (params.get('breakingSeconds') !== '0') {
+      const breakingSeconds = boundedNumber('breakingSeconds', 15, 3, 120);
+      window.setTimeout(() => breakingNews.classList.remove('is-visible'), breakingSeconds * 1000);
+    }
   }
   const ticker = params.get('ticker');
-  if (ticker) document.getElementById('tickerTrack').textContent = ticker;
+  const tickerTrack = document.getElementById('tickerTrack');
+  if (ticker) tickerTrack.textContent = ticker.slice(0, 500);
+  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 34, 10, 180) + 's';
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
   const session = params.get('ssnSession');
