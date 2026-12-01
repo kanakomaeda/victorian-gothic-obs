@@ -1,0 +1,72 @@
+(() => {
+  'use strict';
+  const params = new URLSearchParams(window.location.search);
+  const ticker = document.getElementById('tickerTrack');
+  if (!ticker) return;
+
+  // Public RSS feeds are converted to JSON by rss2json.com because browser
+  // pages cannot reliably read third-party RSS XML directly across origins.
+  const feeds = [
+    { label: 'IGN GAMING', url: 'https://feeds.feedburner.com/ign/games-all' },
+    { label: 'THE VERGE TECH', url: 'https://www.theverge.com/rss/tech/index.xml' }
+  ];
+  const cacheKey = 'victorian-gothic-news-cache-v1';
+  const refreshMinutes = Math.min(60, Math.max(1, Number(params.get('newsRefreshMinutes')) || 5));
+  const maxItems = 12;
+
+  const readCache = () => {
+    try {
+      const value = JSON.parse(window.localStorage.getItem(cacheKey) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch (_) { return []; }
+  };
+  const writeCache = items => {
+    try { window.localStorage.setItem(cacheKey, JSON.stringify(items)); } catch (_) {}
+  };
+  const cleanTitle = value => String(value || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const render = items => {
+    if (!items.length) return;
+    const line = items.map(item => item.title + '  —  ' + item.source).join('     ✦     ');
+    ticker.textContent = line;
+    ticker.style.animationDuration = Math.max(34, Math.min(100, line.length * 0.18)) + 's';
+  };
+
+  let cached = readCache();
+  render(cached);
+
+  const fetchFeed = async feed => {
+    const endpoint = new URL('https://api.rss2json.com/v1/api.json');
+    endpoint.searchParams.set('rss_url', feed.url);
+    const response = await fetch(endpoint.href, { cache: 'no-store' });
+    if (!response.ok) throw new Error('RSS converter HTTP ' + response.status);
+    const data = await response.json();
+    if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('RSS feed unavailable');
+    return data.items.map(item => ({
+      title: cleanTitle(item.title),
+      source: feed.label,
+      link: String(item.link || '')
+    })).filter(item => item.title).slice(0, 8);
+  };
+
+  const refresh = async () => {
+    const results = await Promise.allSettled(feeds.map(fetchFeed));
+    const fresh = results.filter(result => result.status === 'fulfilled').flatMap(result => result.value);
+    if (fresh.length) {
+      const seen = new Set();
+      cached = fresh.filter(item => {
+        const key = item.title.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }).slice(0, maxItems);
+      writeCache(cached);
+      render(cached);
+    } else {
+      // Keep the last cached headlines visible when offline or a feed fails.
+      render(cached);
+    }
+  };
+
+  refresh();
+  window.setInterval(refresh, refreshMinutes * 60 * 1000);
+})();
