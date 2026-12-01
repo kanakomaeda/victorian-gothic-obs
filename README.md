@@ -22,7 +22,7 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 6. Keep the Browser Source background transparent. Do not add a CSS background to the page.
 7. Place the source above your gameplay or camera sources. Resize/crop only if your canvas uses a different resolution.
 
-For the Broadcast layout, use the same `index.html` and select the Broadcast scene by adding `?scene=broadcast` to a hosted URL. For a local file source, choose the scene using the source's URL field if supported by your OBS version; otherwise use the Gaming default until the scene selector is added to the control panel.
+For the Broadcast layout, select `broadcast.html` as the Browser Source's local file. For Gaming, select `index.html`. Both files use the same shared styles and scripts.
 
 ## Browser Source URLs (when hosted)
 
