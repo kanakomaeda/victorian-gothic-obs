@@ -94,3 +94,6 @@ body { color: #e8e0e1; font-family: var(--serif); }
 @keyframes alert-glow { from { box-shadow: 0 8px 28px #0009; } to { box-shadow: 0 8px 30px rgba(165,42,67,.5); } }
 .camera-column[hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .stream-alert.is-visible { animation: none; opacity: 1; transform: none; } }
+
+.overlay.camera-hidden .stage { grid-template-columns: var(--chat-width) minmax(0, 1fr); }
+.overlay.camera-hidden[data-scene="broadcast"] .stage { grid-template-columns: var(--chat-width) minmax(0, 1fr); }
