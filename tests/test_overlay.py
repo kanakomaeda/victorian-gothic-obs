@@ -78,6 +78,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("breakingSeconds", app)
         self.assertIn("tickerSpeedSeconds", app)
         self.assertIn("ticker === 'off'", app)
+        self.assertIn("params.get('status') === 'off'", app)
+        self.assertIn(".status-panel[hidden]", (ROOT / "styles.css").read_text(encoding="utf-8"))
         self.assertIn(".ticker[hidden]", (ROOT / "styles.css").read_text(encoding="utf-8"))
         self.assertIn("tickerLabel", app)
         self.assertIn("gameLabel", app)
