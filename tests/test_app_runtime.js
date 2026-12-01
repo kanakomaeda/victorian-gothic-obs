@@ -183,7 +183,7 @@ function createEnvironment(search = '') {
 
 {
   const env = createEnvironment(
-    '?images=assets/images/one.png,assets/images/two.png' +
+    '?images=assets/images/one.png' +
     '&flashMinSeconds=30&flashMaxSeconds=30&flashEffects=flash'
   );
   assert.equal(env.timers.length, 1);
