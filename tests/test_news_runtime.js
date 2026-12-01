@@ -89,6 +89,27 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   const saved = JSON.parse(env.storage.get('victorian-gothic-news-cache-v1'));
   assert.ok(saved.some(item => item.source === 'THE VERGE TECH' && item.title === 'Cached Verge & update ’'));
 
+  const malformedFeedItems = await runNews('', cached, async url => {
+    const feedUrl = new URL(url).searchParams.get('rss_url');
+    if (feedUrl.includes('ign')) {
+      return {
+        ok: true,
+        async json() {
+          return {
+            status: 'ok',
+            items: [null, 'not-an-object', { title: 'Valid after malformed entries' }, {}, { title: 'Second valid headline' }]
+          };
+        }
+      };
+    }
+    throw new Error('The Verge feed is temporarily unavailable');
+  });
+  const malformedLine = malformedFeedItems.ticker.children[0].textContent;
+  assert.match(malformedLine, /Valid after malformed entries/);
+  assert.match(malformedLine, /Second valid headline/);
+  assert.match(malformedLine, /Cached Verge & update ’/);
+  assert.doesNotMatch(malformedLine, /undefined|null|not-an-object/);
+
   const offline = await runNews('', cached, async () => { throw new Error('Network unavailable'); });
   assert.equal(offline.ticker.children.length, 2);
   assert.match(offline.ticker.children[0].textContent, /Cached IGN title/);
