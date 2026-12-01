@@ -310,6 +310,19 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("visibility: hidden !important", flash_rule.group(1))
         self.assertNotIn("animation: image-fade 2.8s", reduced_motion)
 
+    def test_reduced_motion_keeps_ticker_text_static_and_readable(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        reduced_motion = css[css.rfind("@media (prefers-reduced-motion: reduce)"):]
+        track = re.search(r"\.ticker-track\\s*\\{([^}]*)\\}", reduced_motion)
+        self.assertIsNotNone(track)
+        self.assertIn("width: 100%", track.group(1))
+        self.assertIn("animation: none !important", track.group(1))
+        first_segment = re.search(r"\.ticker-track span:first-child\\s*\\{([^}]*)\\}", reduced_motion)
+        self.assertIsNotNone(first_segment)
+        self.assertIn("text-overflow: ellipsis", first_segment.group(1))
+        self.assertIn("overflow: hidden", first_segment.group(1))
+        self.assertRegex(reduced_motion, r"\.ticker-track span:not\\(\\:first-child\\)\\s*\\{\\s*display:\\s*none")
+
     def test_camera_caption_parameter_is_trimmed_and_bounded(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("if (cameraLabel && cameraLabel.trim())", app)
