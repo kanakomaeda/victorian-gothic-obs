@@ -8,7 +8,8 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 
 - 1920 × 1080 transparent overlay canvas
 - Victorian Gothic styling: black, burgundy, antique silver, and crimson
-- Separate Gaming and Broadcast layouts\n- Transparent camera-frame window designed to let an OBS camera source beneath the overlay remain visible
+- Separate Gaming and Broadcast layouts
+- Transparent camera-frame window designed to let an OBS camera source beneath the overlay remain visible
 - Decorative frame, camera frame, chat panel areas, breaking-news banner, ticker, and on-air clock
 - URL parameters for selecting a scene, configuring camera/chat layout, and showing stream alerts
 - Local system-font stack; no external font download required
@@ -51,8 +52,11 @@ Optional URL parameters:
 - `ticker=YOUR%20TICKER%20TEXT`
 - `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
 - `images=assets/images/one.png,assets/images/two.jpg` for local image flashes
-- `flashes=off` disables automatic image flashes\n- `flashMinSeconds=120` and `flashMaxSeconds=300` set the random image-flash interval (30–1800 seconds; defaults to 2–5 minutes)\n- `flashEffects=fade,glitch` chooses allowed effects; valid values are `fade`, `flash`, and `glitch`
-- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner; `breakingSeconds=15` controls its duration (3–120 seconds; default 15), while `breakingSeconds=0` keeps it visible until the Browser Source reloads\n- `tickerSpeedSeconds=34` controls ticker scroll duration (10–180 seconds; lower values scroll faster)
+- `flashes=off` disables automatic image flashes
+- `flashMinSeconds=120` and `flashMaxSeconds=300` set the random image-flash interval (30–1800 seconds; defaults to 2–5 minutes)
+- `flashEffects=fade,glitch` chooses allowed effects; valid values are `fade`, `flash`, and `glitch`
+- `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner; `breakingSeconds=15` controls its duration (3–120 seconds; default 15), while `breakingSeconds=0` keeps it visible until the Browser Source reloads
+- `tickerSpeedSeconds=34` controls ticker scroll duration (10–180 seconds; lower values scroll faster)
 - `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
 - `brand=YOUR%20BRAND`, `tickerLabel=YOUR%20LABEL`, `gameLabel=YOUR%20LABEL`, and `centerLabel=YOUR%20LABEL` customize the scene labels without editing HTML
 
