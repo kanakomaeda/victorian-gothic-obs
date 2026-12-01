@@ -71,7 +71,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashEffects", app)
         self.assertIn("breakingSeconds", app)
         self.assertIn("tickerSpeedSeconds", app)
-        self.assertIn("breakingSeconds !== '0'", app)
+        self.assertIn("params.get('breakingSeconds') !== '0'", app)
         self.assertIn("Alt+Shift+F", app)
         news = (ROOT / "news.js").read_text(encoding="utf-8")
         self.assertIn("tickerSpeedSeconds", news)
