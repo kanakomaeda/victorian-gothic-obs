@@ -105,6 +105,15 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn(".slice(0, 160)", news)
         self.assertIn("typeof item.title === 'string'", news)
 
+    def test_gaming_and_broadcast_scenes_keep_matching_dom_ids(self):
+        scene_ids = {}
+        for filename in ("index.html", "broadcast.html"):
+            parser = OverlayParser()
+            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
+            scene_ids[filename] = parser.ids
+        self.assertEqual(scene_ids["index.html"], scene_ids["broadcast.html"],
+                         "Gaming and Broadcast documents should expose the same script/UI targets")
+
     def test_app_dom_id_references_exist_in_both_scenes(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         referenced_ids = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", app))
