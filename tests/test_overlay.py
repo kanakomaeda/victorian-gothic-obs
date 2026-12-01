@@ -297,9 +297,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("animation: none !important", css)
         self.assertIn("transition: none !important", css)
         self.assertIn(".ticker-track { transform: none !important; }", css)
-        self.assertIn(".breaking-news.is-visible", css)
-        self.assertIn("opacity: 1", re.search(r"\.breaking-news\.is-visible\s*\{([^}]*)\}", css).group(1))
-        self.assertIn(".stream-alert.is-visible", css)
+        reduced_motion = css[css.rfind("@media (prefers-reduced-motion: reduce)"):]
+        self.assertIn(".breaking-news.is-visible", reduced_motion)
+        self.assertIn("opacity: 1", re.search(r"\.breaking-news\.is-visible\s*\{([^}]*)\}", reduced_motion).group(1))
+        self.assertIn(".stream-alert.is-visible", reduced_motion)
         self.assertIn(".flash-layer.is-active { visibility: hidden !important; }", css)
 
     def test_camera_caption_parameter_is_trimmed_and_bounded(self):
