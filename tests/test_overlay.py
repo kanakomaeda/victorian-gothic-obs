@@ -44,6 +44,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertRegex(css, r"html, body\s*\{[^}]*background:\s*transparent")
         self.assertRegex(css, r"\.camera-frame\s*\{[^}]*background:\s*transparent")
         self.assertIn(".overlay.has-stream-alert .stage", css)
+        self.assertIn(".chat-panel[hidden]", css)
+        self.assertIn(".overlay.chat-hidden .stage", css)
 
     def test_required_visual_components_exist(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -56,6 +58,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('id="flashImage"', html)
         self.assertIn("ssnSession", app)
         self.assertIn("cameraHeight", app)
+        self.assertIn("params.get('chat') === 'off'", app)
+        self.assertIn("params.get('youtube') === 'off'", app)
+        self.assertIn("params.get('facebook') === 'off'", app)
+        self.assertIn("chat-hidden", app)
         self.assertIn("cameraWidth", app)
         self.assertIn("cameraColumn.hidden", app)
         self.assertIn("camera-hidden", app)
