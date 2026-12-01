@@ -124,6 +124,8 @@
     [['youtubeChat', 'youtube'], ['facebookChat', 'facebook']].forEach(([id, platform]) => {
       const panel = document.getElementById(id);
       panel.replaceChildren();
+      // Do not contact the external chat service for a panel the user hid.
+      if (panel.hidden) return;
       const frame = document.createElement('iframe');
       frame.title = platform + ' live chat';
       frame.loading = 'eager';
