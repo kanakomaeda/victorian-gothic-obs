@@ -225,7 +225,12 @@ function createEnvironment(search = '', reducedMotion = false) {
 }
 
 {
-  for (const imagePath of ['../../private.png', 'https://example.com/remote.png', 'file:///C:/private.png']) {
+  for (const imagePath of [
+    '../../private.png',
+    'https://example.com/remote.png',
+    'file:///C:/private.png',
+    'file://remote-host/C:/Victorian-Gothic-OBS/assets/images/remote.png'
+  ]) {
     const env = createEnvironment('?images=' + encodeURIComponent(imagePath) + '&flashes=off');
     const keydown = env.listeners.find(listener => listener.name === 'keydown');
     keydown.callback({ altKey: true, shiftKey: true, code: 'KeyF', preventDefault() {} });
