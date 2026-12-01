@@ -178,5 +178,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
         self.assertNotRegex(css, r"@import\s+url\(['\"]?https?://")
 
+    def test_camera_caption_parameter_is_trimmed_and_bounded(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("if (cameraLabel && cameraLabel.trim())", app)
+        self.assertIn("cameraLabel.trim().slice(0, 48)", app)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
