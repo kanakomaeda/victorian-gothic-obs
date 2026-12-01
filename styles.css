@@ -65,3 +65,15 @@ body { color: #e8e0e1; font-family: var(--serif); }
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+.chat-embed { padding: 0; position: relative; }
+.chat-embed iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.flash-layer { z-index: 20; display: grid; place-items: center; overflow: hidden; opacity: 0; visibility: hidden; }
+.flash-layer img { width: 100%; height: 100%; object-fit: contain; opacity: .58; filter: sepia(.22) saturate(.78) contrast(1.08); }
+.flash-layer.is-active { visibility: visible; }
+.flash-layer[data-effect="fade"].is-active { animation: image-fade 2.8s ease-in-out both; }
+.flash-layer[data-effect="flash"].is-active { animation: image-flash 2.8s ease-in-out both; }
+.flash-layer[data-effect="glitch"].is-active { animation: image-glitch 2.8s steps(1,end) both; }
+@keyframes image-fade { 0% { opacity: 0; } 18% { opacity: .9; } 75% { opacity: .72; } 100% { opacity: 0; } }
+@keyframes image-flash { 0%,100% { opacity: 0; } 8% { opacity: .95; } 18% { opacity: .24; } 30% { opacity: .78; } 46% { opacity: .12; } 62% { opacity: .68; } 80% { opacity: .25; } }
+@keyframes image-glitch { 0%,100% { opacity: 0; transform: translateX(0); } 12% { opacity: .8; transform: translateX(-5px); } 14% { transform: translateX(5px); } 28% { opacity: .35; transform: translateX(-2px); } 45% { opacity: .75; transform: translateX(3px); } 70% { opacity: .4; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .flash-layer.is-active { animation: image-fade 2.8s ease-in-out both !important; } }
