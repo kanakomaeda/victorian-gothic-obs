@@ -119,10 +119,11 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
     null,
     { title: '<b>Cached &amp; safe</b>', source: 'IGN GAMING' },
     { title: 123, source: 'THE VERGE TECH' },
-    { title: 'Ignored source type', source: 99 }
+    { title: 'Ignored source type', source: 99 },
+    { title: 'Ignored unknown source', source: 'UNVERIFIED FEED' }
   ], async () => { throw new Error('Network unavailable'); });
   assert.match(invalidCache.ticker.children[0].textContent, /Cached & safe/);
-  assert.doesNotMatch(invalidCache.ticker.children[0].textContent, /Ignored source type|123/);
+  assert.doesNotMatch(invalidCache.ticker.children[0].textContent, /Ignored source type|Ignored unknown source|UNVERIFIED FEED|123/);
 
   const stalled = await runNews('', [], async () => new Promise(() => {}));
   assert.equal(stalled.requestSignals.length, 2);
