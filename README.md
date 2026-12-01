@@ -91,3 +91,8 @@ These optional URL parameters let you personalize the overlay wording without ed
 - `centerLabel=YOUR LABEL` — center title in Broadcast scene (up to 48 characters; defaults to THE BROADCAST SALON).
 
 All values are inserted as plain text, not HTML. Spaces should be URL-encoded as `%20`.
+
+ 
+### Optional ticker visibility
+
+Append `?ticker=off` to the overlay URL to hide the ticker entirely. This also prevents the RSS ticker module from fetching feeds. Remove that parameter to restore the normal RSS ticker; a custom `ticker=YOUR TEXT` value continues to replace RSS headlines.
