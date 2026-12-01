@@ -224,4 +224,15 @@ function createEnvironment(search = '', reducedMotion = false) {
   assert.equal(env.elements.flashImage.src, undefined, 'reduced-motion avoids loading flash images');
 }
 
+{
+  for (const imagePath of ['../../private.png', 'https://example.com/remote.png', 'file:///C:/private.png']) {
+    const env = createEnvironment('?images=' + encodeURIComponent(imagePath) + '&flashes=off');
+    const keydown = env.listeners.find(listener => listener.name === 'keydown');
+    keydown.callback({ altKey: true, shiftKey: true, code: 'KeyF', preventDefault() {} });
+    assert.equal(env.elements.flashImage.src, undefined,
+                 'image flash loader rejects paths outside assets/images: ' + imagePath);
+    assert.equal(env.elements.flashLayer.classList.contains('is-active'), false);
+  }
+}
+
 console.log('Overlay app runtime smoke tests passed.');
