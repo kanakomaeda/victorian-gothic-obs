@@ -8,7 +8,7 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 
 - 1920 × 1080 transparent overlay canvas
 - Victorian Gothic styling: black, burgundy, antique silver, and crimson
-- Separate Gaming and Broadcast layouts
+- Separate Gaming and Broadcast layouts\n- Transparent camera-frame window designed to let an OBS camera source beneath the overlay remain visible
 - Decorative frame, camera frame, chat panel areas, breaking-news banner, ticker, and on-air clock
 - URL parameters for selecting a scene, configuring camera/chat layout, and showing stream alerts
 - Local system-font stack; no external font download required
@@ -21,7 +21,7 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 4. For the default Gaming scene, enable **Local file** and select `index.html`. For Broadcast, select `broadcast.html`.
 5. Set Width to `1920` and Height to `1080`.
 6. Keep the Browser Source background transparent. Do not add a CSS background to the page.
-7. Place the source above your gameplay or camera sources. Resize/crop only if your canvas uses a different resolution.
+7. Place the overlay Browser Source above your gameplay and camera sources. Position/size your camera source underneath the transparent camera-frame opening; the overlay only provides the decorative frame and does not capture or position the camera source itself. Resize/crop only if your canvas uses a different resolution.
 
 **To enable URL-configured features** (Social Stream Ninja chat and image library), use the Browser Source **URL** field instead of the Local file checkbox. Enter a local file URL such as `file:///C:/Victorian-Gothic-OBS/index.html?ssnSession=YOUR_SESSION_ID&images=assets/images/one.png,assets/images/two.png` (replace the folder path and values with your actual ones). Keep the folder in the same permanent location. Local file mode without URL parameters displays the default layout only.
 
@@ -46,7 +46,7 @@ Optional URL parameters:
 - `camera=off` hides the camera column
 - `cameraWidth=330`, `chatWidth=300`, and `cameraHeight=270` adjust layout dimensions (values are safely clamped)
 - `cameraLabel=YOUR%20LABEL` changes the camera frame caption
-- `alert=YOUR%20MESSAGE` shows a general live alert; optional `alertType=info|success|warning` and `alertSeconds=10` (3–60 seconds)
+- `alert=YOUR%20MESSAGE` shows a general live alert; optional `alertType=info|success|warning` and `alertSeconds=10` (3–60 seconds). While visible, the layout shifts down to reserve an alert band.
 - `headline=Your%20headline`
 - `ticker=YOUR%20TICKER%20TEXT`
 - `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
