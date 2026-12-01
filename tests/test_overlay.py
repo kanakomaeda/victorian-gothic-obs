@@ -184,6 +184,33 @@ class OverlayFoundationTests(unittest.TestCase):
         for declaration in ("width: calc(100% - 16px)", "max-width:", "overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"):
             self.assertIn(declaration, camera_label.group(1))
 
+
+    def test_breaking_news_and_live_alert_have_a_bounded_non_overlapping_stack(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        def declarations(selector):
+            match = re.search(re.escape(selector) + r"\\s*\\{([^}]*)\\}", css)
+            self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
+            return match.group(1)
+
+        breaking = declarations(".breaking-news")
+        alert = declarations(".stream-alert")
+        alert_stage = declarations(".overlay.has-stream-alert .stage")
+        breaking_top = int(re.search(r"top:\\s*(\\d+)px", breaking).group(1))
+        breaking_height = int(re.search(r"height:\\s*(\\d+)px", breaking).group(1))
+        alert_top = int(re.search(r"top:\\s*(\\d+)px", alert).group(1))
+        alert_height = int(re.search(r"height:\\s*(\\d+)px", alert).group(1))
+        stage_top = int(re.search(r"top:\\s*(\\d+)px", alert_stage).group(1))
+
+        self.assertLessEqual(breaking_top + breaking_height, alert_top)
+        self.assertLess(alert_top + alert_height, stage_top)
+        self.assertIn("max-height: 66px", alert)
+        self.assertIn("overflow: hidden", alert)
+
+        alert_copy = declarations(".stream-alert-copy")
+        self.assertIn("-webkit-line-clamp: 2", alert_copy)
+        self.assertIn("overflow: hidden", alert_copy)
+
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
