@@ -1,0 +1,164 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+
+class MockClassList {
+  constructor() { this.values = new Set(); }
+  add(value) { this.values.add(value); }
+  remove(value) { this.values.delete(value); }
+  contains(value) { return this.values.has(value); }
+}
+
+class MockElement {
+  constructor(text = '') {
+    this.textContent = text;
+    this.dataset = {};
+    this.hidden = false;
+    this.children = [];
+    this.classList = new MockClassList();
+    this.style = { setProperty(name, value) { this[name] = value; } };
+  }
+  replaceChildren(...items) {
+    this.children = [...items];
+    this.textContent = '';
+  }
+  append(...items) { this.children.push(...items); }
+}
+
+function createEnvironment(search = '') {
+  const ids = [
+    'overlay', 'youtubePanel', 'facebookPanel', 'streamAlert', 'streamAlertCopy',
+    'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
+    'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage'
+  ];
+  const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
+    id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
+  )]));
+  elements.overlay.dataset.scene = 'gaming';
+
+  const selectors = {
+    '.brand': new MockElement('VICTORIAN GOTHIC'),
+    '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
+    '.game-window-label': new MockElement('THE MAIN ATTRACTION'),
+    '.stage': new MockElement(),
+    '.status-panel': new MockElement(),
+    '.camera-column': new MockElement(),
+    '.camera-label': new MockElement()
+  };
+
+  const timers = [];
+  const intervals = [];
+  const listeners = [];
+  const document = {
+    baseURI: 'file:///C:/Victorian-Gothic-OBS/index.html',
+    title: '',
+    getElementById(id) {
+      assert.ok(elements[id], 'Unexpected element id: ' + id);
+      return elements[id];
+    },
+    querySelector(selector) {
+      assert.ok(selectors[selector], 'Unexpected selector: ' + selector);
+      return selectors[selector];
+    },
+    createElement(tag) { return new MockElement(tag); }
+  };
+  const window = {
+    location: { search },
+    setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
+    clearTimeout() {},
+    setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; },
+    addEventListener(name, callback) { listeners.push({ name, callback }); }
+  };
+  const context = {
+    document, window, URL, URLSearchParams, Image: class {},
+    Math, Date, Number, String, Array, Object, Set, RegExp
+  };
+  vm.runInNewContext(appSource, context, { filename: 'app.js' });
+  return { elements, selectors, timers, intervals, listeners, document };
+}
+
+{
+  const env = createEnvironment();
+  assert.equal(env.elements.overlay.dataset.scene, 'gaming');
+  assert.equal(env.document.title, 'Victorian Gothic — Gaming Scene');
+  assert.equal(env.elements.youtubePanel.hidden, false);
+  assert.equal(env.elements.facebookPanel.hidden, false);
+  assert.equal(env.selectors['.camera-column'].hidden, false);
+  assert.equal(env.selectors['.status-panel'].hidden, false);
+  assert.equal(env.elements.ticker.children.length, 0);
+  assert.equal(env.elements.tickerTrack.children.length, 2);
+  assert.equal(env.elements.tickerTrack.children[0].textContent, env.elements.tickerTrack.children[1].textContent);
+  assert.equal(env.selectors['.stage'].dataset.centerLabel, 'THE BROADCAST SALON');
+  assert.equal(env.elements.overlay.style['--camera-width'], '330px');
+  assert.equal(env.elements.overlay.style['--chat-width'], '300px');
+  assert.equal(env.elements.overlay.style['--camera-height'], '270px');
+  assert.equal(env.intervals.length, 1);
+  assert.equal(env.intervals[0].delay, 1000);
+}
+
+{
+  const env = createEnvironment(
+    '?scene=broadcast&camera=off&chat=off&status=off&ticker=off' +
+    '&alert=%3Cscript%3Ebad%3C%2Fscript%3E&alertType=warning&alertSeconds=999' +
+    '&breaking=1&headline=%3Cimg%20src%3Dx%3E&breakingSeconds=0' +
+    '&cameraWidth=9999&chatWidth=bad&cameraHeight=1&centerLabel=My%20Studio'
+  );
+  assert.equal(env.elements.overlay.dataset.scene, 'broadcast');
+  assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
+  assert.equal(env.selectors['.camera-column'].hidden, true);
+  assert.equal(env.selectors['.status-panel'].hidden, true);
+  assert.equal(env.elements.youtubePanel.hidden, true);
+  assert.equal(env.elements.facebookPanel.hidden, true);
+  assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);
+  assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
+  assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), true);
+  assert.equal(env.elements.ticker.hidden, true);
+  assert.equal(env.elements.streamAlertCopy.textContent, '<script>bad</script>');
+  assert.equal(env.elements.streamAlert.dataset.type, 'warning');
+  assert.equal(env.elements.breakingCopy.textContent, '<img src=x>');
+  assert.equal(env.elements.breakingNews.classList.contains('is-visible'), true);
+  assert.equal(env.selectors['.stage'].dataset.centerLabel, 'My Studio');
+  assert.equal(env.elements.overlay.style['--camera-width'], '520px');
+  assert.equal(env.elements.overlay.style['--chat-width'], '300px');
+  assert.equal(env.elements.overlay.style['--camera-height'], '120px');
+  assert.equal(env.timers.length, 1);
+  assert.equal(env.timers[0].delay, 60000);
+}
+
+{
+  const env = createEnvironment('?youtube=off&facebook=off');
+  assert.equal(env.elements.youtubePanel.hidden, true);
+  assert.equal(env.elements.facebookPanel.hidden, true);
+  assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
+}
+
+{
+  const env = createEnvironment('?youtube=off');
+  assert.equal(env.elements.youtubePanel.hidden, true);
+  assert.equal(env.elements.facebookPanel.hidden, false);
+  assert.equal(env.elements.overlay.classList.contains('youtube-chat-hidden'), true);
+  assert.equal(env.elements.overlay.classList.contains('chat-hidden'), false);
+}
+
+{
+  const env = createEnvironment('?ssnSession=abc_123&ssnPassword=a%26b');
+  const youtube = env.elements.youtubeChat.children[0];
+  const facebook = env.elements.facebookChat.children[0];
+  assert.equal(youtube.title, 'youtube live chat');
+  assert.equal(facebook.title, 'facebook live chat');
+  assert.equal(new URL(youtube.src).searchParams.get('onlyfrom'), 'youtube');
+  assert.equal(new URL(facebook.src).searchParams.get('onlyfrom'), 'facebook');
+  assert.equal(new URL(youtube.src).searchParams.get('password'), 'a&b');
+  assert.equal(youtube.referrerPolicy, 'no-referrer');
+}
+
+{
+  const env = createEnvironment('?ssnSession=bad%20session');
+  assert.equal(env.elements.youtubeChat.children.length, 0);
+  assert.equal(env.elements.facebookChat.children.length, 0);
+}
+
+console.log('Overlay app runtime smoke tests passed.');
