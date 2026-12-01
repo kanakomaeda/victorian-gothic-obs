@@ -49,7 +49,7 @@ Optional URL parameters:
 - `cameraWidth=330`, `chatWidth=300`, and `cameraHeight=270` adjust layout dimensions (values are safely clamped)
 - `cameraLabel=YOUR%20LABEL` changes the camera frame caption
 - `alert=YOUR%20MESSAGE` shows a general live alert; optional `alertType=info|success|warning` and `alertSeconds=10` (3–60 seconds). While visible, the layout shifts down to reserve an alert band.
-- `headline=Your%20headline`
+- `breaking=1&headline=YOUR%20HEADLINE` shows the Breaking News banner; `headline` alone does not trigger it
 - `ticker=YOUR%20TICKER%20TEXT`
 - `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
 - `images=assets/images/one.png,assets/images/two.jpg` for local image flashes
