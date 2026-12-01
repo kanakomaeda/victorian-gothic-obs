@@ -22,12 +22,18 @@ class MockImage {
 
 class MockElement {
   constructor(text = '') {
-    this.textContent = text;
+    this._textContent = text;
+    this.textContentWrites = 0;
     this.dataset = {};
     this.hidden = false;
     this.children = [];
     this.classList = new MockClassList();
     this.style = { setProperty(name, value) { this[name] = value; } };
+  }
+  get textContent() { return this._textContent; }
+  set textContent(value) {
+    this._textContent = value;
+    this.textContentWrites += 1;
   }
   replaceChildren(...items) {
     this.children = [...items];
@@ -323,6 +329,21 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'camera labels are bounded to 48 characters');
   assert.equal(env.selectors['.stage'].dataset.centerLabel, 'D'.repeat(48),
                'broadcast center labels are bounded to 48 characters');
+}
+
+
+{
+  const env = createEnvironment();
+  assert.equal(env.selectors['.brand'].textContent, 'VICTORIAN GOTHIC');
+  assert.equal(env.selectors['.brand'].textContentWrites, 0,
+               'the default brand markup must remain untouched when no URL override is supplied');
+}
+
+{
+  const env = createEnvironment('?brand=Custom%20Manor');
+  assert.equal(env.selectors['.brand'].textContent, 'Custom Manor');
+  assert.equal(env.selectors['.brand'].textContentWrites, 1,
+               'a supplied brand override replaces the authored wordmark text once');
 }
 
 console.log('Overlay app runtime smoke tests passed.');
