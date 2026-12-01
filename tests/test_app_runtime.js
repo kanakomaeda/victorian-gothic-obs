@@ -60,6 +60,16 @@ function createEnvironment(search = '', reducedMotion = false) {
   const timers = [];
   const intervals = [];
   const listeners = [];
+  const motionListeners = [];
+  const motionPreference = {
+    media: '(prefers-reduced-motion: reduce)',
+    matches: reducedMotion,
+    addEventListener(name, callback) {
+      assert.equal(name, 'change');
+      motionListeners.push(callback);
+    },
+    addListener(callback) { motionListeners.push(callback); }
+  };
   const document = {
     baseURI: 'file:///C:/Victorian-Gothic-OBS/index.html',
     title: '',
@@ -76,17 +86,20 @@ function createEnvironment(search = '', reducedMotion = false) {
   const window = {
     location: { search },
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
-    clearTimeout() {},
+    clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
     setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; },
     addEventListener(name, callback) { listeners.push({ name, callback }); },
-    matchMedia(query) { return { media: query, matches: reducedMotion }; }
+    matchMedia(query) {
+      assert.equal(query, '(prefers-reduced-motion: reduce)');
+      return motionPreference;
+    }
   };
   const context = {
     document, window, URL, URLSearchParams, Image: MockImage,
     Math, Date, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, document };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, document };
 }
 
 {
@@ -238,6 +251,17 @@ function createEnvironment(search = '', reducedMotion = false) {
   assert.equal(env.elements.flashLayer.classList.contains('is-active'), false,
                'reduced-motion preference also blocks manual image flashes');
   assert.equal(env.elements.flashImage.src, undefined, 'reduced-motion avoids loading flash images');
+}
+
+{
+  const env = createEnvironment('?images=assets/images/one.png&flashMinSeconds=30&flashMaxSeconds=30');
+  assert.equal(env.timers.length, 1, 'normal motion schedules an automatic image flash');
+  env.motionListeners[0]({ matches: true });
+  assert.equal(env.timers[0].cancelled, true, 'enabling reduced motion cancels the pending flash timer');
+  assert.equal(env.elements.flashLayer.classList.contains('is-active'), false);
+  env.motionListeners[0]({ matches: false });
+  assert.equal(env.timers.length, 2, 'disabling reduced motion resumes the flash schedule');
+  assert.equal(env.timers[1].delay, 30000);
 }
 
 {
