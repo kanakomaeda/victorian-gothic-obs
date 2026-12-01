@@ -42,6 +42,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertRegex(css, r"\.overlay\s*\{[^}]*width:\s*1920px")
         self.assertRegex(css, r"\.overlay\s*\{[^}]*height:\s*1080px")
         self.assertRegex(css, r"html, body\s*\{[^}]*background:\s*transparent")
+        self.assertRegex(css, r"\.camera-frame\s*\{[^}]*background:\s*transparent")
+        self.assertIn(".overlay.has-stream-alert .stage", css)
 
     def test_required_visual_components_exist(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -59,6 +61,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("camera-hidden", app)
         self.assertIn("alertSeconds", app)
         self.assertIn("streamAlert", app)
+        self.assertIn("has-stream-alert", app)
+        self.assertIn("root.classList.remove('has-stream-alert')", app)
         self.assertIn("onlyfrom", app)
         self.assertIn("120000", app)
         self.assertIn("180001", app)
