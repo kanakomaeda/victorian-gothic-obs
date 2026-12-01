@@ -74,3 +74,14 @@ This is the first visual foundation, not a production-complete overlay. Social S
 ## Verification policy
 
 A successful source check does not prove the overlay works visually in OBS. Production status will only be marked verified after the relevant checks and an actual OBS runtime test.
+
+### Scene label customization
+
+These optional URL parameters let you personalize the overlay wording without editing its HTML:
+
+- `brand=YOUR BRAND` — top-center brand text (up to 32 characters).
+- `tickerLabel=YOUR LABEL` — ticker title (up to 32 characters).
+- `gameLabel=YOUR LABEL` — gaming scene center-frame title (up to 40 characters).
+- `centerLabel=YOUR LABEL` — center title in Broadcast scene (up to 48 characters; defaults to THE BROADCAST SALON).
+
+All values are inserted as plain text, not HTML. Spaces should be URL-encoded as `%20`.
