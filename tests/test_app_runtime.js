@@ -181,6 +181,39 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
+  const chatModes = [
+    { name: 'both', params: '', youtubeHidden: false, facebookHidden: false },
+    { name: 'youtube-only', params: '&facebook=off', youtubeHidden: false, facebookHidden: true },
+    { name: 'facebook-only', params: '&youtube=off', youtubeHidden: true, facebookHidden: false },
+    { name: 'none', params: '&chat=off', youtubeHidden: true, facebookHidden: true }
+  ];
+  for (const scene of ['gaming', 'broadcast']) {
+    for (const cameraOff of [false, true]) {
+      for (const chat of chatModes) {
+        const query = '?scene=' + scene + chat.params + (cameraOff ? '&camera=off' : '');
+        const env = createEnvironment(query);
+        const root = env.elements.overlay;
+        assert.equal(root.dataset.scene, scene, scene + '/' + chat.name + ' scene');
+        assert.equal(env.elements.youtubePanel.hidden, chat.youtubeHidden,
+                     scene + '/' + chat.name + ' YouTube visibility');
+        assert.equal(env.elements.facebookPanel.hidden, chat.facebookHidden,
+                     scene + '/' + chat.name + ' Facebook visibility');
+        assert.equal(env.selectors['.camera-column'].hidden, cameraOff,
+                     scene + '/' + chat.name + ' camera visibility');
+        assert.equal(root.classList.contains('camera-hidden'), cameraOff,
+                     scene + '/' + chat.name + ' camera layout class');
+        assert.equal(root.classList.contains('chat-hidden'), chat.name === 'none',
+                     scene + '/' + chat.name + ' chat layout class');
+        assert.equal(root.classList.contains('youtube-chat-hidden'), chat.name === 'facebook-only',
+                     scene + '/' + chat.name + ' YouTube-only layout class');
+        assert.equal(root.classList.contains('facebook-chat-hidden'), chat.name === 'youtube-only',
+                     scene + '/' + chat.name + ' Facebook-only layout class');
+      }
+    }
+  }
+}
+
+{
   const env = createEnvironment('?ssnSession=abc_123&ssnPassword=a%26b');
   const youtube = env.elements.youtubeChat.children[0];
   const facebook = env.elements.facebookChat.children[0];
