@@ -13,6 +13,8 @@
   const cacheKey = 'victorian-gothic-news-cache-v1';
   const refreshMinutes = Math.min(60, Math.max(1, Number(params.get('newsRefreshMinutes')) || 5));
   const maxItems = 12;
+  const requestTimeoutMs = 12000;
+  let refreshInProgress = false;
   const tickerSpeedSeconds = Math.min(180, Math.max(10, Number(params.get('tickerSpeedSeconds')) || 34));
 
   const readCache = () => {
@@ -38,7 +40,14 @@
   const fetchFeed = async feed => {
     const endpoint = new URL('https://api.rss2json.com/v1/api.json');
     endpoint.searchParams.set('rss_url', feed.url);
-    const response = await fetch(endpoint.href, { cache: 'no-store' });
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), requestTimeoutMs);
+    let response;
+    try {
+      response = await fetch(endpoint.href, { cache: 'no-store', signal: controller.signal });
+    } finally {
+      window.clearTimeout(timeout);
+    }
     if (!response.ok) throw new Error('RSS converter HTTP ' + response.status);
     const data = await response.json();
     if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('RSS feed unavailable');
@@ -50,21 +59,28 @@
   };
 
   const refresh = async () => {
-    const results = await Promise.allSettled(feeds.map(fetchFeed));
-    const fresh = results.filter(result => result.status === 'fulfilled').flatMap(result => result.value);
-    if (fresh.length) {
-      const seen = new Set();
-      cached = fresh.filter(item => {
-        const key = item.title.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      }).slice(0, maxItems);
-      writeCache(cached);
-      render(cached);
-    } else {
-      // Keep the last cached headlines visible when offline or a feed fails.
-      render(cached);
+    // Do not let a slow RSS request overlap the next scheduled refresh.
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+    try {
+      const results = await Promise.allSettled(feeds.map(fetchFeed));
+      const fresh = results.filter(result => result.status === 'fulfilled').flatMap(result => result.value);
+      if (fresh.length) {
+        const seen = new Set();
+        cached = fresh.filter(item => {
+          const key = item.title.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).slice(0, maxItems);
+        writeCache(cached);
+        render(cached);
+      } else {
+        // Keep the last cached headlines visible when offline or a feed fails.
+        render(cached);
+      }
+    } finally {
+      refreshInProgress = false;
     }
   };
 
