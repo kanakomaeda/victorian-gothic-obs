@@ -291,6 +291,17 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
         self.assertNotRegex(css, r"@import\s+url\(['\"]?https?://")
 
+    def test_reduced_motion_preference_disables_motion_and_flashing(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        self.assertIn("animation: none !important", css)
+        self.assertIn("transition: none !important", css)
+        self.assertIn(".ticker-track { transform: none !important; }", css)
+        self.assertIn(".breaking-news.is-visible", css)
+        self.assertIn("opacity: 1", re.search(r"\.breaking-news\.is-visible\s*\{([^}]*)\}", css).group(1))
+        self.assertIn(".stream-alert.is-visible", css)
+        self.assertIn(".flash-layer.is-active { visibility: hidden !important; }", css)
+
     def test_camera_caption_parameter_is_trimmed_and_bounded(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("if (cameraLabel && cameraLabel.trim())", app)
