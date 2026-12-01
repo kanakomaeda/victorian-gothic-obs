@@ -198,9 +198,9 @@ class OverlayFoundationTests(unittest.TestCase):
         alert_stage = declarations(".overlay.has-stream-alert .stage")
         breaking_top = int(re.search(r"top:\s*(\d+)px", breaking).group(1))
         breaking_height = int(re.search(r"height:\s*(\d+)px", breaking).group(1))
-        alert_top = int(re.search(r"top:\\s*(\\d+)px", alert).group(1))
-        alert_height = int(re.search(r"height:\\s*(\\d+)px", alert).group(1))
-        stage_top = int(re.search(r"top:\\s*(\\d+)px", alert_stage).group(1))
+        alert_top = int(re.search(r"top:\s*(\d+)px", alert).group(1))
+        alert_height = int(re.search(r"height:\s*(\d+)px", alert).group(1))
+        stage_top = int(re.search(r"top:\s*(\d+)px", alert_stage).group(1))
 
         self.assertLessEqual(breaking_top + breaking_height, alert_top)
         self.assertLess(alert_top + alert_height, stage_top)
