@@ -132,3 +132,18 @@ body { color: #e8e0e1; font-family: var(--serif); }
 /* When a timed alert is active, reserve its own band instead of covering the scene. */
 .overlay.has-stream-alert .stage { top: 225px; }
 .stream-alert { right: 68px; top: 140px; }
+
+/* URL-controlled chat visibility; keep the remaining columns balanced. */
+.chat-panel[hidden] { display: none !important; }
+.overlay.chat-hidden .social-column { display: none; }
+.overlay.chat-hidden .stage { grid-template-columns: minmax(0, 1fr) var(--camera-width); }
+.overlay.chat-hidden .stage .camera-column { grid-column: 2; }
+.overlay.chat-hidden .stage .game-window { grid-column: 1; }
+.overlay.chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
+.overlay.chat-hidden.camera-hidden .stage .game-window { grid-column: 1; }
+.overlay[data-scene="broadcast"].chat-hidden .stage { grid-template-columns: minmax(0, 1fr) var(--camera-width); }
+.overlay[data-scene="broadcast"].chat-hidden .stage .camera-column { grid-column: 2; }
+.overlay[data-scene="broadcast"].chat-hidden .stage::after { grid-column: 1; }
+.overlay[data-scene="broadcast"].chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
+.overlay.youtube-chat-hidden .social-column,
+.overlay.facebook-chat-hidden .social-column { gap: 0; }
