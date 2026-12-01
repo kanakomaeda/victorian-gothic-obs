@@ -15,11 +15,17 @@
     { label: 'THE VERGE TECH', url: 'https://www.theverge.com/rss/tech/index.xml' }
   ];
   const cacheKey = 'victorian-gothic-news-cache-v1';
-  const refreshMinutes = Math.min(60, Math.max(1, Number(params.get('newsRefreshMinutes')) || 5));
+  const boundedNumber = (name, fallback, min, max) => {
+    const raw = params.get(name);
+    if (raw === null || raw.trim() === '') return fallback;
+    const value = Number(raw);
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  };
+  const refreshMinutes = boundedNumber('newsRefreshMinutes', 5, 1, 60);
   const maxItems = 12;
   const requestTimeoutMs = 12000;
   let refreshInProgress = false;
-  const tickerSpeedSeconds = Math.min(180, Math.max(10, Number(params.get('tickerSpeedSeconds')) || 34));
+  const tickerSpeedSeconds = boundedNumber('tickerSpeedSeconds', 34, 10, 180);
 
   const readCache = () => {
     try {
