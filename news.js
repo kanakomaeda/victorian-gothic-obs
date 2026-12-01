@@ -31,7 +31,13 @@
   const render = items => {
     if (!items.length) return;
     const line = items.map(item => item.title + '  —  ' + item.source).join('     ✦     ');
-    ticker.textContent = line;
+    // Keep two equal text segments in the track so the scroll can loop seamlessly.
+    ticker.replaceChildren();
+    for (let index = 0; index < 2; index += 1) {
+      const segment = document.createElement('span');
+      segment.textContent = line;
+      ticker.append(segment);
+    }
     ticker.style.animationDuration = tickerSpeedSeconds + 's';
   };
 
