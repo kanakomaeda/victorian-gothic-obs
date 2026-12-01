@@ -150,6 +150,16 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.equal(manual.fetchCalls.length, 0);
   assert.equal(manual.ticker.children.length, 0);
 
+  const emptyOverride = await runNews('?ticker=', [], async () => ({
+    ok: true,
+    async json() {
+      return { status: 'ok', items: [{ title: 'RSS restored for empty ticker' }] };
+    }
+  }));
+  assert.equal(emptyOverride.fetchCalls.length, 2,
+               'an empty ticker parameter must not suppress the default RSS feeds');
+  assert.match(emptyOverride.ticker.children[0].textContent, /RSS restored for empty ticker/);
+
   console.log('RSS ticker runtime smoke tests passed.');
 })().catch(error => {
   console.error(error);
