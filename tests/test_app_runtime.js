@@ -229,7 +229,10 @@ function createEnvironment(search = '', reducedMotion = false) {
     '../../private.png',
     'https://example.com/remote.png',
     'file:///C:/private.png',
-    'file://remote-host/C:/Victorian-Gothic-OBS/assets/images/remote.png'
+    'file://remote-host/C:/Victorian-Gothic-OBS/assets/images/remote.png',
+    'assets/images/%2e%2e%2fprivate.png',
+    'assets/images/sub%2f..%2f..%2fprivate.png',
+    'assets/images/%5c..%5cprivate.png'
   ]) {
     const env = createEnvironment('?images=' + encodeURIComponent(imagePath) + '&flashes=off');
     const keydown = env.listeners.find(listener => listener.name === 'keydown');
