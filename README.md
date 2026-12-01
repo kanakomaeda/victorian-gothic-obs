@@ -17,10 +17,12 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 1. Download this repository as a ZIP and extract it to a permanent folder.
 2. In OBS, open the scene where the overlay should appear.
 3. Under **Sources**, select **+ → Browser**.
-4. Enable **Local file** and browse to this folder's `index.html`.
+4. For the default Gaming scene, enable **Local file** and select `index.html`. For Broadcast, select `broadcast.html`.
 5. Set Width to `1920` and Height to `1080`.
 6. Keep the Browser Source background transparent. Do not add a CSS background to the page.
 7. Place the source above your gameplay or camera sources. Resize/crop only if your canvas uses a different resolution.
+
+**To enable URL-configured features** (Social Stream Ninja chat and image library), use the Browser Source **URL** field instead of the Local file checkbox. Enter a local file URL such as `file:///C:/Victorian-Gothic-OBS/index.html?ssnSession=YOUR_SESSION_ID&images=assets/images/one.png,assets/images/two.png` (replace the folder path and values with your actual ones). Keep the folder in the same permanent location. Local file mode without URL parameters displays the default layout only.
 
 For the Broadcast layout, select `broadcast.html` as the Browser Source's local file. For Gaming, select `index.html`. Both files use the same shared styles and scripts.
 
