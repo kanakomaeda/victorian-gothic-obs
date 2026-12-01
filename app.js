@@ -94,8 +94,18 @@
   const ticker = params.get('ticker');
   const tickerSection = document.getElementById('ticker');
   const tickerTrack = document.getElementById('tickerTrack');
+  // Two identical text-only segments create a continuous, seamless marquee loop.
+  const setTickerLine = value => {
+    tickerTrack.replaceChildren();
+    for (let index = 0; index < 2; index += 1) {
+      const segment = document.createElement('span');
+      segment.textContent = value;
+      tickerTrack.append(segment);
+    }
+  };
+  setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
-  else if (ticker) tickerTrack.textContent = ticker.slice(0, 500);
+  else if (ticker) setTickerLine(ticker.slice(0, 500));
   tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 34, 10, 180) + 's';
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
