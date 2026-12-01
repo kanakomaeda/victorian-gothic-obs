@@ -170,7 +170,7 @@ class OverlayFoundationTests(unittest.TestCase):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         camera_label = re.search(r"\.camera-label\s*\{([^}]*)\}", css)
         self.assertIsNotNone(camera_label)
-        for declaration in ("max-width:", "overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"):
+        for declaration in ("width: calc(100% - 16px)", "max-width:", "overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"):
             self.assertIn(declaration, camera_label.group(1))
 
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
