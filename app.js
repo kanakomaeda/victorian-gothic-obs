@@ -41,6 +41,9 @@
     else if (facebookPanel.hidden) root.classList.add('facebook-chat-hidden');
   }
 
+  const statusPanel = document.querySelector('.status-panel');
+  if (params.get('status') === 'off') statusPanel.hidden = true;
+
   const cameraColumn = document.querySelector('.camera-column');
   if (params.get('camera') === 'off') {
     cameraColumn.hidden = true;
