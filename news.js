@@ -71,7 +71,11 @@
     refreshInProgress = true;
     try {
       const results = await Promise.allSettled(feeds.map(fetchFeed));
-      const fresh = results.filter(result => result.status === 'fulfilled').flatMap(result => result.value);
+      // Preserve the last known headlines for an individual feed that fails,
+      // while still refreshing any other feed that responds successfully.
+      const fresh = results.flatMap((result, index) => result.status === 'fulfilled'
+        ? result.value
+        : cached.filter(item => item.source === feeds[index].label));
       if (fresh.length) {
         const seen = new Set();
         cached = fresh.filter(item => {
