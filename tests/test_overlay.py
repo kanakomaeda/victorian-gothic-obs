@@ -48,6 +48,16 @@ class OverlayFoundationTests(unittest.TestCase):
         for element_id in ("breakingNews", "youtubeChat", "facebookChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
             self.assertIn(f'id="{element_id}"', html)
 
+    def test_social_chat_and_image_flash_hooks_exist(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="flashImage"', html)
+        self.assertIn("ssnSession", app)
+        self.assertIn("onlyfrom", app)
+        self.assertIn("120000", app)
+        self.assertIn("300000", app)
+        self.assertIn("Alt+Shift+F", app)
+
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
         for filename in ("index.html", "broadcast.html", "app.js", "styles.css"):
