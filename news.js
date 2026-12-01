@@ -27,7 +27,7 @@
   const writeCache = items => {
     try { window.localStorage.setItem(cacheKey, JSON.stringify(items)); } catch (_) {}
   };
-  const cleanTitle = value => String(value || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const cleanTitle = value => String(value || '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
   const render = items => {
     if (!items.length) return;
     const line = items.map(item => item.title + '  —  ' + item.source).join('     ✦     ');
@@ -43,20 +43,20 @@
     endpoint.searchParams.set('rss_url', feed.url);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), requestTimeoutMs);
-    let response;
     try {
-      response = await fetch(endpoint.href, { cache: 'no-store', signal: controller.signal });
+      // Keep the abort timer active through body download and JSON parsing, not
+      // just until response headers arrive. This bounds the complete request.
+      const response = await fetch(endpoint.href, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('RSS converter HTTP ' + response.status);
+      const data = await response.json();
+      if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('RSS feed unavailable');
+      return data.items.map(item => ({
+        title: cleanTitle(item.title),
+        source: feed.label
+      })).filter(item => item.title).slice(0, 8);
     } finally {
       window.clearTimeout(timeout);
     }
-    if (!response.ok) throw new Error('RSS converter HTTP ' + response.status);
-    const data = await response.json();
-    if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('RSS feed unavailable');
-    return data.items.map(item => ({
-      title: cleanTitle(item.title),
-      source: feed.label,
-      link: String(item.link || '')
-    })).filter(item => item.title).slice(0, 8);
   };
 
   const refresh = async () => {
