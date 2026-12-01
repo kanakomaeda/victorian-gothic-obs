@@ -5,6 +5,33 @@
   const scene = params.get('scene') || root.dataset.scene || 'gaming';
   root.dataset.scene = scene === 'broadcast' ? 'broadcast' : 'gaming';
 
+  // Optional layout controls. Clamp values to preserve a usable 1920x1080 composition.
+  const boundedNumber = (name, fallback, min, max) => {
+    const raw = params.get(name);
+    if (raw === null || raw.trim() === '') return fallback;
+    const value = Number(raw);
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  };
+  const cameraColumn = document.querySelector('.camera-column');
+  if (params.get('camera') === 'off') cameraColumn.hidden = true;
+  root.style.setProperty('--camera-width', boundedNumber('cameraWidth', 330, 220, 520) + 'px');
+  root.style.setProperty('--chat-width', boundedNumber('chatWidth', 300, 200, 460) + 'px');
+  root.style.setProperty('--camera-height', boundedNumber('cameraHeight', 270, 120, 520) + 'px');
+  const cameraLabel = params.get('cameraLabel');
+  if (cameraLabel) document.querySelector('.camera-label').textContent = cameraLabel.slice(0, 48);
+
+  // General-purpose live alert, separate from Breaking News.
+  const alertText = params.get('alert');
+  const streamAlert = document.getElementById('streamAlert');
+  if (alertText) {
+    document.getElementById('streamAlertCopy').textContent = alertText.slice(0, 180);
+    const alertType = params.get('alertType');
+    if (['info', 'success', 'warning'].includes(alertType)) streamAlert.dataset.type = alertType;
+    streamAlert.classList.add('is-visible');
+    const alertSeconds = boundedNumber('alertSeconds', 10, 3, 60);
+    window.setTimeout(() => streamAlert.classList.remove('is-visible'), alertSeconds * 1000);
+  }
+
   const clock = document.getElementById('clock');
   const updateClock = () => {
     const now = new Date();
