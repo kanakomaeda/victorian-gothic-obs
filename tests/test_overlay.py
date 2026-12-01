@@ -57,6 +57,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("120000", app)
         self.assertIn("180001", app)
         self.assertIn("Alt+Shift+F", app)
+        news = (ROOT / "news.js").read_text(encoding="utf-8")
+        self.assertIn("rss2json.com", news)
+        self.assertIn("refreshMinutes", news)
+        self.assertIn("localStorage", news)
 
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
