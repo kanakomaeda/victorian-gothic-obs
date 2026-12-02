@@ -405,6 +405,15 @@
           const note = combinedChat && combinedChat.querySelector('.setup-note');
           if (note) note.remove();
           renderYoutubeChatMessage(data.message);
+        } else if (data.type === 'channel' && data.channel) {
+          if (data.channel.subscriberCount !== null && data.channel.subscriberCount !== undefined) {
+            youtubeSubscriberCount.textContent = formatCount(data.channel.subscriberCount);
+            if (youtubeStatsEnabled) youtubeStats.hidden = false;
+          }
+          if (combinedChat) {
+            const note = combinedChat.querySelector('.setup-note');
+            if (note) note.textContent = 'YouTube channel connected: ' + String(data.channel.title || '').slice(0, 100) + '. Waiting for live chat…';
+          }
         } else if (data.type === 'stats' && data.likeCount !== null && data.likeCount !== undefined) {
           const likes = Number(data.likeCount);
           if (!Number.isFinite(likes)) return;
