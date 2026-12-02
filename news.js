@@ -3,13 +3,12 @@
   const params = new URLSearchParams(window.location.search);
   const ticker = document.getElementById('tickerTrack');
   const tickerOverride = params.get('ticker');
-  // A custom ticker or explicit off switch takes precedence over live news.
   if (!ticker || tickerOverride === 'off' ||
       (tickerOverride !== null && tickerOverride !== '')) return;
 
-  // Search only the VAMPIR Global section of Netmarble's official forum.
-  // Google News is used only as a discovery/RSS transport; every item must
-  // identify forum.netmarble.com as its publisher before it can be displayed.
+  // Discovery is restricted to the official VAMPIR Global forum section.
+  // Google News is only the RSS transport; publisher metadata must identify
+  // Netmarble's official forum and the query is scoped to /vampir_gb/view/.
   const officialHost = 'forum.netmarble.com';
   const officialPath = '/vampir_gb/view/';
   const makeGoogleNewsFeed = query => {
@@ -21,9 +20,9 @@
     return url.href;
   };
   const feeds = [
-    { label: 'VAMPIR GLOBAL', category: 'CLAN WAR', priority: 3, url: makeGoogleNewsFeed('"Clan War" OR "War of Occupation"') },
-    { label: 'VAMPIR GLOBAL', category: 'SKIRMISH', priority: 2, url: makeGoogleNewsFeed('Skirmish') },
-    { label: 'VAMPIR GLOBAL', category: 'WORLD NEWS', priority: 1, url: makeGoogleNewsFeed('VAMPIR Global announcement update event') }
+    { category: 'CLAN WAR', priority: 3, url: makeGoogleNewsFeed('"Clan War" OR "War of Occupation"') },
+    { category: 'SKIRMISH', priority: 2, url: makeGoogleNewsFeed('Skirmish') },
+    { category: 'WORLD NEWS', priority: 1, url: makeGoogleNewsFeed('VAMPIR Global announcement update event') }
   ];
   const cacheKey = 'victorian-gothic-vampir-global-news-v1';
   const boundedNumber = (name, fallback, min, max) => {
@@ -44,13 +43,17 @@
     try {
       const source = new URL(sourceUrl);
       const article = new URL(articleUrl);
-      return source.hostname === officialHost &&
-        article.hostname === officialHost &&
-        article.pathname.startsWith(officialPath) &&
-        article.protocol === 'https:';
+      const officialPublisher = source.hostname === officialHost && source.protocol === 'https:';
+      const directOfficialArticle = article.hostname === officialHost &&
+        article.pathname.startsWith(officialPath) && article.protocol === 'https:';
+      // Google News wraps article links, but its publisher field must still
+      // identify the official Netmarble forum. The search query is path-scoped.
+      const officialPublisherWrappedLink = article.hostname === 'news.google.com' &&
+        article.pathname.startsWith('/rss/articles/') && article.protocol === 'https:';
+      return officialPublisher && (directOfficialArticle || officialPublisherWrappedLink);
     } catch (_) { return false; }
   };
-  const decodeEntities = value => value.replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity) => {
+  const decodeEntities = value => value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity) => {
     const key = entity.toLowerCase();
     if (key[0] === '#') {
       const codePoint = key.startsWith('#x') ? Number.parseInt(key.slice(2), 16) : Number.parseInt(key.slice(1), 10);
@@ -60,8 +63,8 @@
     return ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' })[key] || '';
   });
   const cleanTitle = value => decodeEntities(String(value || '').replace(/<[^>]*>/g, ''))
-    .replace(/\\s*[-|]\\s*The Vampire MMORPG,?\\s*VAMPIR!?\\s*$/i, '')
-    .replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 160);
+    .replace(/\s*[-|]\s*The Vampire MMORPG,?\s*VAMPIR!?\s*$/i, '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
   const normalizeItem = (item, feed) => ({
     title: cleanTitle(item.title),
     url: item.link,
@@ -138,15 +141,13 @@
       if (fresh.length) {
         const seen = new Set();
         cached = fresh.filter(item => {
-          const key = item.url;
-          if (seen.has(key)) return false;
-          seen.add(key);
+          if (seen.has(item.url)) return false;
+          seen.add(item.url);
           return true;
         }).sort((a, b) => b.priority - a.priority).slice(0, maxItems);
         writeCache(cached);
         render(cached);
       } else {
-        // Keep verified VAMPIR Global headlines visible during a feed outage.
         render(cached);
       }
     } finally {
