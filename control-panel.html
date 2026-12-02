@@ -168,8 +168,8 @@
           <button type="button" class="quiet" id="resetButton">Reset defaults</button>
         </div>
         <label class="url-label" for="obsUrl">OBS Browser Source URL</label>
-        <textarea id="obsUrl" rows="3" readonly spellcheck="false"></textarea>
-        <p id="statusMessage" class="status-message" role="status" aria-live="polite">Ready. Adjust your settings and update the preview.</p>
+        <textarea id="obsUrl" rows="3" readonly spellcheck="false" placeholder="Generating your local OBS URL…"></textarea>
+        <p id="statusMessage" class="status-message" role="status" aria-live="polite">Initializing local Control Panel…</p>
         <p class="hint">In OBS, open the Browser Source properties, turn off “Local file”, paste this URL, and keep Width 1920 / Height 1080.</p>
       </section>
     </form>
@@ -180,6 +180,6 @@
       <p class="preview-note">The preview uses your local overlay files. Social chat and RSS content may require an internet connection and valid session setup.</p>
     </aside>
   </main>
-  <script src="./control-panel.js"></script>
+  <script src="./control-panel.js" onerror="document.getElementById('statusMessage').textContent='Could not load control-panel.js. Keep it beside control-panel.html in the same extracted folder.'"></script>
 </body>
 </html>
