@@ -55,6 +55,8 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .ticker-window { flex: 1; overflow: hidden; }
 .ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 30px; letter-spacing: 1.2px; color: #e2d9dc; animation: ticker-scroll 1400s linear infinite; will-change: transform; }
 .ticker-track span { display: block; flex: 0 0 auto; padding-right: 60px; }
+.ticker-track a { color: inherit; text-decoration: none; }
+.ticker-track a:hover, .ticker-track a:focus-visible { color: #fff; text-decoration: underline; }
 .bottom-ornament { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; color: var(--silver-dim); font-size: 9px; letter-spacing: 4px; }
 .bottom-ornament span:first-child, .bottom-ornament span:last-child { color: var(--gold); font-size: 12px; }
 .flash-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse, rgba(150,20,48,.15), transparent 68%); }
