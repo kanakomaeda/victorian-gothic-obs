@@ -17,8 +17,8 @@ Cloudflare Worker for the Victorian Gothic OBS overlay. It is deployed separatel
 
 Configure these in Cloudflare Dashboard → Workers & Pages → victorian-gothic-youtube → Settings → Variables and Secrets. Use **Secret** values, not plaintext variables.
 
-- `ADMIN_TOKEN`: long random private token used only by the Control Panel to authorize OAuth start/status/disconnect.
-- `VIEWER_TOKEN`: separate long random read-only token used by the OBS overlay WebSocket.
+- `ADMIN_TOKEN`: long random private token entered in the Control Panel to authorize OAuth start/status/disconnect. The Control Panel does not save this value in localStorage.
+- `VIEWER_TOKEN`: separate long random read-only token entered in the Control Panel and included in the generated OBS Browser Source URL.
 - `GOOGLE_CLIENT_ID`: OAuth 2.0 Web application client ID.
 - `GOOGLE_CLIENT_SECRET`: OAuth client secret.
 
@@ -40,7 +40,7 @@ The Worker requests the `youtube.readonly` scope and uses the authorization-code
 - Messages include display name, profile image URL, text, timestamp, and available moderator/owner/member/verified flags.
 - Aggregate video like count is available when YouTube returns it; it does not identify individual likers.
 - The YouTube API does not provide a general named new-subscriber event feed. Do not promise named subscriber alerts from this backend.
-- This Worker is a backend component; the Control Panel and overlay still need to be wired to it and tested in a real YouTube livestream and OBS.
+- The Control Panel and overlay now contain the initial Worker connection wiring. This is source-level implementation only; the Worker Secrets are not configured, API quota behavior is not validated, and a real YouTube livestream + OBS runtime test is still required.
 
 ## Security notes
 
