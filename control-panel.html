@@ -180,6 +180,31 @@
       <p class="preview-note">The preview uses your local overlay files. Social chat and RSS content may require an internet connection and valid session setup.</p>
     </aside>
   </main>
+  <script>
+    // Independent fallback: populate a usable local scene URL even if the main
+    // Control Panel script fails to load or encounters an unrelated startup error.
+    (() => {
+      const form = document.getElementById('settingsForm');
+      const output = document.getElementById('obsUrl');
+      const preview = document.getElementById('overlayPreview');
+      const status = document.getElementById('statusMessage');
+      if (!form || !output) return;
+      const refreshBasicUrl = () => {
+        const scene = form.elements.namedItem('scene')?.value === 'gaming' ? 'index.html' : 'broadcast.html';
+        const url = new URL(scene, window.location.href);
+        url.searchParams.set('scene', scene === 'index.html' ? 'gaming' : 'broadcast');
+        output.value = url.href;
+        if (preview) preview.src = url.href;
+        if (status && !window.__victorianGothicControlPanelReady) {
+          status.textContent = 'Basic local OBS URL ready. If settings do not update, check that control-panel.js is beside this HTML file.';
+        }
+      };
+      form.addEventListener('input', refreshBasicUrl);
+      form.addEventListener('change', refreshBasicUrl);
+      document.getElementById('previewButton')?.addEventListener('click', refreshBasicUrl);
+      refreshBasicUrl();
+    })();
+  </script>
   <script src="./control-panel.js"></script>
 </body>
 </html>
