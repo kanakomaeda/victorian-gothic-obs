@@ -61,7 +61,7 @@
     p.set('tickerPixelsPerSecond',String(config.tickerPixelsPerSecond));
     p.set('newsRefreshMinutes',String(config.newsRefreshMinutes));
     if (config.tickerMode === 'off') p.set('ticker','off');
-    else if (config.tickerMode === 'custom') add(p,'ticker',config.customTicker.trim() || ' ');
+    else if (config.tickerMode === 'custom' && config.customTicker.trim()) add(p,'ticker',config.customTicker.trim());
     if (config.breakingEnabled && config.headline.trim()) {
       p.set('breaking','1');
       p.set('headline',config.headline.trim());
