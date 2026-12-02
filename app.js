@@ -131,6 +131,7 @@
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
   const session = params.get('ssnSession');
   const password = params.get('ssnPassword');
+  let youtubeEventsFrame = null;
   if (session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
     const makeDockUrl = platform => {
       const url = new URL('https://socialstream.ninja/dock.html');
@@ -138,6 +139,10 @@
       url.searchParams.set('onlyfrom', platform);
       url.searchParams.set('hidemenu', '');
       url.searchParams.set('darkmode', '');
+      if (platform === 'youtube') {
+        url.searchParams.set('showlikecount', '');
+        url.searchParams.set('showsubscount', '');
+      }
       if (password) url.searchParams.set('password', password);
       return url.href;
     };
@@ -155,8 +160,112 @@
       frame.allow = 'autoplay';
       frame.src = makeDockUrl(platform);
       panel.append(frame);
+      if (platform === 'youtube') youtubeEventsFrame = frame;
     });
   }
+
+  // YouTube counters and named public-subscriber alerts arrive through the
+  // Social Stream Ninja dock iframe's documented overlayNinja postMessage bridge.
+  const youtubeStats = document.getElementById('youtubeStats');
+  const youtubeSubscriberCount = document.getElementById('youtubeSubscriberCount');
+  const youtubeLikeCount = document.getElementById('youtubeLikeCount');
+  const youtubeEventAlert = document.getElementById('youtubeEventAlert');
+  const youtubeEventKicker = document.getElementById('youtubeEventKicker');
+  const youtubeEventName = document.getElementById('youtubeEventName');
+  const youtubeEventThanks = document.getElementById('youtubeEventThanks');
+  const japaneseVoiceEnabled = params.get('japaneseVoice') !== 'off';
+  const alertSeconds = boundedNumber('youtubeAlertSeconds', 6, 3, 15);
+  let previousYoutubeLikes = null;
+  let youtubeAlertTimer = null;
+  const seenSubscriberEvents = new Set();
+  const formatCount = value => Number(value).toLocaleString('en-US');
+  const speakJapanese = message => {
+    if (!japaneseVoiceEnabled || !window.speechSynthesis ||
+        typeof SpeechSynthesisUtterance !== 'function') return;
+    try {
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'ja-JP';
+      utterance.pitch = 1.35;
+      utterance.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const japaneseVoices = voices.filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
+      const preferredVoice = japaneseVoices.find(voice =>
+        /nanami|haruka|kyoko|mizuki|sayaka|female|女性/i.test(voice.name || '')
+      ) || japaneseVoices[0];
+      if (preferredVoice) utterance.voice = preferredVoice;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    } catch (_) {
+      // Audio is optional; visual alerts and counters must keep working.
+    }
+  };
+  const showYoutubeEventAlert = (kind, name, spokenMessage, countText = '') => {
+    if (kind === 'subscriber') {
+      youtubeEventKicker.textContent = '新しいチャンネル登録者！';
+      youtubeEventName.textContent = name;
+      youtubeEventThanks.textContent = 'チャンネル登録ありがとうございます！';
+    } else {
+      youtubeEventKicker.textContent = 'いいね！';
+      youtubeEventName.textContent = countText;
+      youtubeEventThanks.textContent = 'いいねをありがとうございます！';
+    }
+    youtubeEventAlert.hidden = false;
+    youtubeEventAlert.classList.remove('is-visible');
+    void youtubeEventAlert.offsetWidth;
+    youtubeEventAlert.classList.add('is-visible');
+    if (youtubeAlertTimer !== null) window.clearTimeout(youtubeAlertTimer);
+    youtubeAlertTimer = window.setTimeout(() => {
+      youtubeEventAlert.classList.remove('is-visible');
+      youtubeEventAlert.hidden = true;
+      youtubeAlertTimer = null;
+    }, alertSeconds * 1000);
+    speakJapanese(spokenMessage);
+  };
+  const handleYoutubeEvent = data => {
+    if (!data || data.type !== 'youtube') return;
+    if (data.event === 'subscriber_update' && Number.isFinite(Number(data.meta))) {
+      youtubeSubscriberCount.textContent = formatCount(Number(data.meta));
+      youtubeStats.hidden = false;
+      return;
+    }
+    if (data.event === 'likes_update' && Number.isFinite(Number(data.meta))) {
+      const likes = Number(data.meta);
+      youtubeLikeCount.textContent = formatCount(likes);
+      youtubeStats.hidden = false;
+      if (previousYoutubeLikes !== null && likes > previousYoutubeLikes) {
+        const increase = likes - previousYoutubeLikes;
+        showYoutubeEventAlert(
+          'like',
+          '',
+          'いいねをありがとうございます！',
+          '+' + formatCount(increase) + '  ·  ' + formatCount(likes) + ' LIKES'
+        );
+      }
+      previousYoutubeLikes = likes;
+      return;
+    }
+    if (data.event === 'new_follower') {
+      const name = typeof data.chatname === 'string' ? data.chatname.trim().slice(0, 80) : '';
+      if (!name) return; // Private/anonymous subscriptions cannot produce named alerts.
+      const meta = data.meta && typeof data.meta === 'object' ? data.meta : {};
+      const eventKey = String(meta.channelId || data.userid || data.id || (name + ':' + (meta.subscribedAt || '')));
+      if (seenSubscriberEvents.has(eventKey)) return;
+      seenSubscriberEvents.add(eventKey);
+      if (seenSubscriberEvents.size > 100) seenSubscriberEvents.delete(seenSubscriberEvents.values().next().value);
+      const groupedCount = Number(meta.count) > 1 ? Number(meta.count) : 1;
+      const shownName = groupedCount > 1 ? name + ' さん +' + (groupedCount - 1) : name;
+      const spokenMessage = groupedCount > 1
+        ? '新しいチャンネル登録ありがとうございます！'
+        : name + 'さん、チャンネル登録ありがとうございます！';
+      showYoutubeEventAlert('subscriber', shownName, spokenMessage);
+    }
+  };
+  window.addEventListener('message', event => {
+    if (!youtubeEventsFrame || event.source !== youtubeEventsFrame.contentWindow ||
+        event.origin !== 'https://socialstream.ninja') return;
+    const data = event.data && event.data.dataReceived && event.data.dataReceived.overlayNinja;
+    if (data) handleYoutubeEvent(data);
+  });
 
   // Local image library. Pass a comma-separated list of relative image paths in ?images=...
   const imageParam = params.get('images');
