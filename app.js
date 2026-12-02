@@ -246,6 +246,7 @@
   const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
   const youtubeViewerToken = params.get('youtubeViewerToken') || '';
   const youtubeApiEnabled = /^https:\/\//.test(youtubeApiBase) && /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
+  if (youtubeApiEnabled) root.classList.add('youtube-api-mode');
   if (!youtubeApiEnabled && session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
     const makeDockUrl = () => {
       const url = new URL('https://socialstream.ninja/dock.html');
@@ -267,6 +268,7 @@
       return frame;
     };
     const combinedChat = document.getElementById('combinedChat');
+  if (youtubeApiEnabled && combinedChat) combinedChat.classList.add('youtube-api-chat');
     combinedChat.replaceChildren();
     if (!chatPanel.hidden) {
       youtubeEventsFrame = createChatFrame();
@@ -374,13 +376,19 @@
     if (/^https:\/\//i.test(photoUrl)) photo.src = photoUrl;
     const body = document.createElement('div');
     body.className = 'youtube-chat-body';
+    const authorLine = document.createElement('div');
+    authorLine.className = 'youtube-chat-author-line';
     const author = document.createElement('div');
     author.className = 'youtube-chat-author';
     author.textContent = String(message.authorName || 'YouTube viewer').slice(0, 100);
+    const platform = document.createElement('span');
+    platform.className = 'youtube-chat-platform';
+    platform.textContent = '▶ YouTube';
     const text = document.createElement('div');
     text.className = 'youtube-chat-text';
     text.textContent = String(message.text || '').slice(0, 2000);
-    body.append(author, text);
+    authorLine.append(author, platform);
+    body.append(authorLine, text);
     row.append(photo, body);
     combinedChat.append(row);
     while (combinedChat.children.length > 60) combinedChat.firstElementChild.remove();
