@@ -36,7 +36,8 @@ The Worker requests the `youtube.readonly` scope and uses the authorization-code
 
 ## Current implementation limits
 
-- Live chat is discovered from the channel owner's active broadcast and polled according to YouTube's `pollingIntervalMillis`.
+- Live chat is discovered from the channel owner's active broadcast and polled according to YouTube's `pollingIntervalMillis`. Each `liveChatMessages.list` call costs 5 quota units; at a 5-second interval that is approximately 3,600 units per hour, against the default 10,000 units/day for most other YouTube Data API methods. Longer streams or multiple streams can reach the daily quota, so quota monitoring remains required.
+- Aggregate like statistics are refreshed at most once per minute rather than on every chat poll, reducing unnecessary `videos.list` quota use.
 - Messages include display name, profile image URL, text, timestamp, and available moderator/owner/member/verified flags.
 - Aggregate video like count is available when YouTube returns it; it does not identify individual likers.
 - The YouTube API does not provide a general named new-subscriber event feed. Do not promise named subscriber alerts from this backend.
