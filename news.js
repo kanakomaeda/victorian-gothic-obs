@@ -79,7 +79,7 @@
   const validCachedItem = item => item && typeof item.title === 'string' &&
     typeof item.url === 'string' && item.source === 'VAMPIR GLOBAL' &&
     ['CLAN WAR', 'SKIRMISH', 'WORLD NEWS'].includes(item.category) &&
-    isOfficialGlobalArticle({ link: item.url, source: { url: 'https://' + officialHost } });
+    isOfficialGlobalArticle({ link: item.url, source: { url: 'https://' + officialHost + '/vampir_gb' } });
   const readCache = () => {
     try {
       const value = JSON.parse(window.localStorage.getItem(cacheKey) || '[]');
