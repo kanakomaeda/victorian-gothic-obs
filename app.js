@@ -231,11 +231,10 @@
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
   else if (ticker) setTickerLine(ticker.slice(0, 500));
-  // Keep the Gazette at a constant, extremely slow pixel speed regardless of
-  // how many RSS headlines are loaded. A fixed duration makes longer feeds
-  // travel faster, which is why the ticker could still feel rushed.
+  // Keep the Gazette at a consistent pixel velocity regardless of headline count.
+  // The control-panel slider now offers a practical 10-120 px/sec range.
   const updateTickerScrollSpeed = () => {
-    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 10, 1, 12);
+    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 60, 10, 120);
     const firstSegment = tickerTrack.children[0];
     const segmentWidth = firstSegment
       ? (firstSegment.scrollWidth || firstSegment.textContent.length * 15)
