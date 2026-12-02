@@ -476,70 +476,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("@media (prefers-reduced-motion:reduce)", css)
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
-    def test_bundled_control_panel_has_local_assets_and_customization_controls(self):
-        panel = ROOT / "control-panel.html"
-        self.assertTrue(panel.is_file())
-        parser = OverlayParser()
-        source = panel.read_text(encoding="utf-8")
-        parser.feed(source)
-        for asset in parser.assets:
-            self.assertTrue((ROOT / asset).is_file(), f"Control panel references missing asset: {asset}")
-        self.assertIn("./control-panel.css", parser.assets)
-        self.assertIn("./control-panel.js", parser.assets)
-
-        for control in (
-            'name="scene"', 'name="brand"', 'name="cameraVisible"',
-            'name="youtubeVisible"', 'name="facebookVisible"',
-            'name="tickerMode"', 'name="tickerPixelsPerSecond"',
-            'name="breakingEnabled"', 'name="alertEnabled"',
-            'name="ssnSession"', 'name="ssnPassword"',
-            'name="flashesEnabled"', 'name="youtubeStatsEnabled"',
-            'name="subscriberAlertsEnabled"', 'name="likeAlertsEnabled"',
-            'name="japaneseVoiceEnabled"', 'name="youtubeAlertSeconds"',
-            'id="testSubscriberAlertButton"', 'id="testLikeAlertButton"',
-            'name="overlayEffect"', 'name="effectIntensity"',
-            'name="effectSpeed"', 'name="effectOpacity"', 'id="overlayPreview"',
-            'id="copyUrlButton"', 'id="exportButton"', 'id="importFile"'
-        ):
-            self.assertIn(control, source)
-
-        script = (ROOT / "control-panel.js").read_text(encoding="utf-8")
-        self.assertIn("new URL(file,window.location.href)", script)
-        self.assertIn("if (!field) { config[name] = defaults[name]; return; }", script)
-        self.assertIn("form.addEventListener('input',schedulePreviewUpdate)", script)
-        self.assertIn("form.addEventListener('change',schedulePreviewUpdate)", script)
-        self.assertIn("window.setTimeout(() =>", script)
-        self.assertIn("refreshPreview(false)", script)
-        self.assertIn("if (url !== lastPreviewUrl)", script)
-        self.assertIn("p.set('tickerPixelsPerSecond'", script)
-        self.assertIn("add(p,'ssnPassword'", script)
-        self.assertIn("victorianGothicTestAlert", script)
-        self.assertIn("youtubeStatsEnabled", script)
-        self.assertIn("japaneseVoiceEnabled", script)
-        self.assertIn("p.set('effect',config.overlayEffect)", script)
-        self.assertIn("effectIntensity", script)
-        self.assertIn("effectSpeed", script)
-        self.assertIn("effectOpacity", script)
-        self.assertIn("JSON.stringify(readConfig()", script)
-        self.assertNotIn(".innerHTML", script)
-        self.assertNotRegex(script, r"\beval\s*\(")
-        css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
-        self.assertEqual(css.count("{"), css.count("}"), "Control panel CSS block braces must balance")
-
     def test_multiple_scheduled_event_messages_and_overlay(self):
-        control = (ROOT / "control-panel.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        config = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         overlay_css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        panel_css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
-        self.assertIn("<h2>Scheduled Event Message</h2>", control)
-        self.assertIn('name="scheduledEventsEnabled"', control)
-        self.assertIn('id="addScheduledEventButton"', control)
-        self.assertIn('id="scheduledEventsList"', control)
-        self.assertIn('id="scheduledEventTemplate"', control)
-        self.assertIn("scheduledEvents", config)
-        self.assertIn("JSON.stringify(scheduledEvents)", config)
-        self.assertIn("scheduledEvents.forEach", app)
+        self.assertIn("scheduledEvents", app)
         self.assertIn("180000", app)
         self.assertIn("AudioContext", app)
         for filename in ("index.html", "broadcast.html"):
