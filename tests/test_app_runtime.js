@@ -562,4 +562,28 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'a supplied brand override replaces the authored wordmark text once');
 }
 
+
+{
+  const nextMinute = new Date();
+  nextMinute.setMinutes(nextMinute.getMinutes() + 1);
+  const time = [String(nextMinute.getHours()).padStart(2,'0'),String(nextMinute.getMinutes()).padStart(2,'0')].join(':');
+  const events = [
+    {time,message:'First scheduled event',duration:5,sound:false},
+    {time,message:'Second scheduled event',duration:7,sound:false}
+  ];
+  const query = '?scheduledEvents=' + encodeURIComponent(JSON.stringify(events));
+  const env = createEnvironment(query);
+  assert.equal(env.elements.scheduledHorrorCopy.textContent,'First scheduled event',
+               'the first configured event is displayed when its three-minute warning window is already open');
+  assert.equal(env.intervals.length,2,'the overlay keeps one clock interval and one scheduled-events interval');
+  const firstDisplay = env.timers.find(timer => timer.delay === 5000);
+  assert.ok(firstDisplay,'the first event uses its configured five-second duration');
+  firstDisplay.callback();
+  assert.equal(env.elements.scheduledHorrorCopy.textContent,'Second scheduled event',
+               'overlapping event warnings are queued rather than replacing one another');
+  assert.equal(env.elements.scheduledHorrorAlert.hidden,false);
+  assert.ok(env.timers.some(timer => timer.delay === 7000),
+            'the second event uses its own configured seven-second duration');
+}
+
 console.log('Overlay app runtime smoke tests passed.');
