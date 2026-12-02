@@ -133,16 +133,28 @@
       window.setTimeout(() => breakingNews.classList.remove('is-visible'), breakingSeconds * 1000);
     }
   }
-  // Daily scheduled horror message: trigger three minutes before the configured local time.
-  const scheduledHorrorEnabled = params.get('scheduledHorror') === '1';
-  const scheduledTime = params.get('scheduledTime') || '';
-  const scheduledMessage = params.get('scheduledMessage') || '';
+  // Multiple daily scheduled event messages. Each event triggers three minutes
+  // before its configured computer-local time and keeps its own daily trigger key.
+  const scheduledEventsRaw = params.get('scheduledEvents');
   const scheduledHorrorAlert = document.getElementById('scheduledHorrorAlert');
   const scheduledHorrorCopy = document.getElementById('scheduledHorrorCopy');
-  if (scheduledHorrorEnabled && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(scheduledTime) && scheduledMessage.trim() && scheduledHorrorAlert && scheduledHorrorCopy) {
-    const durationSeconds = boundedNumber('scheduledDuration', 30, 5, 120);
+  let scheduledEvents = [];
+  if (scheduledEventsRaw) {
+    try {
+      const parsed = JSON.parse(scheduledEventsRaw);
+      if (Array.isArray(parsed)) scheduledEvents = parsed.slice(0,30).filter(event =>
+        event && typeof event === 'object' &&
+        /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(event.time || '')) &&
+        typeof event.message === 'string' && event.message.trim()
+      );
+    } catch (_) { scheduledEvents = []; }
+  }
+  if (scheduledEvents.length && scheduledHorrorAlert && scheduledHorrorCopy) {
+    const triggeredToday = new Set();
+    const displayQueue = [];
+    let activeDisplayTimer = null;
+    let displayingEvent = false;
     const playHorrorSound = () => {
-      if (params.get('scheduledSound') === '0') return;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       try {
@@ -166,31 +178,42 @@
           oscillator.stop(audio.currentTime + 3.25);
         });
         window.setTimeout(() => { if (audio.close) audio.close(); }, 3600);
-      } catch (_) { /* Browser audio can be unavailable or blocked by autoplay policy. */ }
+      } catch (_) { /* Browser audio may be unavailable or blocked. */ }
     };
-    let lastHorrorTriggerDate = '';
-    let horrorHideTimer = null;
-    const checkScheduledHorror = () => {
+    const showNextScheduledEvent = () => {
+      if (displayingEvent || !displayQueue.length) return;
+      displayingEvent = true;
+      const event = displayQueue.shift();
+      scheduledHorrorCopy.textContent = String(event.message).slice(0,180);
+      scheduledHorrorAlert.hidden = false;
+      scheduledHorrorAlert.classList.add('is-visible');
+      if (event.sound !== false) playHorrorSound();
+      const duration = Math.min(120,Math.max(5,Number(event.duration)||30));
+      activeDisplayTimer = window.setTimeout(() => {
+        scheduledHorrorAlert.classList.remove('is-visible');
+        scheduledHorrorAlert.hidden = true;
+        activeDisplayTimer = null;
+        displayingEvent = false;
+        showNextScheduledEvent();
+      }, duration * 1000);
+    };
+    const checkScheduledEvents = () => {
       const now = new Date();
-      const [hours, minutes] = scheduledTime.split(':').map(Number);
-      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
-      const triggerAt = target.getTime() - 180000;
-      const dateKey = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
-      if (now.getTime() >= triggerAt && now.getTime() < target.getTime() && lastHorrorTriggerDate !== dateKey) {
-        lastHorrorTriggerDate = dateKey;
-        scheduledHorrorCopy.textContent = scheduledMessage.slice(0, 180);
-        scheduledHorrorAlert.hidden = false;
-        scheduledHorrorAlert.classList.add('is-visible');
-        playHorrorSound();
-        if (horrorHideTimer !== null) window.clearTimeout(horrorHideTimer);
-        horrorHideTimer = window.setTimeout(() => {
-          scheduledHorrorAlert.classList.remove('is-visible');
-          scheduledHorrorAlert.hidden = true;
-        }, durationSeconds * 1000);
-      }
+      const dateKey = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
+      scheduledEvents.forEach((event,index) => {
+        const [hours,minutes] = event.time.split(':').map(Number);
+        const target = new Date(now.getFullYear(),now.getMonth(),now.getDate(),hours,minutes,0,0);
+        const triggerAt = target.getTime() - 180000;
+        const eventKey = index + ':' + dateKey;
+        if (now.getTime() >= triggerAt && now.getTime() < target.getTime() && !triggeredToday.has(eventKey)) {
+          triggeredToday.add(eventKey);
+          displayQueue.push(event);
+        }
+      });
+      showNextScheduledEvent();
     };
-    checkScheduledHorror();
-    window.setInterval(checkScheduledHorror, 1000);
+    checkScheduledEvents();
+    window.setInterval(checkScheduledEvents,1000);
   }
 
   const ticker = params.get('ticker');
