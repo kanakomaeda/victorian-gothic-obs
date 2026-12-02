@@ -142,7 +142,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   env.setNow(360000000);
   env.intervals[0].callback();
   assert.equal(env.elements.clock.textContent, '100:00:00', 'elapsed timer supports streams longer than 99 hours');
-  assert.equal(env.elements.tickerTrack.style.animationDuration, '180s');
+  assert.equal(env.elements.tickerTrack.style.animationDuration, '300s');
 }
 
 {
@@ -407,7 +407,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment();
-  assert.equal(env.selectors['.brand'].textContent, 'SAPPHIRE 1');
+  assert.equal(env.selectors['.brand'].textContent, 'GHIEL');
   assert.equal(env.selectors['.brand'].textContentWrites, 0,
                'the default brand markup must remain untouched when no URL override is supplied');
 }
