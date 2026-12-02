@@ -150,7 +150,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.overlay.style['--camera-width'], '330px');
   assert.equal(env.elements.overlay.style['--chat-width'], '300px');
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
-  assert.equal(env.intervals.length, 2, 'clock and scheduled-horror polling intervals are registered');
+  assert.equal(env.intervals.length, 1, 'only the visible elapsed clock interval runs when scheduled horror is disabled by default');
   assert.equal(env.intervals[0].delay, 1000);
   assert.equal(env.elements.clock.textContent, '00:00:00');
   env.setNow(3661000);
