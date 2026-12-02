@@ -117,7 +117,7 @@
   // how many RSS headlines are loaded. A fixed duration makes longer feeds
   // travel faster, which is why the ticker could still feel rushed.
   const updateTickerScrollSpeed = () => {
-    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 3, 1, 12);
+    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 10, 1, 12);
     const firstSegment = tickerTrack.children[0];
     const segmentWidth = firstSegment
       ? (firstSegment.scrollWidth || firstSegment.textContent.length * 15)
