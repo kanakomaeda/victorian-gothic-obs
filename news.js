@@ -60,21 +60,21 @@
   const isOfficialGlobalArticle = item => {
     if (!item || typeof item !== 'object') return false;
     const articleUrl = typeof item.link === 'string' ? item.link : '';
+    const sourceUrl = getPublisherUrl(item);
     try {
       const article = new URL(articleUrl);
       const directOfficialArticle = article.hostname === officialHost &&
         article.pathname.startsWith(officialPath) && article.protocol === 'https:';
-      if (directOfficialArticle) return true;
-      const sourceUrl = getPublisherUrl(item);
-      if (!sourceUrl) return false;
+      if (!sourceUrl) return directOfficialArticle;
       const source = new URL(sourceUrl);
       const officialGlobalPublisherPath = source.pathname === '/vampir_gb' ||
         source.pathname.startsWith('/vampir_gb/');
       const officialPublisher = source.hostname === officialHost &&
         source.protocol === 'https:' && officialGlobalPublisherPath;
+      if (!officialPublisher) return false;
       const officialPublisherWrappedLink = article.hostname === 'news.google.com' &&
         article.pathname.startsWith('/rss/articles/') && article.protocol === 'https:';
-      return officialPublisher && officialPublisherWrappedLink;
+      return directOfficialArticle || officialPublisherWrappedLink;
     } catch (_) { return false; }
   };
   const decodeEntities = value => value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity) => {
