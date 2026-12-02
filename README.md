@@ -30,6 +30,21 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 
 For the Broadcast layout, select `broadcast.html` as the Browser Source's local file. For Gaming, select `index.html`. Both files use the same shared styles and scripts.
 
+## Overlay Control Panel
+
+Open `control-panel.html` from the extracted project folder in Chrome or Edge. This local companion page is included in the project ZIP and does not need an installer or server.
+
+1. Open `control-panel.html`.
+2. Choose Gaming or Broadcast and adjust labels, visibility, camera/chat dimensions, Gazette mode and speed, announcements, Social Stream Ninja, and local image flashes.
+3. Click **Update preview** to see the selected scene with the current settings.
+4. Click **Copy OBS URL**.
+5. In OBS, open the overlay Browser Source properties, turn off **Local file**, paste the copied URL into the URL field, and set Width to `1920` and Height to `1080`.
+6. Use **Export settings** to save a JSON backup, or **Import settings** to restore one later.
+
+The control panel generates a local `file://` URL pointing to the matching `index.html` or `broadcast.html` file. Keep the extracted project folder in the same location after adding it to OBS. The preview and OBS source both use those local project files.
+
+**Password caution:** If you enter a Social Stream Ninja password, it becomes part of the generated OBS URL. Treat the URL and any exported settings file containing it as private. The control panel does not send settings to an external service.
+
 ## Social Stream Ninja setup
 
 1. Install and enable the Social Stream Ninja browser extension.
