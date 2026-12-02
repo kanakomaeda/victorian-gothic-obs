@@ -113,7 +113,20 @@
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
   else if (ticker) setTickerLine(ticker.slice(0, 500));
-  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 1400, 10, 2400) + 's';
+  // Keep the Gazette at a constant, extremely slow pixel speed regardless of
+  // how many RSS headlines are loaded. A fixed duration makes longer feeds
+  // travel faster, which is why the ticker could still feel rushed.
+  const updateTickerScrollSpeed = () => {
+    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 3, 1, 12);
+    const firstSegment = tickerTrack.children[0];
+    const segmentWidth = firstSegment
+      ? (firstSegment.scrollWidth || firstSegment.textContent.length * 15)
+      : 0;
+    if (segmentWidth > 0) {
+      tickerTrack.style.animationDuration = Math.max(1, segmentWidth / pixelsPerSecond) + 's';
+    }
+  };
+  updateTickerScrollSpeed();
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
   const session = params.get('ssnSession');
