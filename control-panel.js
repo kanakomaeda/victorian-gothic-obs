@@ -254,4 +254,5 @@
   } else window.addEventListener('resize',resizePreview);
   applyConfig(defaults);
   refreshPreview();
+  window.__victorianGothicControlPanelReady = true;
 })();
