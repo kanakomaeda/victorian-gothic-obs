@@ -447,6 +447,11 @@ class OverlayFoundationTests(unittest.TestCase):
 
         script = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         self.assertIn("new URL(file,window.location.href)", script)
+        self.assertIn("form.addEventListener('input',schedulePreviewUpdate)", script)
+        self.assertIn("form.addEventListener('change',schedulePreviewUpdate)", script)
+        self.assertIn("window.setTimeout(() =>", script)
+        self.assertIn("refreshPreview(false)", script)
+        self.assertIn("if (url !== lastPreviewUrl)", script)
         self.assertIn("p.set('tickerPixelsPerSecond'", script)
         self.assertIn("add(p,'ssnPassword'", script)
         self.assertIn("JSON.stringify(readConfig()", script)
