@@ -17,6 +17,8 @@
     flashMinSeconds:120,flashMaxSeconds:300,flashEffects:'fade,flash,glitch'
   };
   const names = Object.keys(defaults);
+  let previewTimer = null;
+  let lastPreviewUrl = '';
   const setStatus = message => { status.textContent = message; };
   const readConfig = () => {
     const config = {};
@@ -102,11 +104,24 @@
     const scale = frame.clientWidth / 1920;
     preview.style.transform = 'scale('+scale+')';
   };
-  const refreshPreview = () => {
+  const refreshPreview = (announce = true) => {
     const url = updateUrl();
-    preview.src = url;
+    if (url !== lastPreviewUrl) {
+      preview.src = url;
+      lastPreviewUrl = url;
+    }
     resizePreview();
-    setStatus('Preview updated. Copy the URL below into your OBS Browser Source.');
+    if (announce) setStatus('Live preview is showing your current settings.');
+  };
+  const schedulePreviewUpdate = () => {
+    updateOutputs();
+    updateUrl();
+    if (previewTimer !== null) window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(() => {
+      previewTimer = null;
+      refreshPreview(false);
+      setStatus('Live preview updated. Your latest changes are visible.');
+    }, 180);
   };
   const copyText = async value => {
     try {
@@ -146,13 +161,14 @@
           }
         });
         applyConfig(clean);
-        setStatus('Settings imported. Update preview to review them.');
+        refreshPreview(false);
+        setStatus('Settings imported and shown in the live preview.');
       } catch (_) { setStatus('Could not import that file. Choose a valid Victorian Gothic settings JSON.'); }
     };
     reader.readAsText(file);
   };
-  form.addEventListener('input',() => { updateOutputs(); updateUrl(); });
-  form.addEventListener('change',() => { updateOutputs(); updateUrl(); });
+  form.addEventListener('input',schedulePreviewUpdate);
+  form.addEventListener('change',schedulePreviewUpdate);
   document.getElementById('previewButton').addEventListener('click',refreshPreview);
   document.getElementById('copyUrlButton').addEventListener('click',() => copyText(updateUrl()));
   document.getElementById('exportButton').addEventListener('click',exportConfig);
