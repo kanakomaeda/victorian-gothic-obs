@@ -243,7 +243,10 @@
   const session = params.get('ssnSession');
   const password = params.get('ssnPassword');
   let youtubeEventsFrame = null;
-  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\\/$/, '');\n  const youtubeViewerToken = params.get('youtubeViewerToken') || '';\n  const youtubeApiEnabled = /^https:\\/\\//.test(youtubeApiBase) && /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);\n  if (!youtubeApiEnabled && session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
+  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
+  const youtubeViewerToken = params.get('youtubeViewerToken') || '';
+  const youtubeApiEnabled = /^https:\/\//.test(youtubeApiBase) && /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
+  if (!youtubeApiEnabled && session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
     const makeDockUrl = () => {
       const url = new URL('https://socialstream.ninja/dock.html');
       url.searchParams.set('session', session);
@@ -435,7 +438,8 @@
     if (legacyNote) legacyNote.textContent = 'Connecting securely to YouTube Live Chat…';
     connectYoutubeApi();
   }
-\n  const handleYoutubeEvent = data => {
+
+  const handleYoutubeEvent = data => {
     if (!data || data.type !== 'youtube') return;
     if (data.event === 'subscriber_update' && Number.isFinite(Number(data.meta))) {
       youtubeSubscriberCount.textContent = formatCount(Number(data.meta));
