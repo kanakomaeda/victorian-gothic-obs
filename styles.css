@@ -53,7 +53,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .ticker { position: absolute; left: 68px; right: 68px; bottom: 58px; height: 58px; display: flex; align-items: center; overflow: hidden; }
 .ticker-title { height: 100%; display: flex; align-items: center; padding: 0 22px; background: linear-gradient(90deg, #581326, #310b17); border-right: 1px solid var(--line); font-size: 20px; letter-spacing: 1.8px; white-space: nowrap; }
 .ticker-window { flex: 1; overflow: hidden; }
-.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 30px; letter-spacing: 1.2px; color: #e2d9dc; animation: ticker-scroll 300s linear infinite; will-change: transform; }
+.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 30px; letter-spacing: 1.2px; color: #e2d9dc; animation: ticker-scroll 700s linear infinite; will-change: transform; }
 .ticker-track span { display: block; flex: 0 0 auto; padding-right: 60px; }
 .bottom-ornament { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; color: var(--silver-dim); font-size: 9px; letter-spacing: 4px; }
 .bottom-ornament span:first-child, .bottom-ornament span:last-child { color: var(--gold); font-size: 12px; }
