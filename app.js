@@ -365,7 +365,7 @@
       youtubeAlertTimer = null;
     }, alertSeconds * 1000);
     const configuredSpeech = kind === 'subscriber' ? subscriberSpeech : likeSpeech;
-    const speechText = (configuredSpeech || spokenMessage).replace(/\\{name\\}/g, name || '');
+    const speechText = (configuredSpeech || spokenMessage).replace(/\{name\}/g, name || '');
     speakJapanese(speechText);
   };
   const handleYoutubeEvent = data => {
