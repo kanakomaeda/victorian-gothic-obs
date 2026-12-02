@@ -147,6 +147,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
   assert.equal(env.selectors['.camera-column'].hidden, true);
   assert.equal(env.selectors['.status-panel'].hidden, true);
+  assert.equal(env.intervals.length, 0,
+               'a hidden status panel should not keep an unnecessary clock interval running');
   assert.equal(env.elements.youtubePanel.hidden, true);
   assert.equal(env.elements.facebookPanel.hidden, true);
   assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);
