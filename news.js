@@ -36,24 +36,44 @@
   const requestTimeoutMs = 12000;
   let refreshInProgress = false;
 
+  const getPublisherUrl = item => {
+    const source = item && item.source;
+    if (source && typeof source === 'object') {
+      for (const value of [source.url, source.href, source.link]) {
+        if (typeof value === 'string' && value.trim()) return value.trim();
+      }
+      if (/^VAMPIR(?: GLOBAL)?$/i.test(String(source.name || '').trim())) {
+        return 'https://forum.netmarble.com/vampir_gb';
+      }
+    }
+    if (typeof source === 'string' && /^https?:\\/\\//i.test(source.trim())) return source.trim();
+    if (typeof item.author === 'string' && /^VAMPIR(?: GLOBAL)?$/i.test(item.author.trim())) {
+      return 'https://forum.netmarble.com/vampir_gb';
+    }
+    const html = [item && item.description, item && item.content]
+      .filter(value => typeof value === 'string').join(' ');
+    const sourceLink = html.match(/<source[^>]+url=["'](https?:\\/\\/[^"']+)["']/i) ||
+      html.match(/<a[^>]+href=["'](https?:\\/\\/forum\\.netmarble\\.com\\/vampir_gb(?:\\/[^"']*)?)["'][^>]*>[^<]*VAMPIR/i);
+    return sourceLink ? sourceLink[1] : '';
+  };
   const isOfficialGlobalArticle = item => {
     if (!item || typeof item !== 'object') return false;
-    const sourceUrl = item.source && typeof item.source.url === 'string' ? item.source.url : '';
     const articleUrl = typeof item.link === 'string' ? item.link : '';
     try {
-      const source = new URL(sourceUrl);
       const article = new URL(articleUrl);
+      const directOfficialArticle = article.hostname === officialHost &&
+        article.pathname.startsWith(officialPath) && article.protocol === 'https:';
+      if (directOfficialArticle) return true;
+      const sourceUrl = getPublisherUrl(item);
+      if (!sourceUrl) return false;
+      const source = new URL(sourceUrl);
       const officialGlobalPublisherPath = source.pathname === '/vampir_gb' ||
         source.pathname.startsWith('/vampir_gb/');
       const officialPublisher = source.hostname === officialHost &&
         source.protocol === 'https:' && officialGlobalPublisherPath;
-      const directOfficialArticle = article.hostname === officialHost &&
-        article.pathname.startsWith(officialPath) && article.protocol === 'https:';
-      // Google News wraps article links, but its publisher field must still
-      // identify the official Netmarble forum. The search query is path-scoped.
       const officialPublisherWrappedLink = article.hostname === 'news.google.com' &&
         article.pathname.startsWith('/rss/articles/') && article.protocol === 'https:';
-      return officialPublisher && (directOfficialArticle || officialPublisherWrappedLink);
+      return officialPublisher && officialPublisherWrappedLink;
     } catch (_) { return false; }
   };
   const decodeEntities = value => value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, entity) => {
@@ -100,8 +120,26 @@
       ticker.style.animationDuration = Math.max(1, segmentWidth / pixelsPerSecond) + 's';
     }
   };
+  const renderEmptyState = message => {
+    ticker.replaceChildren();
+    for (let index = 0; index < 2; index += 1) {
+      const segment = document.createElement('span');
+      const link = document.createElement('a');
+      link.href = 'https://forum.netmarble.com/vampir_gb/list/6';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = message + ' — OPEN OFFICIAL VAMPIR GLOBAL ANNOUNCEMENTS';
+      link.title = 'Open official VAMPIR Global announcements';
+      segment.append(link);
+      ticker.append(segment);
+    }
+    updateTickerScrollSpeed();
+  };
   const render = items => {
-    if (!items.length) return;
+    if (!items.length) {
+      renderEmptyState('No verified headlines available right now');
+      return;
+    }
     const sorted = [...items].sort((a, b) => b.priority - a.priority);
     ticker.replaceChildren();
     for (let index = 0; index < 2; index += 1) {
@@ -122,7 +160,8 @@
   };
 
   let cached = readCache();
-  render(cached);
+  if (cached.length) render(cached);
+  else renderEmptyState('Loading official VAMPIR Global news');
 
   const fetchFeed = async feed => {
     const endpoint = new URL('https://api.rss2json.com/v1/api.json');
@@ -163,7 +202,7 @@
         writeCache(cached);
         render(cached);
       } else {
-        render(cached);
+        renderEmptyState('No verified headlines available right now');
       }
     } finally {
       refreshInProgress = false;
