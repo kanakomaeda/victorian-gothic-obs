@@ -46,14 +46,14 @@
         return 'https://forum.netmarble.com/vampir_gb';
       }
     }
-    if (typeof source === 'string' && /^https?:\\/\\//i.test(source.trim())) return source.trim();
+    if (typeof source === 'string' && /^https?:\/\//i.test(source.trim())) return source.trim();
     if (typeof item.author === 'string' && /^VAMPIR(?: GLOBAL)?$/i.test(item.author.trim())) {
       return 'https://forum.netmarble.com/vampir_gb';
     }
     const html = [item && item.description, item && item.content]
       .filter(value => typeof value === 'string').join(' ');
-    const sourceLink = html.match(/<source[^>]+url=["'](https?:\\/\\/[^"']+)["']/i) ||
-      html.match(/<a[^>]+href=["'](https?:\\/\\/forum\\.netmarble\\.com\\/vampir_gb(?:\\/[^"']*)?)["'][^>]*>[^<]*VAMPIR/i);
+    const sourceLink = html.match(/<source[^>]+url=["'](https?:\/\/[^"']+)["']/i) ||
+      html.match(/<a[^>]+href=["'](https?:\/\/forum\.netmarble\.com\/vampir_gb(?:\/[^"']*)?)["'][^>]*>[^<]*VAMPIR/i);
     return sourceLink ? sourceLink[1] : '';
   };
   const isOfficialGlobalArticle = item => {
