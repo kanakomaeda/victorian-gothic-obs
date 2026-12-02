@@ -4,7 +4,7 @@ on:
   push:
     branches: [feature/youtube-cloudflare-backend]
   pull_request:
-    branches: [main]
+    branches: [main, feature/control-panel-youtube-alerts]
 
 permissions:
   contents: read
