@@ -14,7 +14,9 @@
     breakingEnabled:false,headline:'',breakingSeconds:15,
     alertEnabled:false,alert:'',alertType:'info',alertSeconds:10,
     ssnSession:'',ssnPassword:'',flashesEnabled:false,images:'',
-    flashMinSeconds:120,flashMaxSeconds:300,flashEffects:'fade,flash,glitch'
+    flashMinSeconds:120,flashMaxSeconds:300,flashEffects:'fade,flash,glitch',
+    youtubeStatsEnabled:true,subscriberAlertsEnabled:true,likeAlertsEnabled:true,
+    japaneseVoiceEnabled:true,youtubeAlertSeconds:6
   };
   const names = Object.keys(defaults);
   let previewTimer = null;
@@ -62,6 +64,11 @@
     p.set('chatWidth',String(config.chatWidth));
     p.set('tickerPixelsPerSecond',String(config.tickerPixelsPerSecond));
     p.set('newsRefreshMinutes',String(config.newsRefreshMinutes));
+    p.set('youtubeAlertSeconds',String(config.youtubeAlertSeconds));
+    if (!config.youtubeStatsEnabled) p.set('youtubeStats','off');
+    if (!config.subscriberAlertsEnabled) p.set('subscriberAlerts','off');
+    if (!config.likeAlertsEnabled) p.set('likeAlerts','off');
+    if (!config.japaneseVoiceEnabled) p.set('japaneseVoice','off');
     if (config.tickerMode === 'off') p.set('ticker','off');
     else if (config.tickerMode === 'custom' && config.customTicker.trim()) add(p,'ticker',config.customTicker.trim());
     if (config.breakingEnabled && config.headline.trim()) {
@@ -170,6 +177,14 @@
   form.addEventListener('input',schedulePreviewUpdate);
   form.addEventListener('change',schedulePreviewUpdate);
   document.getElementById('previewButton').addEventListener('click',refreshPreview);
+  document.getElementById('testSubscriberAlertButton').addEventListener('click',() => {
+    if (preview.contentWindow) preview.contentWindow.postMessage({victorianGothicTestAlert:'subscriber'},'*');
+    setStatus('Japanese subscriber alert preview requested.');
+  });
+  document.getElementById('testLikeAlertButton').addEventListener('click',() => {
+    if (preview.contentWindow) preview.contentWindow.postMessage({victorianGothicTestAlert:'like'},'*');
+    setStatus('Japanese like alert preview requested.');
+  });
   document.getElementById('copyUrlButton').addEventListener('click',() => copyText(updateUrl()));
   document.getElementById('exportButton').addEventListener('click',exportConfig);
   document.getElementById('importFile').addEventListener('change',event => importConfig(event.target.files[0]));
