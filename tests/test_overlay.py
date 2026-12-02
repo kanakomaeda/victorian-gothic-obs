@@ -94,9 +94,6 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn(".ticker[hidden]", (ROOT / "styles.css").read_text(encoding="utf-8"))
         self.assertIn("tickerLabel", app)
         self.assertIn("gameLabel", app)
-        self.assertIn("centerLabel", app)
-        self.assertIn("data-center-label", (ROOT / "styles.css").read_text(encoding="utf-8"))
-        self.assertIn("stage.dataset.centerLabel", app)
         self.assertIn("params.get('breakingSeconds') !== '0'", app)
         self.assertIn("Alt+Shift+F", app)
         self.assertIn("new Image()", app)
@@ -236,17 +233,21 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("translateX(-50%)", css)
         self.assertIn(".ticker-track span", css)
 
-    def test_broadcast_brand_ticker_readability_and_philippine_clock(self):
+    def test_broadcast_brand_ticker_readability_and_elapsed_timer(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         gaming_html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn('<span class="brand">SAPPHIRE 1</span>', html)
         self.assertIn('<span class="brand">SAPPHIRE 1</span>', gaming_html)
-        self.assertIn("timeZone: 'Asia/Manila'", app)
-        self.assertIn("hourCycle: 'h23'", app)
-        self.assertIn("tickerSpeedSeconds', 90", app)
-        self.assertIn("font-size: 18px", css)
+        self.assertIn("const streamStartedAt = Date.now()", app)
+        self.assertIn("Date.now() - streamStartedAt", app)
+        self.assertIn("tickerSpeedSeconds', 180", app)
+        self.assertIn("font-size: 30px", css)
+        self.assertIn("font-size: 20px", css)
+        self.assertNotIn("THE BROADCAST SALON", html)
+        self.assertNotIn("content: '✥'", css)
+        self.assertNotIn("data-center-label", css)
         self.assertIn("height: 58px", css)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
