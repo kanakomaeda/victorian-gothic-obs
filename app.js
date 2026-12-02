@@ -231,7 +231,7 @@
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
   else if (ticker) setTickerLine(ticker.slice(0, 500));
-  // Keep the Gazette at a consistent pixel velocity regardless of headline count.
+  // Keep the Gazette at a steady pixel velocity regardless of headline count.
   // The control-panel slider now offers a practical 10-120 px/sec range.
   const updateTickerScrollSpeed = () => {
     const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 60, 10, 120);
