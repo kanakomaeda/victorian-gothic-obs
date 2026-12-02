@@ -49,7 +49,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage',
     'youtubeStats', 'youtubeSubscriberCount', 'youtubeLikeCount',
-    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks'
+    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
+    'effectLayer'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
@@ -426,6 +427,31 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'camera labels are bounded to 48 characters');
 }
 
+
+{
+  const env = createEnvironment('?effect=embers&effectIntensity=80&effectSpeed=150&effectOpacity=55');
+  const layer = env.elements.effectLayer;
+  assert.equal(layer.dataset.effect, 'embers');
+  assert.equal(layer.hidden, false);
+  assert.equal(layer.style['--effect-intensity'], '0.8');
+  assert.equal(layer.style['--effect-speed'], '1.5');
+  assert.equal(layer.style['--effect-opacity'], '0.55');
+}
+
+{
+  const env = createEnvironment('?effect=not-a-real-effect&effectIntensity=999&effectSpeed=1&effectOpacity=-2');
+  const layer = env.elements.effectLayer;
+  assert.equal(layer.dataset.effect, 'none', 'unknown effect presets must safely fall back to none');
+  assert.equal(layer.hidden, true);
+  assert.equal(layer.style['--effect-intensity'], '1');
+  assert.equal(layer.style['--effect-speed'], '0.25');
+  assert.equal(layer.style['--effect-opacity'], '0');
+}
+
+{
+  const env = createEnvironment('?effect=lightning&effectIntensity=0');
+  assert.equal(env.elements.effectLayer.hidden, true, 'zero intensity must disable the effect layer');
+}
 
 {
   const env = createEnvironment('?ssnSession=abc123');
