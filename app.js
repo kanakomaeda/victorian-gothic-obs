@@ -113,7 +113,7 @@
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
   else if (ticker) setTickerLine(ticker.slice(0, 500));
-  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 180, 10, 180) + 's';
+  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 300, 10, 600) + 's';
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
   const session = params.get('ssnSession');
