@@ -451,7 +451,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("p.set('ssnPassword'", script)
         self.assertIn("JSON.stringify(readConfig()", script)
         self.assertNotIn(".innerHTML", script)
-        self.assertNotRegex(script, r"\\beval\\s*\\(")
+        self.assertNotRegex(script, r"\beval\s*\(")
         css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "Control panel CSS block braces must balance")
 
