@@ -73,6 +73,7 @@ export class StateStore extends DurableObject {
     await this.ctx.storage.put("youtube_page_token", "");
     await this.ctx.storage.put("youtube_live_chat_id", "");
     await this.ctx.storage.put("youtube_video_id", "");
+    await this.ctx.storage.put("youtube_last_stats_fetch_at", 0);
     await this.ctx.storage.setAlarm(Date.now() + 1000);
   }
   async getTokens() { return await this.ctx.storage.get("google_tokens") || null; }
@@ -161,6 +162,7 @@ export class StateStore extends DurableObject {
         await this.ctx.storage.put("youtube_live_chat_id", liveChatId);
         await this.ctx.storage.put("youtube_video_id", videoId);
         await this.ctx.storage.put("youtube_page_token", "");
+        await this.ctx.storage.put("youtube_last_stats_fetch_at", 0);
         this.broadcast({ type: "status", connected: true, live: true });
       }
       const pageToken = await this.ctx.storage.get("youtube_page_token") || "";
@@ -173,6 +175,7 @@ export class StateStore extends DurableObject {
           await this.ctx.storage.put("youtube_live_chat_id", "");
           await this.ctx.storage.put("youtube_video_id", "");
           await this.ctx.storage.put("youtube_page_token", "");
+          await this.ctx.storage.put("youtube_last_stats_fetch_at", 0);
           this.broadcast({ type: "status", connected: true, live: false, message: "Livestream ended; waiting for the next one" });
           await this.ctx.storage.setAlarm(Date.now() + 15000);
           return;
@@ -200,7 +203,11 @@ export class StateStore extends DurableObject {
           }
         });
       }
-      if (videoId) {
+      // Like totals change much less often than chat. Refresh at most once per minute
+      // so videos.list does not consume one quota unit on every chat poll.
+      const lastStatsFetchAt = Number(await this.ctx.storage.get("youtube_last_stats_fetch_at")) || 0;
+      if (videoId && Date.now() - lastStatsFetchAt >= 60_000) {
+        await this.ctx.storage.put("youtube_last_stats_fetch_at", Date.now());
         const videoResponse = await fetch("https://youtube.googleapis.com/youtube/v3/videos?part=statistics&id=" + encodeURIComponent(videoId), { headers });
         const videoData = await videoResponse.json();
         const stats = videoData.items?.[0]?.statistics;
