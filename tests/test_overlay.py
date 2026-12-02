@@ -233,7 +233,7 @@ class OverlayFoundationTests(unittest.TestCase):
         news = (ROOT / "news.js").read_text(encoding="utf-8")
         self.assertIn("const results = await Promise.allSettled(feeds.map(fetchFeed));", news)
         self.assertIn("results.flatMap((result, index) =>", news)
-        self.assertIn("cached.filter(item => item.source === feeds[index].label)", news)
+        self.assertIn("cached.filter(item => item.category === feeds[index].category)", news)
         self.assertIn("if (fresh.length)", news)
 
     def test_ticker_uses_duplicate_segments_for_seamless_loop(self):
