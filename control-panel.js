@@ -58,7 +58,7 @@
     safeEvents.forEach((event, index) => {
       const item = scheduledEventTemplate.content.firstElementChild.cloneNode(true);
       item.querySelector('.scheduled-event-number').textContent = 'Event ' + (index + 1);
-      item.querySelector('[data-field="time"]').value = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(event.time || '')) ? event.time : '20:00';
+      item.querySelector('[data-field="time"]').value = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(event.time || '')) ? event.time : '20:00';
       item.querySelector('[data-field="message"]').value = String(event.message || '').slice(0,180);
       item.querySelector('[data-field="duration"]').value = String(Math.min(120,Math.max(5,Number(event.duration)||30)));
       item.querySelector('[data-field="sound"]').checked = event.sound !== false;
