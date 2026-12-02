@@ -133,6 +133,66 @@
       window.setTimeout(() => breakingNews.classList.remove('is-visible'), breakingSeconds * 1000);
     }
   }
+  // Daily scheduled horror message: trigger three minutes before the configured local time.
+  const scheduledHorrorEnabled = params.get('scheduledHorror') === '1';
+  const scheduledTime = params.get('scheduledTime') || '';
+  const scheduledMessage = params.get('scheduledMessage') || '';
+  const scheduledHorrorAlert = document.getElementById('scheduledHorrorAlert');
+  const scheduledHorrorCopy = document.getElementById('scheduledHorrorCopy');
+  if (scheduledHorrorEnabled && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(scheduledTime) && scheduledMessage.trim() && scheduledHorrorAlert && scheduledHorrorCopy) {
+    const durationSeconds = boundedNumber('scheduledDuration', 30, 5, 120);
+    const playHorrorSound = () => {
+      if (params.get('scheduledSound') === '0') return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        const audio = new AudioContextClass();
+        const master = audio.createGain();
+        master.gain.setValueAtTime(0.0001, audio.currentTime);
+        master.gain.exponentialRampToValueAtTime(0.16, audio.currentTime + 0.12);
+        master.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 3.2);
+        master.connect(audio.destination);
+        [[55,0],[82.41,0.04],[110,0.08]].forEach(([frequency, offset]) => {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.type = 'sawtooth';
+          oscillator.frequency.setValueAtTime(frequency, audio.currentTime + offset);
+          oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.72, audio.currentTime + 2.8);
+          gain.gain.setValueAtTime(0.0001, audio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.32, audio.currentTime + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 3.1);
+          oscillator.connect(gain); gain.connect(master);
+          oscillator.start(audio.currentTime + offset);
+          oscillator.stop(audio.currentTime + 3.25);
+        });
+        window.setTimeout(() => { if (audio.close) audio.close(); }, 3600);
+      } catch (_) { /* Browser audio can be unavailable or blocked by autoplay policy. */ }
+    };
+    let lastHorrorTriggerDate = '';
+    let horrorHideTimer = null;
+    const checkScheduledHorror = () => {
+      const now = new Date();
+      const [hours, minutes] = scheduledTime.split(':').map(Number);
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+      const triggerAt = target.getTime() - 180000;
+      const dateKey = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
+      if (now.getTime() >= triggerAt && now.getTime() < target.getTime() && lastHorrorTriggerDate !== dateKey) {
+        lastHorrorTriggerDate = dateKey;
+        scheduledHorrorCopy.textContent = scheduledMessage.slice(0, 180);
+        scheduledHorrorAlert.hidden = false;
+        scheduledHorrorAlert.classList.add('is-visible');
+        playHorrorSound();
+        if (horrorHideTimer !== null) window.clearTimeout(horrorHideTimer);
+        horrorHideTimer = window.setTimeout(() => {
+          scheduledHorrorAlert.classList.remove('is-visible');
+          scheduledHorrorAlert.hidden = true;
+        }, durationSeconds * 1000);
+      }
+    };
+    checkScheduledHorror();
+    window.setInterval(checkScheduledHorror, 1000);
+  }
+
   const ticker = params.get('ticker');
   const tickerSection = document.getElementById('ticker');
   const tickerTrack = document.getElementById('tickerTrack');
