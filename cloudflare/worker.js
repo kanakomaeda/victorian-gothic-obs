@@ -128,6 +128,22 @@ export class StateStore extends DurableObject {
         await this.saveAccessToken(accessToken, refreshed.expires_in);
       }
       const headers = { Authorization: "Bearer " + accessToken };
+      let channel = await this.getChannel();
+      if (!channel) {
+        const channelResponse = await fetch("https://youtube.googleapis.com/youtube/v3/channels?part=snippet%2Cstatistics&mine=true", { headers });
+        const channelData = await channelResponse.json();
+        if (!channelResponse.ok) throw new Error(channelData.error?.message || "Unable to read the connected YouTube channel");
+        const mine = channelData.items?.[0];
+        if (mine) {
+          channel = {
+            id: String(mine.id || ""),
+            title: String(mine.snippet?.title || "Connected YouTube channel").slice(0, 120),
+            subscriberCount: mine.statistics?.hiddenSubscriberCount ? null : (mine.statistics?.subscriberCount ?? null)
+          };
+          await this.setChannel(channel);
+          this.broadcast({ type: "channel", channel });
+        }
+      }
       let liveChatId = await this.ctx.storage.get("youtube_live_chat_id");
       let videoId = await this.ctx.storage.get("youtube_video_id");
       if (!liveChatId) {
