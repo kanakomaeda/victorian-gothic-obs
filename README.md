@@ -36,10 +36,10 @@ Open `control-panel.html` from the extracted project folder in Chrome or Edge. T
 
 1. Open `control-panel.html`.
 2. Choose Gaming or Broadcast and adjust labels, visibility, camera/chat dimensions, Gazette mode and speed, announcements, Social Stream Ninja, and local image flashes.
-3. Click **Update preview** to see the selected scene with the current settings.
-4. Click **Copy OBS URL**.
+3. The live preview updates automatically shortly after each change, including typing, sliders, and toggles. You no longer need to click **Update preview** to inspect your changes; that button remains available for a manual refresh.
+4. Click **Copy OBS URL** when you are satisfied with the preview.
 5. In OBS, open the overlay Browser Source properties, turn off **Local file**, paste the copied URL into the URL field, and set Width to `1920` and Height to `1080`.
-6. Use **Export settings** to save a JSON backup, or **Import settings** to restore one later.
+6. Use **Export settings** to save a JSON backup, or **Import settings** to restore one later. Imported settings are also applied to the live preview automatically.
 
 The control panel generates a local `file://` URL pointing to the matching `index.html` or `broadcast.html` file. Keep the extracted project folder in the same location after adding it to OBS. The preview and OBS source both use those local project files.
 
