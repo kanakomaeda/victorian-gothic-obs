@@ -73,10 +73,15 @@
   }
 
   const clock = document.getElementById('clock');
+  const clockFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Manila',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  });
   const updateClock = () => {
-    const now = new Date();
-    clock.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()]
-      .map(value => String(value).padStart(2, '0')).join(':');
+    clock.textContent = clockFormatter.format(new Date());
   };
   // Do not run a clock timer when its containing camera column is hidden.
   if (!statusPanel.hidden && !cameraColumn.hidden) {
@@ -110,7 +115,7 @@
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
   else if (ticker) setTickerLine(ticker.slice(0, 500));
-  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 34, 10, 180) + 's';
+  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 90, 10, 180) + 's';
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
   const session = params.get('ssnSession');

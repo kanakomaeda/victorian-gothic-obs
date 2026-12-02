@@ -74,6 +74,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     }
     : MockImage;
   const intervals = [];
+  const intlOptions = [];
   const listeners = [];
   const motionListeners = [];
   const motionPreference = {
@@ -111,10 +112,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   };
   const context = {
     document, window, URL, URLSearchParams, Image: ImageClass,
+    Intl: { DateTimeFormat: class { constructor(locale, options) { intlOptions.push({ locale, options }); } format() { return '12:34:56'; } } },
     Math, Date, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, intlOptions };
 }
 
 {
@@ -134,6 +136,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
   assert.equal(env.intervals.length, 1);
   assert.equal(env.intervals[0].delay, 1000);
+  assert.equal(env.elements.clock.textContent, '12:34:56');
+  assert.equal(env.intlOptions[0].options.timeZone, 'Asia/Manila');
+  assert.equal(env.intlOptions[0].options.hourCycle, 'h23');
+  assert.equal(env.elements.tickerTrack.style.animationDuration, '90s');
 }
 
 {
@@ -402,7 +408,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment();
-  assert.equal(env.selectors['.brand'].textContent, 'VICTORIAN GOTHIC');
+  assert.equal(env.selectors['.brand'].textContent, 'SAPPHIRE 1');
   assert.equal(env.selectors['.brand'].textContentWrites, 0,
                'the default brand markup must remain untouched when no URL override is supplied');
 }

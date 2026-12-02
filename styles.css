@@ -50,10 +50,10 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .status-panel { flex: 0 0 48px; min-width: 0; height: 48px; overflow: hidden; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 11px; letter-spacing: 2px; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); animation: pulse 1.8s infinite; }
 .status-divider { color: var(--gold); }.status-panel time { color: #c4b7bb; font-size: 12px; }
-.ticker { position: absolute; left: 68px; right: 68px; bottom: 58px; height: 48px; display: flex; align-items: center; overflow: hidden; }
-.ticker-title { height: 100%; display: flex; align-items: center; padding: 0 22px; background: linear-gradient(90deg, #581326, #310b17); border-right: 1px solid var(--line); font-size: 11px; letter-spacing: 2px; white-space: nowrap; }
+.ticker { position: absolute; left: 68px; right: 68px; bottom: 58px; height: 58px; display: flex; align-items: center; overflow: hidden; }
+.ticker-title { height: 100%; display: flex; align-items: center; padding: 0 22px; background: linear-gradient(90deg, #581326, #310b17); border-right: 1px solid var(--line); font-size: 15px; letter-spacing: 1.8px; white-space: nowrap; }
 .ticker-window { flex: 1; overflow: hidden; }
-.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 13px; letter-spacing: 2px; color: #d0c5c8; animation: ticker-scroll 34s linear infinite; will-change: transform; }
+.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 18px; letter-spacing: 1px; color: #d0c5c8; animation: ticker-scroll 90s linear infinite; will-change: transform; }
 .ticker-track span { display: block; flex: 0 0 auto; padding-right: 60px; }
 .bottom-ornament { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; color: var(--silver-dim); font-size: 9px; letter-spacing: 4px; }
 .bottom-ornament span:first-child, .bottom-ornament span:last-child { color: var(--gold); font-size: 12px; }
