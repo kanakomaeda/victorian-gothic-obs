@@ -162,6 +162,24 @@
       panel.append(frame);
       if (platform === 'youtube') youtubeEventsFrame = frame;
     });
+    // Keep the YouTube event bridge alive even when the visible chat panel is hidden.
+    if (!youtubeEventsFrame) {
+      const frame = document.createElement('iframe');
+      frame.title = 'YouTube live event receiver';
+      frame.loading = 'eager';
+      frame.referrerPolicy = 'no-referrer';
+      frame.allow = 'autoplay';
+      frame.src = makeDockUrl('youtube');
+      frame.style.position = 'absolute';
+      frame.style.width = '1px';
+      frame.style.height = '1px';
+      frame.style.opacity = '0';
+      frame.style.pointerEvents = 'none';
+      frame.style.left = '-10px';
+      frame.style.top = '-10px';
+      root.append(frame);
+      youtubeEventsFrame = frame;
+    }
   }
 
   // YouTube counters and named public-subscriber alerts arrive through the
