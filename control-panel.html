@@ -14,7 +14,7 @@ section{background:rgba(27,17,23,.94);border:1px solid var(--line);border-radius
 h2{font:19px Georgia,serif;color:#e7cbd5;margin:0 0 14px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#d59aad;margin:20px 0 10px;border-bottom:1px solid #482432;padding-bottom:6px}
 label{display:block;color:#d8c2cc;font-size:12px;margin:10px 0 5px}input,select,textarea{width:100%;background:#0d090c;border:1px solid #593044;color:var(--text);border-radius:7px;padding:9px;font:inherit}input[type=checkbox]{width:auto;accent-color:#b33d60}input[type=range]{padding:0;accent-color:#b33d60}textarea{min-height:64px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;align-items:center;gap:8px;margin:9px 0}.check label{margin:0;font-size:13px}
 button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121f);color:white;padding:10px 14px;border-radius:7px;font-weight:600;cursor:pointer}button.secondary{background:#21151c;border-color:#573044}button:active{transform:translateY(1px)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.url{word-break:break-all;color:#e6bdca;background:#0b080a;padding:10px;border-radius:7px;font:12px Consolas,monospace;margin-top:10px}
-iframe{width:100%;aspect-ratio:16/9;border:1px solid #704052;border-radius:8px;background:transparent}.hint{font-size:12px;color:var(--muted)}.status{font-size:12px;color:#d9b8c5;min-height:18px;margin-top:8px}
+.preview-viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #704052;border-radius:8px;background:transparent}.preview-viewport iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;border-radius:0;background:transparent;transform-origin:top left}.hint{font-size:12px;color:var(--muted)}.status{font-size:12px;color:#d9b8c5;min-height:18px;margin-top:8px}
 @media(max-width:900px){main{grid-template-columns:1fr}.settings{max-height:none}.preview{position:static}} 
 </style>
 </head>
@@ -56,7 +56,7 @@ iframe{width:100%;aspect-ratio:16/9;border:1px solid #704052;border-radius:8px;b
 <div class="actions"><button id="copy">Copy OBS URL</button><button id="reset" class="secondary">Reset Defaults</button></div>
 <div id="status" class="status" role="status"></div>
 </section>
-<section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. Browser speech audio may require a click on a test button.</p><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></section>
+<section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. Browser speech audio may require a click on a test button.</p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
 <script src="./control-panel.js"></script>
 </body>
