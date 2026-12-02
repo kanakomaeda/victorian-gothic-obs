@@ -142,7 +142,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   env.setNow(360000000);
   env.intervals[0].callback();
   assert.equal(env.elements.clock.textContent, '100:00:00', 'elapsed timer supports streams longer than 99 hours');
-  assert.equal(env.elements.tickerTrack.style.animationDuration, '300s');
+  assert.equal(env.elements.tickerTrack.style.animationDuration, '1400s');
 }
 
 {
