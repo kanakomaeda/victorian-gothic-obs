@@ -525,24 +525,31 @@ class OverlayFoundationTests(unittest.TestCase):
         css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "Control panel CSS block braces must balance")
 
-    def test_scheduled_horror_message_controls_and_overlay(self):
+    def test_multiple_scheduled_event_messages_and_overlay(self):
         control = (ROOT / "control-panel.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         config = (ROOT / "control-panel.js").read_text(encoding="utf-8")
-        css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        for field in ("scheduledHorrorEnabled", "scheduledHorrorTime", "scheduledHorrorMessage", "scheduledHorrorDuration", "scheduledHorrorSound"):
-            self.assertIn(f'name="{field}"', control)
-            self.assertIn(field, config)
+        overlay_css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        panel_css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
+        self.assertIn("<h2>Scheduled Event Message</h2>", control)
+        self.assertIn('name="scheduledEventsEnabled"', control)
+        self.assertIn('id="addScheduledEventButton"', control)
+        self.assertIn('id="scheduledEventsList"', control)
+        self.assertIn('id="scheduledEventTemplate"', control)
+        self.assertIn("scheduledEvents", config)
+        self.assertIn("JSON.stringify(scheduledEvents)", config)
+        self.assertIn("scheduledEvents.forEach", app)
+        self.assertIn("180000", app)
+        self.assertIn("AudioContext", app)
         for filename in ("index.html", "broadcast.html"):
             html = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn('id="scheduledHorrorAlert"', html)
             self.assertIn('id="scheduledHorrorCopy"', html)
             self.assertIn('class="horror-bats"', html)
-        self.assertIn("180000", app)
-        self.assertIn("scheduledTime", app)
-        self.assertIn("AudioContext", app)
-        self.assertIn("horror-bat-flight", css)
-        self.assertIn("horror-screen-flash", css)
+        self.assertIn("horror-bat-flight", overlay_css)
+        self.assertIn("horror-screen-flash", overlay_css)
+        self.assertIn(".scheduled-events-list", panel_css)
+        self.assertNotIn("scheduledHorrorTime", config)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
