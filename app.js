@@ -78,8 +78,10 @@
     clock.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()]
       .map(value => String(value).padStart(2, '0')).join(':');
   };
-  updateClock();
-  window.setInterval(updateClock, 1000);
+  if (!statusPanel.hidden) {
+    updateClock();
+    window.setInterval(updateClock, 1000);
+  }
 
   const headline = params.get('headline');
   const breakingNews = document.getElementById('breakingNews');
