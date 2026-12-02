@@ -49,7 +49,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage',
     'youtubeStats', 'youtubeSubscriberCount', 'youtubeLikeCount',
-    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
+    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',\n    'scheduledHorrorAlert', 'scheduledHorrorCopy',
     'effectLayer'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
@@ -150,7 +150,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.overlay.style['--camera-width'], '330px');
   assert.equal(env.elements.overlay.style['--chat-width'], '300px');
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
-  assert.equal(env.intervals.length, 1);
+  assert.equal(env.intervals.length, 2, 'clock and scheduled-horror polling intervals are registered');
   assert.equal(env.intervals[0].delay, 1000);
   assert.equal(env.elements.clock.textContent, '00:00:00');
   env.setNow(3661000);
