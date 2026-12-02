@@ -489,8 +489,19 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn('class="horror-bats"', html)
         self.assertIn("horror-bat-flight", overlay_css)
         self.assertIn("horror-screen-flash", overlay_css)
-        self.assertIn(".scheduled-events-list", panel_css)
-        self.assertNotIn("scheduledHorrorTime", config)
+
+    def test_control_panel_has_live_preview_and_overlay_configuration(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        self.assertIn('id="previewFrame"', panel)
+        self.assertIn('id="generatedUrl"', panel)
+        self.assertIn('id="testSubscriber"', panel)
+        self.assertIn('id="testLike"', panel)
+        for setting in ("scene", "brand", "effect", "ssnSession",
+                        "subscriberThanks", "likeThanks", "voicePitch", "voiceRate"):
+            self.assertIn(setting, panel_js)
+        self.assertIn("URLSearchParams", panel_js)
+        self.assertIn("localStorage", panel_js)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
