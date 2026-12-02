@@ -269,7 +269,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("EST. IN SHADOW", gaming_html)
         self.assertIn("const streamStartedAt = Date.now()", app)
         self.assertIn("Date.now() - streamStartedAt", app)
-        self.assertIn("tickerPixelsPerSecond', 3, 1, 12", app)
+        self.assertIn("tickerPixelsPerSecond', 10, 1, 12", app)
         self.assertIn("font-size: 30px", css)
         self.assertIn("font-size: 20px", css)
         self.assertNotIn("THE BROADCAST SALON", html)
