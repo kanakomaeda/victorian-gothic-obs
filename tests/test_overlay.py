@@ -48,6 +48,15 @@ class OverlayFoundationTests(unittest.TestCase):
             for asset in parser.assets:
                 self.assertTrue((ROOT / asset).is_file(), f"{filename} references missing asset: {asset}")
 
+    def test_vampiric_theme_uses_deep_black_blood_wine_and_gothic_accents(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("VAMPIRIC NIGHT THEME", css)
+        self.assertIn("--ink: #050306", css)
+        self.assertIn("--wine: #18040b", css)
+        self.assertIn("--crimson: #8f102d", css)
+        self.assertIn("vampiric-breaking-glow", css)
+        self.assertIn("background: transparent", css)
+
     def test_overlay_canvas_is_1920_by_1080_and_transparent(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.overlay\s*\{[^}]*width:\s*1920px")
