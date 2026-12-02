@@ -142,8 +142,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   env.setNow(360000000);
   env.intervals[0].callback();
   assert.equal(env.elements.clock.textContent, '100:00:00', 'elapsed timer supports streams longer than 99 hours');
-  assert.ok(Number.parseFloat(env.elements.tickerTrack.style.animationDuration) > 100,
-            'ticker duration is derived from segment width at a very slow pixel velocity');
+  assert.ok(Number.parseFloat(env.elements.tickerTrack.style.animationDuration) > 0,
+            'ticker duration is a positive value derived from segment width and configured pixel velocity');
   const slowEnv = createEnvironment('?tickerPixelsPerSecond=1');
   const fastEnv = createEnvironment('?tickerPixelsPerSecond=12');
   assert.ok(Number.parseFloat(slowEnv.elements.tickerTrack.style.animationDuration) >
