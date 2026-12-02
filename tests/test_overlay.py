@@ -448,7 +448,7 @@ class OverlayFoundationTests(unittest.TestCase):
         script = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         self.assertIn("new URL(file,window.location.href)", script)
         self.assertIn("p.set('tickerPixelsPerSecond'", script)
-        self.assertIn("p.set('ssnPassword'", script)
+        self.assertIn("add(p,'ssnPassword'", script)
         self.assertIn("JSON.stringify(readConfig()", script)
         self.assertNotIn(".innerHTML", script)
         self.assertNotRegex(script, r"\beval\s*\(")
