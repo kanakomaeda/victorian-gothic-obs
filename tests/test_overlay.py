@@ -227,7 +227,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("String.fromCodePoint(codePoint)", news)
         self.assertIn("amp: '&', lt: '<', gt: '>'", news)
         self.assertIn("decodeEntities(String(value || '')", news)
-        self.assertIn("segment.textContent = line", news)
+        self.assertIn("link.textContent = '[' + item.category", news)
+        self.assertIn("segment.append(link)", news)
 
     def test_rss_refresh_preserves_cached_items_for_a_failed_feed(self):
         news = (ROOT / "news.js").read_text(encoding="utf-8")
