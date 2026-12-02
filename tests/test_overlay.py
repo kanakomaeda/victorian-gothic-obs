@@ -96,7 +96,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashMaxSeconds", app)
         self.assertIn("flashEffects", app)
         self.assertIn("breakingSeconds", app)
-        self.assertIn("tickerSpeedSeconds", app)
+        self.assertIn("tickerPixelsPerSecond", app)
         self.assertIn("ticker === 'off'", app)
         self.assertIn("params.get('status') === 'off'", app)
         self.assertIn(".status-panel[hidden]", (ROOT / "styles.css").read_text(encoding="utf-8"))
