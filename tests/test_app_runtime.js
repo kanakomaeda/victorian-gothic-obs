@@ -54,7 +54,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   elements.overlay.dataset.scene = 'gaming';
 
   const selectors = {
-    '.brand': new MockElement('SAPPHIRE 1'),
+    '.brand': new MockElement('GHIEL'),
     '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
     '.game-window-label': new MockElement('THE MAIN ATTRACTION'),
     '.stage': new MockElement(),
