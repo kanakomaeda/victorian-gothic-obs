@@ -149,6 +149,14 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.selectors['.status-panel'].hidden, true);
   assert.equal(env.intervals.length, 0,
                'a hidden status panel should not keep an unnecessary clock interval running');
+}
+
+{
+  const env = createEnvironment('?camera=off');
+  assert.equal(env.selectors['.camera-column'].hidden, true);
+  assert.equal(env.selectors['.status-panel'].hidden, false);
+  assert.equal(env.intervals.length, 0,
+               'a hidden camera column must not keep its nested status clock interval running');
   assert.equal(env.elements.youtubePanel.hidden, true);
   assert.equal(env.elements.facebookPanel.hidden, true);
   assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);

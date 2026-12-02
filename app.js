@@ -78,7 +78,8 @@
     clock.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()]
       .map(value => String(value).padStart(2, '0')).join(':');
   };
-  if (!statusPanel.hidden) {
+  // Do not run a clock timer when its containing camera column is hidden.
+  if (!statusPanel.hidden && !cameraColumn.hidden) {
     updateClock();
     window.setInterval(updateClock, 1000);
   }
