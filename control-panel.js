@@ -29,6 +29,10 @@
     names.forEach(name => {
       if (name === 'scheduledEvents') { config[name] = readScheduledEvents(); return; }
       const field = byName(name);
+      // Keep URL generation alive if a control is missing from an older or partially
+      // extracted Control Panel copy. Fall back to its known default instead of
+      // throwing and leaving the OBS URL field empty.
+      if (!field) { config[name] = defaults[name]; return; }
       config[name] = field.type === 'checkbox' ? field.checked : field.value;
     });
     return config;
