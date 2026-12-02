@@ -448,6 +448,27 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn(".youtube-event-alert", css)
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
+
+    def test_first_party_youtube_chat_has_gothic_message_and_platform_styles(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("root.classList.add('youtube-api-mode')", app)
+        self.assertIn("combinedChat.classList.add('youtube-api-chat')", app)
+        self.assertIn("youtube-chat-platform", app)
+        self.assertIn("▶ YouTube", app)
+        for selector in (
+            ".overlay.youtube-api-mode .chat-panel h2 .facebook-mark",
+            ".youtube-api-chat",
+            ".youtube-chat-message",
+            ".youtube-chat-avatar",
+            ".youtube-chat-author-line",
+            ".youtube-chat-platform",
+            ".youtube-chat-text",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn("overflow-y: auto", css)
+        self.assertIn("white-space: pre-wrap", css)
+
     def test_overlay_effect_presets_are_available_and_safely_configured(self):
         for filename in ("index.html", "broadcast.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
