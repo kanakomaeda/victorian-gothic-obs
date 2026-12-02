@@ -238,9 +238,11 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_broadcast_brand_ticker_readability_and_philippine_clock(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        gaming_html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn('<span class="brand">SAPPHIRE 1</span>', html)
+        self.assertIn('<span class="brand">SAPPHIRE 1</span>', gaming_html)
         self.assertIn("timeZone: 'Asia/Manila'", app)
         self.assertIn("hourCycle: 'h23'", app)
         self.assertIn("tickerSpeedSeconds', 90", app)
