@@ -89,6 +89,17 @@
   const writeCache = items => {
     try { window.localStorage.setItem(cacheKey, JSON.stringify(items)); } catch (_) {}
   };
+  const updateTickerScrollSpeed = () => {
+    // Measure one repeated segment, then derive duration from a fixed pixel
+    // velocity. Longer RSS results therefore take proportionally longer.
+    const firstSegment = ticker.children[0];
+    if (!firstSegment) return;
+    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 3, 1, 12);
+    const segmentWidth = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
+    if (segmentWidth > 0) {
+      ticker.style.animationDuration = Math.max(1, segmentWidth / pixelsPerSecond) + 's';
+    }
+  };
   const render = items => {
     if (!items.length) return;
     const sorted = [...items].sort((a, b) => b.priority - a.priority);
@@ -107,6 +118,7 @@
       });
       ticker.append(segment);
     }
+    updateTickerScrollSpeed();
   };
 
   let cached = readCache();
