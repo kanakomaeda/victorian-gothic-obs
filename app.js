@@ -27,6 +27,14 @@
     effectLayer.style.setProperty('--effect-intensity', String(effectIntensity / 100));
     effectLayer.style.setProperty('--effect-speed', String(effectSpeed));
     effectLayer.style.setProperty('--effect-opacity', String(effectOpacity));
+    const effectDurations = {
+      mist:[32,24], embers:[16,16], 'blood-rain':[3.5,3.5],
+      moonlight:[12,12], 'arcane-runes':[48,6], lightning:[7,7],
+      glitch:[4,5], snow:[18,18], cinematic:[9,9]
+    };
+    const durations = effectDurations[overlayEffect] || [16,16];
+    effectLayer.style.setProperty('--effect-duration', (durations[0] / effectSpeed) + 's');
+    effectLayer.style.setProperty('--effect-secondary-duration', (durations[1] / effectSpeed) + 's');
     if (overlayEffect === 'none' || effectIntensity === 0 || effectOpacity === 0) {
       effectLayer.hidden = true;
     }
