@@ -522,9 +522,6 @@ class OverlayFoundationTests(unittest.TestCase):
         css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "Control panel CSS block braces must balance")
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
     def test_scheduled_horror_message_controls_and_overlay(self):
         control = (ROOT / "control-panel.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -543,3 +540,6 @@ if __name__ == "__main__":
         self.assertIn("AudioContext", app)
         self.assertIn("horror-bat-flight", css)
         self.assertIn("horror-screen-flash", css)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
