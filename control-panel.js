@@ -10,7 +10,7 @@
     tickerLabel:'THE GOTHIC GAZETTE',gameLabel:'THE MAIN ATTRACTION',
     cameraVisible:true,youtubeVisible:true,facebookVisible:true,statusVisible:true,
     cameraWidth:330,cameraHeight:270,chatWidth:300,tickerMode:'rss',
-    customTicker:'',tickerPixelsPerSecond:10,newsRefreshMinutes:5,
+    customTicker:'',tickerPixelsPerSecond:60,newsRefreshMinutes:5,
     breakingEnabled:false,headline:'',breakingSeconds:15,
     alertEnabled:false,alert:'',alertType:'info',alertSeconds:10,
     ssnSession:'',ssnPassword:'',flashesEnabled:false,images:'',
