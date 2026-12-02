@@ -27,6 +27,7 @@ class MockElement {
     this.dataset = {};
     this.hidden = false;
     this.children = [];
+    this.contentWindow = {};
     this.classList = new MockClassList();
     this.style = { setProperty(name, value) { this[name] = value; } };
   }
@@ -46,12 +47,16 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const ids = [
     'overlay', 'youtubePanel', 'facebookPanel', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
-    'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage'
+    'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage',
+    'youtubeStats', 'youtubeSubscriberCount', 'youtubeLikeCount',
+    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
   )]));
   elements.overlay.dataset.scene = 'gaming';
+  elements.youtubeStats.hidden = true;
+  elements.youtubeEventAlert.hidden = true;
 
   const selectors = {
     '.brand': new MockElement('GHIEL'),
@@ -87,6 +92,14 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     },
     addListener(callback) { motionListeners.push(callback); }
   };
+  const parentWindow = {};
+  const spoken = [];
+  class MockUtterance { constructor(text) { this.text = text; } }
+  const speechSynthesis = {
+    cancel() {},
+    speak(utterance) { spoken.push(utterance); },
+    getVoices() { return [{ name: 'Microsoft Nanami Online', lang: 'ja-JP' }]; }
+  };
   const document = {
     baseURI: 'file:///C:/Victorian-Gothic-OBS/index.html',
     title: '',
@@ -101,7 +114,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     createElement(tag) { return new MockElement(tag); }
   };
   const window = {
-    location: { search },
+    location: { search, origin: 'null' },
+    parent: parentWindow,
+    speechSynthesis,
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
     clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
     setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; },
@@ -113,10 +128,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   };
   const context = {
     document, window, URL, URLSearchParams, Image: ImageClass,
+    SpeechSynthesisUtterance: MockUtterance,
     Math, Date: MockDate, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, setNow(value) { now = value; } };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, parentWindow, spoken, setNow(value) { now = value; } };
 }
 
 {
@@ -410,6 +426,100 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'camera labels are bounded to 48 characters');
 }
 
+
+{
+  const env = createEnvironment('?ssnSession=abc123');
+  const youtubeFrame = env.elements.youtubeChat.children[0];
+  assert.ok(youtubeFrame.src.includes('showlikecount'));
+  assert.ok(youtubeFrame.src.includes('showsubscount'));
+  const receive = env.listeners.find(listener => listener.name === 'message').callback;
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'subscriber_update', meta: 12345 } } }
+  });
+  assert.equal(env.elements.youtubeSubscriberCount.textContent, '12,345');
+  assert.equal(env.elements.youtubeStats.hidden, false);
+
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'likes_update', meta: 200 } } }
+  });
+  assert.equal(env.elements.youtubeLikeCount.textContent, '200');
+  assert.equal(env.elements.youtubeEventAlert.hidden, true, 'initial like total must not trigger a celebration');
+
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'likes_update', meta: 203 } } }
+  });
+  assert.equal(env.elements.youtubeEventAlert.hidden, false);
+  assert.equal(env.elements.youtubeEventKicker.textContent, 'いいね！');
+  assert.equal(env.elements.youtubeEventName.textContent, '+3  ·  203 LIKES');
+  assert.ok(env.spoken.at(-1).text.includes('いいねをありがとうございます！'));
+
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Sakura', userid: 'channel-1', meta: { channelId: 'channel-1' } } } }
+  });
+  assert.equal(env.elements.youtubeEventKicker.textContent, '新しいチャンネル登録者！');
+  assert.equal(env.elements.youtubeEventName.textContent, 'Sakura');
+  assert.equal(env.elements.youtubeEventThanks.textContent, 'チャンネル登録ありがとうございます！');
+  assert.ok(env.spoken.at(-1).text.includes('Sakuraさん'));
+
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Sakura', userid: 'channel-1', meta: { channelId: 'channel-1' } } } }
+  });
+  assert.equal(env.spoken.filter(item => item.text.includes('Sakuraさん')).length, 1,
+               'duplicate subscriber event should not repeat the alert');
+
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: '', meta: {} } } }
+  });
+  assert.equal(env.elements.youtubeEventName.textContent, 'Sakura',
+               'anonymous/private subscriber event must not invent a name');
+
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://evil.example',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Spoofed', meta: {} } } }
+  });
+  assert.notEqual(env.elements.youtubeEventName.textContent, 'Spoofed',
+                  'events from an untrusted origin must be ignored');
+}
+
+{
+  const env = createEnvironment('?ssnSession=abc123&subscriberAlerts=off&japaneseVoice=off&youtubeStats=off');
+  const youtubeFrame = env.elements.youtubeChat.children[0];
+  const receive = env.listeners.find(listener => listener.name === 'message').callback;
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'subscriber_update', meta: 999 } } }
+  });
+  receive({
+    source: youtubeFrame.contentWindow,
+    origin: 'https://socialstream.ninja',
+    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Hidden', meta: { channelId: 'hidden' } } } }
+  });
+  assert.equal(env.elements.youtubeStats.hidden, true);
+  assert.equal(env.elements.youtubeEventAlert.hidden, true);
+  assert.equal(env.spoken.length, 0);
+}
+
+{
+  const env = createEnvironment();
+  const receive = env.listeners.find(listener => listener.name === 'message').callback;
+  receive({ source: env.parentWindow, data: { victorianGothicTestAlert: 'subscriber' } });
+  assert.equal(env.elements.youtubeEventName.textContent, 'Kanako');
+  assert.ok(env.spoken.at(-1).text.includes('Kanakoさん'));
+}
 
 {
   const env = createEnvironment();
