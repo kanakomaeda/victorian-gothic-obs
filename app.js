@@ -359,7 +359,7 @@
   const combinedChat = document.getElementById('combinedChat');
   const renderYoutubeChatMessage = message => {
     if (!combinedChat || !message || !message.id) return;
-    if (combinedChat.querySelector('[data-message-id="' + CSS.escape(String(message.id)) + '"]')) return;
+    if (Array.from(combinedChat.querySelectorAll('.youtube-chat-message')).some(node => node.dataset.messageId === String(message.id))) return;
     const row = document.createElement('article');
     row.className = 'youtube-chat-message';
     row.dataset.messageId = String(message.id).slice(0, 160);
@@ -368,7 +368,7 @@
     photo.alt = '';
     photo.loading = 'lazy';
     const photoUrl = String(message.authorPhoto || '');
-    if (/^https:\\/\\//i.test(photoUrl)) photo.src = photoUrl;
+    if (/^https:\/\//i.test(photoUrl)) photo.src = photoUrl;
     const body = document.createElement('div');
     body.className = 'youtube-chat-body';
     const author = document.createElement('div');
