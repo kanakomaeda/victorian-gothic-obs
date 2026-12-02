@@ -28,8 +28,9 @@ async function youtubeApiRequest(path,method='GET'){
 }
 $('youtubeConnect').addEventListener('click',async()=>{
  const status=$('youtubeApiStatus');status.textContent='Requesting secure Google authorization…';
- try{const data=await youtubeApiRequest('/oauth/start','POST');if(!data.authorizationUrl)throw new Error('Worker did not return a Google authorization URL.');window.open(data.authorizationUrl,'_blank','noopener');status.textContent='Google authorization opened in a new tab. Complete consent, then click Check Connection.';}
- catch(error){status.textContent=error.message;}
+ const authWindow=window.open('about:blank','_blank');
+ try{const data=await youtubeApiRequest('/oauth/start','POST');if(!data.authorizationUrl)throw new Error('Worker did not return a Google authorization URL.');if(authWindow)authWindow.location.href=data.authorizationUrl;else throw new Error('The browser blocked the Google sign-in window. Allow pop-ups for this Control Panel and try again.');status.textContent='Google authorization opened in a new tab. Complete consent, then click Check Connection.';}
+ catch(error){if(authWindow)authWindow.close();status.textContent=error.message;}
 });
 $('youtubeCheck').addEventListener('click',async()=>{
  const status=$('youtubeApiStatus');status.textContent='Checking YouTube connection…';
