@@ -144,7 +144,7 @@
       const parsed = JSON.parse(scheduledEventsRaw);
       if (Array.isArray(parsed)) scheduledEvents = parsed.slice(0,30).filter(event =>
         event && typeof event === 'object' &&
-        /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(event.time || '')) &&
+        /^([01]\d|2[0-3]):[0-5]\d$/.test(String(event.time || '')) &&
         typeof event.message === 'string' && event.message.trim()
       );
     } catch (_) { scheduledEvents = []; }
