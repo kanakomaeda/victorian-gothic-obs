@@ -167,6 +167,10 @@
   // YouTube counters and named public-subscriber alerts arrive through the
   // Social Stream Ninja dock iframe's documented overlayNinja postMessage bridge.
   const youtubeStats = document.getElementById('youtubeStats');
+  const youtubeStatsEnabled = params.get('youtubeStats') !== 'off';
+  const subscriberAlertsEnabled = params.get('subscriberAlerts') !== 'off';
+  const likeAlertsEnabled = params.get('likeAlerts') !== 'off';
+  if (!youtubeStatsEnabled) youtubeStats.hidden = true;
   const youtubeSubscriberCount = document.getElementById('youtubeSubscriberCount');
   const youtubeLikeCount = document.getElementById('youtubeLikeCount');
   const youtubeEventAlert = document.getElementById('youtubeEventAlert');
@@ -225,14 +229,14 @@
     if (!data || data.type !== 'youtube') return;
     if (data.event === 'subscriber_update' && Number.isFinite(Number(data.meta))) {
       youtubeSubscriberCount.textContent = formatCount(Number(data.meta));
-      youtubeStats.hidden = false;
+      if (youtubeStatsEnabled) youtubeStats.hidden = false;
       return;
     }
     if (data.event === 'likes_update' && Number.isFinite(Number(data.meta))) {
       const likes = Number(data.meta);
       youtubeLikeCount.textContent = formatCount(likes);
-      youtubeStats.hidden = false;
-      if (previousYoutubeLikes !== null && likes > previousYoutubeLikes) {
+      if (youtubeStatsEnabled) youtubeStats.hidden = false;
+      if (likeAlertsEnabled && previousYoutubeLikes !== null && likes > previousYoutubeLikes) {
         const increase = likes - previousYoutubeLikes;
         showYoutubeEventAlert(
           'like',
@@ -244,7 +248,7 @@
       previousYoutubeLikes = likes;
       return;
     }
-    if (data.event === 'new_follower') {
+    if (data.event === 'new_follower' && subscriberAlertsEnabled) {
       const name = typeof data.chatname === 'string' ? data.chatname.trim().slice(0, 80) : '';
       if (!name) return; // Private/anonymous subscriptions cannot produce named alerts.
       const meta = data.meta && typeof data.meta === 'object' ? data.meta : {};
@@ -261,6 +265,16 @@
     }
   };
   window.addEventListener('message', event => {
+    if (event.source === window.parent && event.data &&
+        event.data.victorianGothicTestAlert === 'subscriber') {
+      showYoutubeEventAlert('subscriber', 'Kanako', 'Kanakoさん、チャンネル登録ありがとうございます！');
+      return;
+    }
+    if (event.source === window.parent && event.data &&
+        event.data.victorianGothicTestAlert === 'like') {
+      showYoutubeEventAlert('like', '', 'いいねをありがとうございます！', '+1  ·  1 LIKES');
+      return;
+    }
     if (!youtubeEventsFrame || event.source !== youtubeEventsFrame.contentWindow ||
         event.origin !== 'https://socialstream.ninja') return;
     const data = event.data && event.data.dataReceived && event.data.dataReceived.overlayNinja;
