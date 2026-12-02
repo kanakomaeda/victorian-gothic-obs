@@ -95,10 +95,27 @@
         <p class="hint">Only local images inside assets/images are accepted. No image files are included by default.</p>
       </section>
 
+      <section class="settings-card">
+        <div class="section-heading"><span>07</span><div><h2>YouTube live stats & Japanese alerts</h2><p>Show channel totals and celebrate new public subscribers with Japanese voice alerts.</p></div></div>
+        <div class="toggle-grid">
+          <label class="toggle"><input type="checkbox" name="youtubeStatsEnabled" checked><span>Show subscriber and like counters</span></label>
+          <label class="toggle"><input type="checkbox" name="subscriberAlertsEnabled" checked><span>Show new subscriber popups</span></label>
+          <label class="toggle"><input type="checkbox" name="likeAlertsEnabled" checked><span>Show popup when like total increases</span></label>
+          <label class="toggle"><input type="checkbox" name="japaneseVoiceEnabled" checked><span>Japanese voice (cute, higher-pitched style)</span></label>
+        </div>
+        <div class="field-grid">
+          <label>Alert duration (seconds)<input type="number" name="youtubeAlertSeconds" min="3" max="15" value="6"></label>
+        </div>
+        <p class="hint">Japanese message: 「チャンネル登録ありがとうございます！」. The voice uses an installed Japanese Windows/Edge voice where available; the overlay prefers a Japanese female-sounding voice and raises its pitch. Like totals are aggregate only—YouTube does not reveal the name of each person who liked the stream.</p>
+        <p class="warning">YouTube subscriber alerts require Social Stream Ninja WebSocket mode and a channel-owner sign-in. Only public subscribers may be named, and alerts can be delayed or incomplete.</p>
+      </section>
+
       <section class="settings-card actions-card">
-        <div class="section-heading"><span>07</span><div><h2>Apply & export</h2><p>Preview your changes, then copy the matching URL into OBS.</p></div></div>
+        <div class="section-heading"><span>08</span><div><h2>Apply & export</h2><p>Preview your changes, then copy the matching URL into OBS.</p></div></div>
         <div class="action-row">
           <button type="button" class="primary" id="previewButton">Update preview</button>
+          <button type="button" id="testSubscriberAlertButton">Test Japanese subscriber alert</button>
+          <button type="button" id="testLikeAlertButton">Test Japanese like alert</button>
           <button type="button" id="copyUrlButton">Copy OBS URL</button>
           <button type="button" id="exportButton">Export settings</button>
           <label class="file-button">Import settings<input type="file" id="importFile" accept=".json,application/json"></label>
