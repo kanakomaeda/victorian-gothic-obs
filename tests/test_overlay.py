@@ -445,6 +445,34 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn(".youtube-event-alert", css)
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
+    def test_overlay_effect_presets_are_available_and_safely_configured(self):
+        for filename in ("index.html", "broadcast.html"):
+            source = (ROOT / filename).read_text(encoding="utf-8")
+            self.assertIn('id="effectLayer"', source)
+
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        for effect in ("none", "mist", "embers", "blood-rain", "moonlight",
+                       "arcane-runes", "lightning", "glitch", "snow", "cinematic"):
+            self.assertIn(f"'{effect}'", app)
+        self.assertIn("boundedEffectNumber", app)
+        self.assertIn("effectLayer.dataset.effect", app)
+
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for selector in (
+            '.effect-layer[data-effect="mist"]',
+            '.effect-layer[data-effect="embers"]',
+            '.effect-layer[data-effect="blood-rain"]',
+            '.effect-layer[data-effect="moonlight"]',
+            '.effect-layer[data-effect="arcane-runes"]',
+            '.effect-layer[data-effect="lightning"]',
+            '.effect-layer[data-effect="glitch"]',
+            '.effect-layer[data-effect="snow"]',
+            '.effect-layer[data-effect="cinematic"]',
+        ):
+            self.assertIn(selector, css)
+        self.assertIn("@media (prefers-reduced-motion:reduce)", css)
+        self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
+
     def test_bundled_control_panel_has_local_assets_and_customization_controls(self):
         panel = ROOT / "control-panel.html"
         self.assertTrue(panel.is_file())
@@ -465,7 +493,9 @@ class OverlayFoundationTests(unittest.TestCase):
             'name="flashesEnabled"', 'name="youtubeStatsEnabled"',
             'name="subscriberAlertsEnabled"', 'name="likeAlertsEnabled"',
             'name="japaneseVoiceEnabled"', 'name="youtubeAlertSeconds"',
-            'id="testSubscriberAlertButton"', 'id="testLikeAlertButton"', 'id="overlayPreview"',
+            'id="testSubscriberAlertButton"', 'id="testLikeAlertButton"',
+            'name="overlayEffect"', 'name="effectIntensity"',
+            'name="effectSpeed"', 'name="effectOpacity"', 'id="overlayPreview"',
             'id="copyUrlButton"', 'id="exportButton"', 'id="importFile"'
         ):
             self.assertIn(control, source)
@@ -482,6 +512,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("victorianGothicTestAlert", script)
         self.assertIn("youtubeStatsEnabled", script)
         self.assertIn("japaneseVoiceEnabled", script)
+        self.assertIn("p.set('effect',config.overlayEffect)", script)
+        self.assertIn("effectIntensity", script)
+        self.assertIn("effectSpeed", script)
+        self.assertIn("effectOpacity", script)
         self.assertIn("JSON.stringify(readConfig()", script)
         self.assertNotIn(".innerHTML", script)
         self.assertNotRegex(script, r"\beval\s*\(")
