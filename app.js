@@ -230,7 +230,7 @@
   };
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
-  else if (ticker) setTickerLine(ticker.slice(0, 800));
+  else if (ticker) setTickerLine(ticker.slice(0, 1000));
   // Keep the Gazette at a steady pixel velocity regardless of headline count.
   // The control-panel slider now offers a practical 10-120 px/sec range.
   const updateTickerScrollSpeed = () => {
