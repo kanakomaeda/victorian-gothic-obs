@@ -111,7 +111,20 @@
       </section>
 
       <section class="settings-card">
-        <div class="section-heading"><span>08</span><div><h2>Overlay Effects Library</h2><p>Choose one atmospheric preset. Changes apply automatically to the preview and generated OBS URL.</p></div></div>
+        <div class="section-heading"><span>08</span><div><h2>Scheduled Horror Message</h2><p>Flash a frightening Gothic announcement three minutes before your chosen time.</p></div></div>
+        <label class="toggle"><input type="checkbox" name="scheduledHorrorEnabled"><span>Enable scheduled horror message</span></label>
+        <div class="field-grid">
+          <label>Scheduled time (computer local time)<input type="time" name="scheduledHorrorTime" value="20:00"></label>
+          <label>Message duration (seconds)<input type="number" name="scheduledHorrorDuration" min="5" max="120" value="30"></label>
+          <label class="full-width">Message to flash on screen<textarea name="scheduledHorrorMessage" rows="2" maxlength="180" placeholder="The shadows are watching..."></textarea></label>
+        </div>
+        <label class="toggle"><input type="checkbox" name="scheduledHorrorSound" checked><span>Play horror sound effect</span></label>
+        <p class="hint">The alert starts exactly 3 minutes before the selected time, flashes in a blood-red Gothic style with animated bats, then disappears after the duration above. The schedule repeats daily while the OBS Browser Source remains open.</p>
+        <p class="warning">OBS Browser Source must remain loaded. Enable browser-source audio / audio monitoring as needed; Chromium autoplay policies or muted OBS sources can block sound. The preview may be silent until audio is permitted.</p>
+      </section>
+
+      <section class="settings-card">
+        <div class="section-heading"><span>09</span><div><h2>Overlay Effects Library</h2><p>Choose one atmospheric preset. Changes apply automatically to the preview and generated OBS URL.</p></div></div>
         <div class="field-grid">
           <label class="full-width">Effect preset
             <select name="overlayEffect">
