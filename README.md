@@ -45,6 +45,26 @@ The control panel generates a local `file://` URL pointing to the matching `inde
 
 **Password caution:** If you enter a Social Stream Ninja password, it becomes part of the generated OBS URL. Treat the URL and any exported settings file containing it as private. The control panel does not send settings to an external service.
 
+## YouTube live stats and Japanese alerts
+
+The overlay can show the YouTube channel subscriber total and the live video's like total. When the like total increases, it displays a centered Japanese thank-you popup with a generic like count; YouTube does not provide the identity of individual viewers who press Like, so the overlay never invents a liker name. New public subscribers can trigger a centered popup with the subscriber's name.
+
+The default Japanese messages are:
+- New subscriber: `チャンネル登録ありがとうございます！`
+- New likes: `いいねをありがとうございます！`
+
+The browser speech engine speaks the Japanese thank-you line using an installed `ja-JP` voice. It prefers known Japanese female-sounding voice names (such as Nanami, Haruka, Kyoko, Mizuki, or Sayaka) and raises the pitch for a cute style. The actual voice depends on the Japanese voices installed and exposed by Windows/Chrome/Edge/OBS Chromium; an exact voice cannot be guaranteed if the system does not provide one.
+
+### Required Social Stream Ninja setup
+
+1. Connect your own YouTube channel in Social Stream Ninja and sign in as the channel owner for its YouTube API/WebSocket connection.
+2. Enable WebSocket mode for the YouTube source.
+3. Enable the YouTube subscriber count and **Send platform like totals** capture options in Social Stream Ninja. Subscriber count events use `subscriber_update`; like totals use `likes_update`.
+4. Keep the same Social Stream Ninja session ID in the Victorian Gothic Control Panel. Refresh the overlay Browser Source after changing the session or Social Stream Ninja capture settings.
+5. In the Control Panel, use **Test Japanese subscriber alert** and **Test Japanese like alert** to preview the popup. The live preview is visual; browser audio permissions and available Japanese voices determine whether test speech is audible.
+
+**Important YouTube limits:** Individual new-subscriber alerts are polled and may be delayed or incomplete. Only publicly visible subscriptions can be identified; private subscribers do not produce a named alert. Subscriber alert detection requires the channel-owner account. Like totals are aggregate counts and cannot identify who liked. These are platform/API limitations, not overlay bugs.
+
 ## Social Stream Ninja setup
 
 1. Install and enable the Social Stream Ninja browser extension.
