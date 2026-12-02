@@ -505,3 +505,10 @@ body {
  .scheduled-horror-alert.is-visible,.horror-message,.horror-bats span { animation:none !important; }
  .scheduled-horror-alert.is-visible { opacity:1; visibility:visible; }
 }
+
+.youtube-chat-message{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-bottom:1px solid rgba(130,75,93,.28);background:rgba(18,10,15,.36);animation:chat-message-in .22s ease-out both}
+.youtube-chat-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:cover;border:1px solid rgba(190,133,153,.65);background:#25131c}
+.youtube-chat-body{min-width:0;flex:1}
+.youtube-chat-author{color:#e5b7c7;font:600 12px/1.35 Georgia,serif;overflow-wrap:anywhere}
+.youtube-chat-text{color:#eee5e8;font:13px/1.45 'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:2px}
+@keyframes chat-message-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
