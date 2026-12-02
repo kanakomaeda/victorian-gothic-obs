@@ -45,6 +45,17 @@ The control panel generates a local `file://` URL pointing to the matching `inde
 
 **Password caution:** If you enter a Social Stream Ninja password, it becomes part of the generated OBS URL. Treat the URL and any exported settings file containing it as private. The control panel does not send settings to an external service.
 
+## Overlay Effects Library
+
+The Control Panel includes ten selectable visual presets: None, Gothic Mist, Floating Embers, Blood Rain, Moonlight, Arcane Runes, Storm Lightning, Digital Glitch, Falling Snow, and Cinematic Vignette. Select one preset and the live preview updates automatically; the generated OBS Browser Source URL carries the selected effect.
+
+Adjust:
+- **Intensity** — overall effect strength.
+- **Opacity** — transparency of the effect layer.
+- **Animation speed** — slower or faster movement, where the preset animates.
+
+Effects are drawn behind the scene panels, chat, camera frame, and alerts so important stream content remains readable. Only one preset is active at a time. The operating system's reduced-motion preference disables effect animation.
+
 ## YouTube live stats and Japanese alerts
 
 The overlay can show the YouTube channel subscriber total and the live video's like total. When the like total increases, it displays a centered Japanese thank-you popup with a generic like count; YouTube does not provide the identity of individual viewers who press Like, so the overlay never invents a liker name. New public subscribers can trigger a centered popup with the subscriber's name.
