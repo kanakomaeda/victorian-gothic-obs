@@ -49,7 +49,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage',
     'youtubeStats', 'youtubeSubscriberCount', 'youtubeLikeCount',
-    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',\n    'scheduledHorrorAlert', 'scheduledHorrorCopy',
+    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
+    'scheduledHorrorAlert', 'scheduledHorrorCopy',
     'effectLayer'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
