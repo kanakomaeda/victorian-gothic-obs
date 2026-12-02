@@ -43,7 +43,10 @@
     try {
       const source = new URL(sourceUrl);
       const article = new URL(articleUrl);
-      const officialPublisher = source.hostname === officialHost && source.protocol === 'https:';
+      const officialGlobalPublisherPath = source.pathname === '/vampir_gb' ||
+        source.pathname.startsWith('/vampir_gb/');
+      const officialPublisher = source.hostname === officialHost &&
+        source.protocol === 'https:' && officialGlobalPublisherPath;
       const directOfficialArticle = article.hostname === officialHost &&
         article.pathname.startsWith(officialPath) && article.protocol === 'https:';
       // Google News wraps article links, but its publisher field must still
