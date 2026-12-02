@@ -423,6 +423,28 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 225px", reserved_stage)
 
 
+    def test_youtube_stats_and_japanese_alert_markup_and_runtime_hooks_exist(self):
+        for filename in ("index.html", "broadcast.html"):
+            source = (ROOT / filename).read_text(encoding="utf-8")
+            for element_id in (
+                "youtubeStats", "youtubeSubscriberCount", "youtubeLikeCount",
+                "youtubeEventAlert", "youtubeEventKicker", "youtubeEventName", "youtubeEventThanks"
+            ):
+                self.assertIn(f'id="{element_id}"', source)
+
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        for feature in (
+            "subscriber_update", "likes_update", "new_follower",
+            "dataReceived.overlayNinja", "https://socialstream.ninja",
+            "SpeechSynthesisUtterance", "ja-JP", "チャンネル登録ありがとうございます！",
+            "いいねをありがとうございます！", "seenSubscriberEvents"
+        ):
+            self.assertIn(feature, app)
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".youtube-stats", css)
+        self.assertIn(".youtube-event-alert", css)
+        self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
+
     def test_bundled_control_panel_has_local_assets_and_customization_controls(self):
         panel = ROOT / "control-panel.html"
         self.assertTrue(panel.is_file())
@@ -440,7 +462,10 @@ class OverlayFoundationTests(unittest.TestCase):
             'name="tickerMode"', 'name="tickerPixelsPerSecond"',
             'name="breakingEnabled"', 'name="alertEnabled"',
             'name="ssnSession"', 'name="ssnPassword"',
-            'name="flashesEnabled"', 'id="overlayPreview"',
+            'name="flashesEnabled"', 'name="youtubeStatsEnabled"',
+            'name="subscriberAlertsEnabled"', 'name="likeAlertsEnabled"',
+            'name="japaneseVoiceEnabled"', 'name="youtubeAlertSeconds"',
+            'id="testSubscriberAlertButton"', 'id="testLikeAlertButton"', 'id="overlayPreview"',
             'id="copyUrlButton"', 'id="exportButton"', 'id="importFile"'
         ):
             self.assertIn(control, source)
@@ -454,6 +479,9 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("if (url !== lastPreviewUrl)", script)
         self.assertIn("p.set('tickerPixelsPerSecond'", script)
         self.assertIn("add(p,'ssnPassword'", script)
+        self.assertIn("victorianGothicTestAlert", script)
+        self.assertIn("youtubeStatsEnabled", script)
+        self.assertIn("japaneseVoiceEnabled", script)
         self.assertIn("JSON.stringify(readConfig()", script)
         self.assertNotIn(".innerHTML", script)
         self.assertNotRegex(script, r"\beval\s*\(")
