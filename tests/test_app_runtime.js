@@ -74,7 +74,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     }
     : MockImage;
   const intervals = [];
-  const intlOptions = [];
+  let now = 0;
+  const MockDate = class extends Date { static now() { return now; } };
   const listeners = [];
   const motionListeners = [];
   const motionPreference = {
@@ -112,11 +113,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   };
   const context = {
     document, window, URL, URLSearchParams, Image: ImageClass,
-    Intl: { DateTimeFormat: class { constructor(locale, options) { intlOptions.push({ locale, options }); } format() { return '12:34:56'; } } },
-    Math, Date, Number, String, Array, Object, Set, RegExp
+    Math, Date: MockDate, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, intlOptions };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, setNow(value) { now = value; } };
 }
 
 {
@@ -130,16 +130,19 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.ticker.children.length, 0);
   assert.equal(env.elements.tickerTrack.children.length, 2);
   assert.equal(env.elements.tickerTrack.children[0].textContent, env.elements.tickerTrack.children[1].textContent);
-  assert.equal(env.selectors['.stage'].dataset.centerLabel, 'THE BROADCAST SALON');
   assert.equal(env.elements.overlay.style['--camera-width'], '330px');
   assert.equal(env.elements.overlay.style['--chat-width'], '300px');
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
   assert.equal(env.intervals.length, 1);
   assert.equal(env.intervals[0].delay, 1000);
-  assert.equal(env.elements.clock.textContent, '12:34:56');
-  assert.equal(env.intlOptions[0].options.timeZone, 'Asia/Manila');
-  assert.equal(env.intlOptions[0].options.hourCycle, 'h23');
-  assert.equal(env.elements.tickerTrack.style.animationDuration, '90s');
+  assert.equal(env.elements.clock.textContent, '00:00:00');
+  env.setNow(3661000);
+  env.intervals[0].callback();
+  assert.equal(env.elements.clock.textContent, '01:01:01', 'ON AIR timer displays elapsed time, not wall-clock time');
+  env.setNow(360000000);
+  env.intervals[0].callback();
+  assert.equal(env.elements.clock.textContent, '100:00:00', 'elapsed timer supports streams longer than 99 hours');
+  assert.equal(env.elements.tickerTrack.style.animationDuration, '180s');
 }
 
 {
@@ -165,7 +168,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.streamAlert.dataset.type, 'warning');
   assert.equal(env.elements.breakingCopy.textContent, '<img src=x>');
   assert.equal(env.elements.breakingNews.classList.contains('is-visible'), true);
-  assert.equal(env.selectors['.stage'].dataset.centerLabel, 'My Studio');
   assert.equal(env.elements.overlay.style['--camera-width'], '520px');
   assert.equal(env.elements.overlay.style['--chat-width'], '300px');
   assert.equal(env.elements.overlay.style['--camera-height'], '120px');

@@ -51,9 +51,9 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); animation: pulse 1.8s infinite; }
 .status-divider { color: var(--gold); }.status-panel time { color: #c4b7bb; font-size: 12px; }
 .ticker { position: absolute; left: 68px; right: 68px; bottom: 58px; height: 58px; display: flex; align-items: center; overflow: hidden; }
-.ticker-title { height: 100%; display: flex; align-items: center; padding: 0 22px; background: linear-gradient(90deg, #581326, #310b17); border-right: 1px solid var(--line); font-size: 15px; letter-spacing: 1.8px; white-space: nowrap; }
+.ticker-title { height: 100%; display: flex; align-items: center; padding: 0 22px; background: linear-gradient(90deg, #581326, #310b17); border-right: 1px solid var(--line); font-size: 20px; letter-spacing: 1.8px; white-space: nowrap; }
 .ticker-window { flex: 1; overflow: hidden; }
-.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 18px; letter-spacing: 1px; color: #d0c5c8; animation: ticker-scroll 90s linear infinite; will-change: transform; }
+.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 30px; letter-spacing: 1.2px; color: #e2d9dc; animation: ticker-scroll 180s linear infinite; will-change: transform; }
 .ticker-track span { display: block; flex: 0 0 auto; padding-right: 60px; }
 .bottom-ornament { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; color: var(--silver-dim); font-size: 9px; letter-spacing: 4px; }
 .bottom-ornament span:first-child, .bottom-ornament span:last-child { color: var(--gold); font-size: 12px; }
@@ -62,38 +62,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .overlay[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr) minmax(0, var(--camera-width)); }
 .overlay[data-scene="broadcast"] .social-column { grid-column: 1; }
 .overlay[data-scene="broadcast"] .camera-column { grid-column: 3; }
-.overlay[data-scene="broadcast"] .stage::before {
-  content: '✥';
-  position: absolute;
-  z-index: 0;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  color: rgba(167,138,103,.12);
-  font-size: 230px;
-  line-height: 1;
-  pointer-events: none;
-}
-.overlay[data-scene="broadcast"] .stage::after {
-  content: attr(data-center-label);
-  grid-column: 2;
-  align-self: center;
-  justify-self: center;
-  max-width: 100%;
-  padding: 24px 34px;
-  overflow: hidden;
-  border: 1px solid rgba(177,161,166,.32);
-  background: linear-gradient(135deg, rgba(13,10,13,.72), rgba(57,13,25,.38), rgba(13,10,13,.72));
-  box-shadow: 0 8px 30px rgba(0,0,0,.24), inset 0 0 24px rgba(88,17,37,.16);
-  color: rgba(220,205,210,.72);
-  font-size: 26px;
-  letter-spacing: 7px;
-  line-height: 1.5;
-  text-align: center;
-  text-shadow: 0 0 18px rgba(165,42,67,.28);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
+/* The broadcast center is intentionally left clear: no salon label or cross emblem. */
 .overlay[data-scene="broadcast"] .chat-panel { min-height: 0; }
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .38; } }

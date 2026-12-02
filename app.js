@@ -23,10 +23,6 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
-  const centerLabel = params.get('centerLabel');
-  const stage = document.querySelector('.stage');
-  stage.dataset.centerLabel = centerLabel && centerLabel.trim() ? centerLabel.trim().slice(0, 48) : 'THE BROADCAST SALON';
-
   // Optional chat visibility controls for scenes that need a cleaner layout.
   const youtubePanel = document.getElementById('youtubePanel');
   const facebookPanel = document.getElementById('facebookPanel');
@@ -73,17 +69,19 @@
   }
 
   const clock = document.getElementById('clock');
-  const clockFormatter = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Manila',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23'
-  });
+  // Browser Source cannot observe OBS's Start Streaming state by itself.
+  // This elapsed timer starts when the overlay page loads and resets on reload.
+  const streamStartedAt = Date.now();
   const updateClock = () => {
-    clock.textContent = clockFormatter.format(new Date());
+    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - streamStartedAt) / 1000));
+    const hours = Math.floor(elapsedSeconds / 3600);
+    const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+    const seconds = elapsedSeconds % 60;
+    clock.textContent = [hours, minutes, seconds]
+      .map(value => String(value).padStart(2, '0'))
+      .join(':');
   };
-  // Do not run a clock timer when its containing camera column is hidden.
+  // Do not run the elapsed timer when its containing camera column is hidden.
   if (!statusPanel.hidden && !cameraColumn.hidden) {
     updateClock();
     window.setInterval(updateClock, 1000);
@@ -115,7 +113,7 @@
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
   else if (ticker) setTickerLine(ticker.slice(0, 500));
-  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 90, 10, 180) + 's';
+  tickerTrack.style.animationDuration = boundedNumber('tickerSpeedSeconds', 180, 10, 180) + 's';
 
   // Social Stream Ninja: one shared session, two platform-filtered dock views.
   const session = params.get('ssnSession');
