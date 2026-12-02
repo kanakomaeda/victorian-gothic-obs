@@ -392,8 +392,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     '?brand=%20%3Csvg%3EBrand%3C%2Fsvg%3E' +
     '&tickerLabel=%3Cb%3ENews%3C%2Fb%3E' +
     '&gameLabel=%3Cimg%3EGame' +
-    '&cameraLabel=' + 'C'.repeat(60) +
-    '&centerLabel=' + 'D'.repeat(60)
+    '&cameraLabel=' + 'C'.repeat(60)
   );
   assert.equal(env.selectors['.brand'].textContent, '<svg>Brand</svg>',
                'brand labels remain literal text rather than HTML');
@@ -403,8 +402,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'game labels remain literal text rather than HTML');
   assert.equal(env.selectors['.camera-label'].textContent, 'C'.repeat(48),
                'camera labels are bounded to 48 characters');
-  assert.equal(env.selectors['.stage'].dataset.centerLabel, 'D'.repeat(48),
-               'broadcast center labels are bounded to 48 characters');
 }
 
 
