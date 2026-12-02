@@ -60,7 +60,7 @@ Optional URL parameters:
 - `flashMinSeconds=120` and `flashMaxSeconds=300` set the random image-flash interval (30–1800 seconds; defaults to 2–5 minutes)
 - `flashEffects=fade,glitch` chooses allowed effects; valid values are `fade`, `flash`, and `glitch`
 - `breaking=1&headline=IMPORTANT%20HEADLINE` shows the animated Breaking News banner; `breakingSeconds=15` controls its duration (3–120 seconds; default 15), while `breakingSeconds=0` keeps it visible until the Browser Source reloads
-- `tickerSpeedSeconds=34` controls ticker scroll duration (10–180 seconds; default 90 seconds for easier reading)
+- `tickerSpeedSeconds=700` is the default full ticker scroll cycle (700 seconds / 11 minutes 40 seconds); configurable from 10–1200 seconds
 - `newsRefreshMinutes=5` sets the RSS refresh interval in minutes (1–60; default 5)
 - The Broadcast header defaults to `SAPPHIRE 1`; `brand=YOUR%20BRAND` can override it.
 - The ON AIR clock always displays Philippine time (`Asia/Manila`, 24-hour format).
