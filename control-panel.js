@@ -24,6 +24,17 @@
   let previewTimer = null;
   let lastPreviewUrl = '';
   const setStatus = message => { status.textContent = message; };
+  const showStartupError = error => {
+    const detail = error && error.message ? error.message : String(error || 'Unknown startup error');
+    urlOutput.value = '';
+    setStatus('Control Panel could not generate the local OBS URL: ' + detail + '. Check that control-panel.js and all project files are together in the same extracted folder.');
+  };
+  window.addEventListener('error', event => {
+    if (event && event.message) showStartupError(event.message);
+  });
+  window.addEventListener('unhandledrejection', event => {
+    showStartupError(event.reason);
+  });
   const readConfig = () => {
     const config = {};
     names.forEach(name => {
@@ -246,6 +257,15 @@
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(resizePreview).observe(document.querySelector('.preview-frame'));
   } else window.addEventListener('resize',resizePreview);
-  applyConfig(defaults);
-  refreshPreview();
+  try {
+    const missingControls = names.filter(name => name !== 'scheduledEvents' && !byName(name));
+    if (missingControls.length) throw new Error('Missing settings controls: ' + missingControls.join(', '));
+    applyConfig(defaults);
+    refreshPreview();
+    setStatus(window.location.protocol === 'file:'
+      ? 'Ready. Local OBS URL generated. Keep the project files together; paste the URL into OBS with Local file unchecked.'
+      : 'Ready. OBS URL generated from this page address. For the intended offline setup, open control-panel.html from the extracted project folder.');
+  } catch (error) {
+    showStartupError(error);
+  }
 })();
