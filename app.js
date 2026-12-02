@@ -5,6 +5,33 @@
   const scene = params.get('scene') || root.dataset.scene || 'gaming';
   root.dataset.scene = scene === 'broadcast' ? 'broadcast' : 'gaming';
 
+  // Optional atmospheric visual preset. The layer sits behind stream panels
+  // and UI so effects decorate the scene without obscuring chat or alerts.
+  const effectLayer = document.getElementById('effectLayer');
+  const allowedOverlayEffects = [
+    'none', 'mist', 'embers', 'blood-rain', 'moonlight',
+    'arcane-runes', 'lightning', 'glitch', 'snow', 'cinematic'
+  ];
+  const requestedEffect = params.get('effect') || 'none';
+  const overlayEffect = allowedOverlayEffects.includes(requestedEffect) ? requestedEffect : 'none';
+  const effectIntensity = boundedEffectNumber(params.get('effectIntensity'), 65, 0, 100);
+  const effectSpeed = boundedEffectNumber(params.get('effectSpeed'), 100, 25, 300) / 100;
+  const effectOpacity = boundedEffectNumber(params.get('effectOpacity'), 70, 0, 100) / 100;
+  function boundedEffectNumber(raw, fallback, min, max) {
+    if (raw === null || String(raw).trim() === '') return fallback;
+    const value = Number(raw);
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  }
+  if (effectLayer) {
+    effectLayer.dataset.effect = overlayEffect;
+    effectLayer.style.setProperty('--effect-intensity', String(effectIntensity / 100));
+    effectLayer.style.setProperty('--effect-speed', String(effectSpeed));
+    effectLayer.style.setProperty('--effect-opacity', String(effectOpacity));
+    if (overlayEffect === 'none' || effectIntensity === 0 || effectOpacity === 0) {
+      effectLayer.hidden = true;
+    }
+  }
+
   // Optional layout controls. Clamp values to preserve a usable 1920x1080 composition.
   const boundedNumber = (name, fallback, min, max) => {
     const raw = params.get(name);
