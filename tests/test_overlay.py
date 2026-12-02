@@ -269,14 +269,14 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("EST. IN SHADOW", gaming_html)
         self.assertIn("const streamStartedAt = Date.now()", app)
         self.assertIn("Date.now() - streamStartedAt", app)
-        self.assertIn("tickerSpeedSeconds', 1400", app)
+        self.assertIn("tickerPixelsPerSecond', 3, 1, 12", app)
         self.assertIn("font-size: 30px", css)
         self.assertIn("font-size: 20px", css)
         self.assertNotIn("THE BROADCAST SALON", html)
         self.assertNotIn("content: '✥'", css)
         self.assertNotIn("data-center-label", css)
         self.assertIn("height: 58px", css)
-        self.assertIn("animation: ticker-scroll 1400s linear infinite", css)
+        self.assertIn("animation: ticker-scroll 3600s linear infinite", css)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
