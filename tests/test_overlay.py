@@ -524,3 +524,22 @@ class OverlayFoundationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_scheduled_horror_message_controls_and_overlay(self):
+        control = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        config = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for field in ("scheduledHorrorEnabled", "scheduledHorrorTime", "scheduledHorrorMessage", "scheduledHorrorDuration", "scheduledHorrorSound"):
+            self.assertIn(f'name="{field}"', control)
+            self.assertIn(field, config)
+        for filename in ("index.html", "broadcast.html"):
+            html = (ROOT / filename).read_text(encoding="utf-8")
+            self.assertIn('id="scheduledHorrorAlert"', html)
+            self.assertIn('id="scheduledHorrorCopy"', html)
+            self.assertIn('class="horror-bats"', html)
+        self.assertIn("180000", app)
+        self.assertIn("scheduledTime", app)
+        self.assertIn("AudioContext", app)
+        self.assertIn("horror-bat-flight", css)
+        self.assertIn("horror-screen-flash", css)
