@@ -422,5 +422,38 @@ class OverlayFoundationTests(unittest.TestCase):
         reserved_stage = declarations(".overlay.has-stream-alert .stage")
         self.assertIn("top: 225px", reserved_stage)
 
+
+    def test_bundled_control_panel_has_local_assets_and_customization_controls(self):
+        panel = ROOT / "control-panel.html"
+        self.assertTrue(panel.is_file())
+        parser = OverlayParser()
+        source = panel.read_text(encoding="utf-8")
+        parser.feed(source)
+        for asset in parser.assets:
+            self.assertTrue((ROOT / asset).is_file(), f"Control panel references missing asset: {asset}")
+        self.assertIn("./control-panel.css", parser.assets)
+        self.assertIn("./control-panel.js", parser.assets)
+
+        for control in (
+            'name="scene"', 'name="brand"', 'name="cameraVisible"',
+            'name="youtubeVisible"', 'name="facebookVisible"',
+            'name="tickerMode"', 'name="tickerPixelsPerSecond"',
+            'name="breakingEnabled"', 'name="alertEnabled"',
+            'name="ssnSession"', 'name="ssnPassword"',
+            'name="flashesEnabled"', 'id="overlayPreview"',
+            'id="copyUrlButton"', 'id="exportButton"', 'id="importFile"'
+        ):
+            self.assertIn(control, source)
+
+        script = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        self.assertIn("new URL(file,window.location.href)", script)
+        self.assertIn("p.set('tickerPixelsPerSecond'", script)
+        self.assertIn("p.set('ssnPassword'", script)
+        self.assertIn("JSON.stringify(readConfig()", script)
+        self.assertNotIn(".innerHTML", script)
+        self.assertNotRegex(script, r"\\beval\\s*\\(")
+        css = (ROOT / "control-panel.css").read_text(encoding="utf-8")
+        self.assertEqual(css.count("{"), css.count("}"), "Control panel CSS block braces must balance")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
