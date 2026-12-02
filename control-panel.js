@@ -42,6 +42,8 @@
       if (!Object.prototype.hasOwnProperty.call(config,name)) return;
       if (name === 'scheduledEvents') { renderScheduledEvents(Array.isArray(config[name]) ? config[name] : defaults.scheduledEvents); return; }
       const field = byName(name);
+      // A missing form control must not abort startup or prevent URL generation.
+      if (!field) return;
       if (field.type === 'checkbox') field.checked = Boolean(config[name]);
       else field.value = String(config[name]);
     });
