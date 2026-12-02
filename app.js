@@ -58,19 +58,12 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
-  // Optional chat visibility controls for scenes that need a cleaner layout.
-  const youtubePanel = document.getElementById('youtubePanel');
-  const facebookPanel = document.getElementById('facebookPanel');
-  if (params.get('chat') === 'off') {
-    youtubePanel.hidden = true;
-    facebookPanel.hidden = true;
+  // One combined chat column displays all connected Social Stream Ninja sources.
+  const chatPanel = document.getElementById('chatPanel');
+  if (params.get('chat') === 'off' ||
+      (params.get('youtube') === 'off' && params.get('facebook') === 'off')) {
+    chatPanel.hidden = true;
     root.classList.add('chat-hidden');
-  } else {
-    if (params.get('youtube') === 'off') youtubePanel.hidden = true;
-    if (params.get('facebook') === 'off') facebookPanel.hidden = true;
-    if (youtubePanel.hidden && facebookPanel.hidden) root.classList.add('chat-hidden');
-    else if (youtubePanel.hidden) root.classList.add('youtube-chat-hidden');
-    else if (facebookPanel.hidden) root.classList.add('facebook-chat-hidden');
   }
 
   const statusPanel = document.querySelector('.status-panel');
@@ -245,57 +238,47 @@
   };
   updateTickerScrollSpeed();
 
-  // Social Stream Ninja: one shared session, two platform-filtered dock views.
+  // Social Stream Ninja combines YouTube and Facebook in one dock/session.
+  // Its native source badges distinguish the platform on each message.
   const session = params.get('ssnSession');
   const password = params.get('ssnPassword');
   let youtubeEventsFrame = null;
   if (session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
-    const makeDockUrl = platform => {
+    const makeDockUrl = () => {
       const url = new URL('https://socialstream.ninja/dock.html');
       url.searchParams.set('session', session);
-      url.searchParams.set('onlyfrom', platform);
       url.searchParams.set('hidemenu', '');
       url.searchParams.set('darkmode', '');
-      if (platform === 'youtube') {
-        url.searchParams.set('showlikecount', '');
-        url.searchParams.set('showsubscount', '');
-      }
+      url.searchParams.set('showlikecount', '');
+      url.searchParams.set('showsubscount', '');
       if (password) url.searchParams.set('password', password);
       return url.href;
     };
-    [['youtubeChat', 'youtube', 'youtubePanel'], ['facebookChat', 'facebook', 'facebookPanel']]
-      .forEach(([id, platform, visibilityId]) => {
-      const panel = document.getElementById(id);
-      panel.replaceChildren();
-      // Visibility belongs to the outer panel, not the inner iframe container.
-      // Do not contact the external chat service when that outer panel is hidden.
-      if (document.getElementById(visibilityId).hidden) return;
+    const createChatFrame = () => {
       const frame = document.createElement('iframe');
-      frame.title = platform + ' live chat';
+      frame.title = 'Combined YouTube and Facebook live chat';
       frame.loading = 'eager';
       frame.referrerPolicy = 'no-referrer';
       frame.allow = 'autoplay';
-      frame.src = makeDockUrl(platform);
-      panel.append(frame);
-      if (platform === 'youtube') youtubeEventsFrame = frame;
-    });
-    // Keep the YouTube event bridge alive even when the visible chat panel is hidden.
-    if (!youtubeEventsFrame) {
-      const frame = document.createElement('iframe');
-      frame.title = 'YouTube live event receiver';
-      frame.loading = 'eager';
-      frame.referrerPolicy = 'no-referrer';
-      frame.allow = 'autoplay';
-      frame.src = makeDockUrl('youtube');
-      frame.style.position = 'absolute';
-      frame.style.width = '1px';
-      frame.style.height = '1px';
-      frame.style.opacity = '0';
-      frame.style.pointerEvents = 'none';
-      frame.style.left = '-10px';
-      frame.style.top = '-10px';
-      root.append(frame);
-      youtubeEventsFrame = frame;
+      frame.src = makeDockUrl();
+      return frame;
+    };
+    const combinedChat = document.getElementById('combinedChat');
+    combinedChat.replaceChildren();
+    if (!chatPanel.hidden) {
+      youtubeEventsFrame = createChatFrame();
+      combinedChat.append(youtubeEventsFrame);
+    } else {
+      // Keep the YouTube event bridge alive even when the visible chat panel is hidden.
+      youtubeEventsFrame = createChatFrame();
+      youtubeEventsFrame.style.position = 'absolute';
+      youtubeEventsFrame.style.width = '1px';
+      youtubeEventsFrame.style.height = '1px';
+      youtubeEventsFrame.style.opacity = '0';
+      youtubeEventsFrame.style.pointerEvents = 'none';
+      youtubeEventsFrame.style.left = '-10px';
+      youtubeEventsFrame.style.top = '-10px';
+      root.append(youtubeEventsFrame);
     }
   }
 
