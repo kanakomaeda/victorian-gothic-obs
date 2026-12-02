@@ -313,7 +313,13 @@
   const youtubeEventName = document.getElementById('youtubeEventName');
   const youtubeEventThanks = document.getElementById('youtubeEventThanks');
   const japaneseVoiceEnabled = params.get('japaneseVoice') !== 'off';
-  const alertSeconds = boundedNumber('youtubeAlertSeconds', 6, 3, 15);
+  const subscriberThanks = (params.get('subscriberThanks') || 'チャンネル登録ありがとうございます！').slice(0, 180);
+  const likeThanks = (params.get('likeThanks') || 'いいねをありがとうございます！').slice(0, 180);
+  const subscriberSpeech = (params.get('subscriberSpeech') || '').slice(0, 180);
+  const likeSpeech = (params.get('likeSpeech') || '').slice(0, 180);
+  const voicePitch = boundedNumber('voicePitch', 1.12, 0.5, 2);
+  const voiceRate = boundedNumber('voiceRate', 0.9, 0.5, 1.5);
+  const alertSeconds = boundedNumber('youtubeAlertSeconds', 8, 3, 15);
   let previousYoutubeLikes = null;
   let youtubeAlertTimer = null;
   const seenSubscriberEvents = new Set();
@@ -324,8 +330,8 @@
     try {
       const utterance = new SpeechSynthesisUtterance(message);
       utterance.lang = 'ja-JP';
-      utterance.pitch = 1.35;
-      utterance.rate = 1.02;
+      utterance.pitch = voicePitch;
+      utterance.rate = voiceRate;
       const voices = window.speechSynthesis.getVoices();
       const japaneseVoices = voices.filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
       const preferredVoice = japaneseVoices.find(voice =>
@@ -342,11 +348,11 @@
     if (kind === 'subscriber') {
       youtubeEventKicker.textContent = '新しいチャンネル登録者！';
       youtubeEventName.textContent = name;
-      youtubeEventThanks.textContent = 'チャンネル登録ありがとうございます！';
+      youtubeEventThanks.textContent = subscriberThanks;
     } else {
       youtubeEventKicker.textContent = 'いいね！';
       youtubeEventName.textContent = countText;
-      youtubeEventThanks.textContent = 'いいねをありがとうございます！';
+      youtubeEventThanks.textContent = likeThanks;
     }
     youtubeEventAlert.hidden = false;
     youtubeEventAlert.classList.remove('is-visible');
@@ -358,7 +364,9 @@
       youtubeEventAlert.hidden = true;
       youtubeAlertTimer = null;
     }, alertSeconds * 1000);
-    speakJapanese(spokenMessage);
+    const configuredSpeech = kind === 'subscriber' ? subscriberSpeech : likeSpeech;
+    const speechText = (configuredSpeech || spokenMessage).replace(/\\{name\\}/g, name || '');
+    speakJapanese(speechText);
   };
   const handleYoutubeEvent = data => {
     if (!data || data.type !== 'youtube') return;
