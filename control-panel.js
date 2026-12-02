@@ -16,7 +16,8 @@
     ssnSession:'',ssnPassword:'',flashesEnabled:false,images:'',
     flashMinSeconds:120,flashMaxSeconds:300,flashEffects:'fade,flash,glitch',
     youtubeStatsEnabled:true,subscriberAlertsEnabled:true,likeAlertsEnabled:true,
-    japaneseVoiceEnabled:true,youtubeAlertSeconds:6
+    japaneseVoiceEnabled:true,youtubeAlertSeconds:6,
+    overlayEffect:'none',effectIntensity:65,effectSpeed:100,effectOpacity:70
   };
   const names = Object.keys(defaults);
   let previewTimer = null;
@@ -65,6 +66,10 @@
     p.set('tickerPixelsPerSecond',String(config.tickerPixelsPerSecond));
     p.set('newsRefreshMinutes',String(config.newsRefreshMinutes));
     p.set('youtubeAlertSeconds',String(config.youtubeAlertSeconds));
+    p.set('effect',config.overlayEffect);
+    p.set('effectIntensity',String(config.effectIntensity));
+    p.set('effectSpeed',String(config.effectSpeed));
+    p.set('effectOpacity',String(config.effectOpacity));
     if (!config.youtubeStatsEnabled) p.set('youtubeStats','off');
     if (!config.subscriberAlertsEnabled) p.set('subscriberAlerts','off');
     if (!config.likeAlertsEnabled) p.set('likeAlerts','off');
@@ -102,7 +107,8 @@
       const output = form.querySelector('output[data-for="'+field.name+'"]');
       if (!output) return;
       const suffix = field.name === 'tickerPixelsPerSecond' ? ' px/sec' :
-        field.name === 'newsRefreshMinutes' ? ' min' : ' px';
+        field.name === 'newsRefreshMinutes' ? ' min' :
+        ['effectIntensity','effectSpeed','effectOpacity'].includes(field.name) ? '%' : ' px';
       output.textContent = field.value + suffix;
     });
   };
