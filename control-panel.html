@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10070c">
+  <title>Victorian Gothic — Overlay Control Panel</title>
+  <link rel="stylesheet" href="./control-panel.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="eyebrow">VAMPIRIC NIGHT THEME · OBS STUDIO</div>
+    <h1>Victorian Gothic <span>Control Panel</span></h1>
+    <p>Customize your Gaming and Broadcast overlays, preview the result, then copy the Browser Source URL into OBS.</p>
+  </header>
+
+  <main class="workspace">
+    <form id="settingsForm" autocomplete="off">
+      <section class="settings-card">
+        <div class="section-heading"><span>01</span><div><h2>Scene & identity</h2><p>Choose a layout and personalize its labels.</p></div></div>
+        <div class="field-grid">
+          <label>Overlay scene<select name="scene"><option value="broadcast">Broadcast</option><option value="gaming">Gaming</option></select></label>
+          <label>Top brand<input name="brand" maxlength="32" value="GHIEL"></label>
+          <label>Camera caption<input name="cameraLabel" maxlength="48" value="LIVE FROM SAPPHIRE 1"></label>
+          <label>Gazette title<input name="tickerLabel" maxlength="32" value="THE GOTHIC GAZETTE"></label>
+          <label>Game window label<input name="gameLabel" maxlength="40" value="THE MAIN ATTRACTION"></label>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <div class="section-heading"><span>02</span><div><h2>Layout & visibility</h2><p>Show or hide elements and adjust their dimensions.</p></div></div>
+        <div class="toggle-grid">
+          <label class="toggle"><input type="checkbox" name="cameraVisible" checked><span>Camera frame</span></label>
+          <label class="toggle"><input type="checkbox" name="youtubeVisible" checked><span>YouTube chat</span></label>
+          <label class="toggle"><input type="checkbox" name="facebookVisible" checked><span>Facebook chat</span></label>
+          <label class="toggle"><input type="checkbox" name="statusVisible" checked><span>ON AIR / timer</span></label>
+        </div>
+        <div class="field-grid range-grid">
+          <label>Camera width <output data-for="cameraWidth">330 px</output><input type="range" name="cameraWidth" min="220" max="520" step="10" value="330"></label>
+          <label>Camera height <output data-for="cameraHeight">270 px</output><input type="range" name="cameraHeight" min="120" max="520" step="10" value="270"></label>
+          <label>Chat column width <output data-for="chatWidth">300 px</output><input type="range" name="chatWidth" min="200" max="460" step="10" value="300"></label>
+        </div>
+        <p class="hint">The camera frame is decorative. Add your webcam as a separate OBS source underneath the overlay.</p>
+      </section>
+
+      <section class="settings-card">
+        <div class="section-heading"><span>03</span><div><h2>The Gothic Gazette</h2><p>Choose official VAMPIR Global RSS news or your own ticker message.</p></div></div>
+        <div class="field-grid">
+          <label>Ticker content<select name="tickerMode"><option value="rss">Official VAMPIR Global news (RSS)</option><option value="custom">Custom ticker text</option><option value="off">Hide ticker</option></select></label>
+          <label>Scroll speed <output data-for="tickerPixelsPerSecond">10 px/sec</output><input type="range" name="tickerPixelsPerSecond" min="1" max="12" step="1" value="10"></label>
+          <label>News refresh <output data-for="newsRefreshMinutes">5 min</output><input type="range" name="newsRefreshMinutes" min="1" max="60" step="1" value="5"></label>
+          <label class="full-width">Custom ticker message<textarea name="customTicker" rows="2" maxlength="500" placeholder="Type your own scrolling message…"></textarea></label>
+        </div>
+        <p class="hint">RSS remains restricted to official VAMPIR Global forum posts. Clan War appears first, followed by Skirmish and other Global notices.</p>
+      </section>
+
+      <section class="settings-card">
+        <div class="section-heading"><span>04</span><div><h2>Live announcements</h2><p>Optional banners for breaking news and stream alerts.</p></div></div>
+        <div class="subsection">
+          <label class="toggle"><input type="checkbox" name="breakingEnabled"><span>Enable Breaking News banner</span></label>
+          <div class="field-grid">
+            <label class="full-width">Breaking headline<input name="headline" maxlength="180" placeholder="Enter a breaking headline"></label>
+            <label>Display duration (seconds)<input type="number" name="breakingSeconds" min="0" max="120" value="15"></label>
+          </div>
+          <p class="hint">Set duration to 0 to keep the banner visible until the Browser Source reloads.</p>
+        </div>
+        <div class="subsection">
+          <label class="toggle"><input type="checkbox" name="alertEnabled"><span>Enable live alert</span></label>
+          <div class="field-grid">
+            <label class="full-width">Alert message<input name="alert" maxlength="180" placeholder="Enter a stream alert"></label>
+            <label>Alert style<select name="alertType"><option value="info">Information</option><option value="success">Success</option><option value="warning">Warning</option></select></label>
+            <label>Display duration (seconds)<input type="number" name="alertSeconds" min="3" max="60" value="10"></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <div class="section-heading"><span>05</span><div><h2>Social Stream Ninja</h2><p>Connect your YouTube and Facebook live chat panels.</p></div></div>
+        <div class="field-grid">
+          <label>Session ID<input name="ssnSession" maxlength="128" placeholder="Paste your Social Stream Ninja session ID"></label>
+          <label>Session password <input type="password" name="ssnPassword" maxlength="256" placeholder="Optional session password"></label>
+        </div>
+        <p class="warning">Security note: the password is included in the generated OBS URL. Anyone who can view that URL may see it. Do not share screenshots or configuration exports containing your password.</p>
+      </section>
+
+      <section class="settings-card">
+        <div class="section-heading"><span>06</span><div><h2>Image flashes</h2><p>Use images stored in the project's assets/images folder.</p></div></div>
+        <label class="toggle"><input type="checkbox" name="flashesEnabled"><span>Enable automatic image flashes</span></label>
+        <div class="field-grid">
+          <label class="full-width">Image paths (comma-separated)<input name="images" placeholder="assets/images/one.png, assets/images/two.jpg"></label>
+          <label>Minimum interval (seconds)<input type="number" name="flashMinSeconds" min="30" max="1800" value="120"></label>
+          <label>Maximum interval (seconds)<input type="number" name="flashMaxSeconds" min="30" max="1800" value="300"></label>
+          <label>Visual effects<select name="flashEffects"><option value="fade,flash,glitch">Fade, flash & glitch</option><option value="fade">Fade only</option><option value="glitch">Glitch only</option><option value="flash">Flash only</option><option value="fade,glitch">Fade & glitch</option></select></label>
+        </div>
+        <p class="hint">Only local images inside assets/images are accepted. No image files are included by default.</p>
+      </section>
+
+      <section class="settings-card actions-card">
+        <div class="section-heading"><span>07</span><div><h2>Apply & export</h2><p>Preview your changes, then copy the matching URL into OBS.</p></div></div>
+        <div class="action-row">
+          <button type="button" class="primary" id="previewButton">Update preview</button>
+          <button type="button" id="copyUrlButton">Copy OBS URL</button>
+          <button type="button" id="exportButton">Export settings</button>
+          <label class="file-button">Import settings<input type="file" id="importFile" accept=".json,application/json"></label>
+          <button type="button" class="quiet" id="resetButton">Reset defaults</button>
+        </div>
+        <label class="url-label" for="obsUrl">OBS Browser Source URL</label>
+        <textarea id="obsUrl" rows="3" readonly spellcheck="false"></textarea>
+        <p id="statusMessage" class="status-message" role="status" aria-live="polite">Ready. Adjust your settings and update the preview.</p>
+        <p class="hint">In OBS, open the Browser Source properties, turn off “Local file”, paste this URL, and keep Width 1920 / Height 1080.</p>
+      </section>
+    </form>
+
+    <aside class="preview-column">
+      <div class="preview-heading"><div><span class="eyebrow">LIVE PREVIEW</span><h2>Overlay canvas</h2></div><span class="resolution">1920 × 1080</span></div>
+      <div class="preview-frame"><iframe id="overlayPreview" title="Victorian Gothic overlay preview" src="./broadcast.html"></iframe></div>
+      <p class="preview-note">The preview uses your local overlay files. Social chat and RSS content may require an internet connection and valid session setup.</p>
+    </aside>
+  </main>
+  <script src="./control-panel.js"></script>
+</body>
+</html>
