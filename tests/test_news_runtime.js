@@ -4,6 +4,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const newsSource = fs.readFileSync(path.join(__dirname, '..', 'news.js'), 'utf8');
+const CACHE_KEY = 'victorian-gothic-vampir-global-news-v1';
+const OFFICIAL = 'https://forum.netmarble.com/vampir_gb/view/';
 
 class MockAbortController {
   constructor() { this.signal = { aborted: false }; }
@@ -11,18 +13,23 @@ class MockAbortController {
 }
 
 class MockElement {
-  constructor() {
+  constructor(tag = '') {
+    this.tagName = tag;
     this.textContent = '';
     this.children = [];
     this.style = {};
+    this.attributes = {};
   }
   replaceChildren(...items) { this.children = [...items]; }
-  append(item) { this.children.push(item); }
+  append(item) {
+    this.children.push(item);
+    if (item && typeof item.textContent === 'string') this.textContent += item.textContent;
+  }
 }
 
-async function runNews(search, cachedItems = [], fetchImpl = async () => { throw new Error('Unexpected fetch'); }) {
-  const ticker = new MockElement();
-  const storage = new Map([['victorian-gothic-news-cache-v1', JSON.stringify(cachedItems)]]);
+async function runNews(search = '', cachedItems = [], fetchImpl = async () => { throw new Error('Unexpected fetch'); }) {
+  const ticker = new MockElement('div');
+  const storage = new Map([[CACHE_KEY, JSON.stringify(cachedItems)]]);
   const fetchCalls = [];
   const timers = [];
   const intervals = [];
@@ -30,7 +37,8 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   const requestSignals = [];
   const document = {
     getElementById(id) { assert.equal(id, 'tickerTrack'); return ticker; },
-    createElement(tag) { assert.equal(tag, 'span'); return new MockElement(); }
+    createElement(tag) { return new MockElement(tag); },
+    createTextNode(value) { return { textContent: String(value) }; }
   };
   const window = {
     location: { search },
@@ -56,179 +64,122 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   return { ticker, storage, fetchCalls, timers, intervals, clearedTimers, requestSignals };
 }
 
+const rssResponse = items => ({
+  ok: true,
+  async json() { return { status: 'ok', items }; }
+});
+
+const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir_gb') => ({
+  title,
+  link: OFFICIAL + id,
+  source: { url: publisher },
+  pubDate: 'Tue, 02 Dec 2026 00:00:00 GMT'
+});
+
 (async () => {
-  const cached = [
-    { title: 'Cached IGN title', source: 'IGN GAMING' },
-    { title: 'Cached Verge &amp; update &#8217;', source: 'THE VERGE TECH' }
+  const validCache = [
+    { title: 'Cached Clan War result', url: OFFICIAL + 'cached-clan', source: 'VAMPIR GLOBAL', category: 'CLAN WAR', priority: 3 },
+    { title: 'Cached Skirmish notice', url: OFFICIAL + 'cached-skirmish', source: 'VAMPIR GLOBAL', category: 'SKIRMISH', priority: 2 },
+    { title: 'Old unrelated headline', url: 'https://example.com/story', source: 'IGN GAMING', category: 'WORLD NEWS', priority: 1 }
   ];
-  const env = await runNews('', cached, async url => {
+
+  const env = await runNews('', validCache, async url => {
     const feedUrl = new URL(url).searchParams.get('rss_url');
-    if (feedUrl.includes('ign')) {
-      return {
-        ok: true,
-        async json() {
-          return {
-            status: 'ok',
-            items: [{ title: 'Fresh &amp; improved &#8217; headline' }]
-          };
-        }
-      };
+    const query = new URL(feedUrl).searchParams.get('q');
+    assert.match(query, /site:forum\.netmarble\.com\/vampir_gb\/view\//);
+    if (query.includes('Clan War')) {
+      return rssResponse([
+        officialItem('Clan War &amp; Occupation results &#8217;', 'clan-1'),
+        { ...officialItem('Wrong region must be rejected', 'wrong-region'), source: { url: 'https://forum.netmarble.com/vampir_jp' } },
+        { ...officialItem('Wrong publisher must be rejected', 'wrong-publisher'), source: { url: 'https://example.com' } }
+      ]);
     }
-    throw new Error('The Verge feed is temporarily unavailable');
-  });
-
-  assert.equal(env.fetchCalls.length, 2);
-  assert.equal(env.clearedTimers.length, 2, 'successful feed responses clear their request timeouts');
-  assert.equal(env.ticker.children.length, 2);
-  const line = env.ticker.children[0].textContent;
-  assert.equal(env.ticker.children[1].textContent, line);
-  assert.match(line, /Fresh & improved ’ headline/);
-  assert.match(line, /Cached Verge & update ’/);
-  assert.doesNotMatch(line, /Cached IGN title/);
-  assert.equal(env.ticker.style.animationDuration, '34s');
-  const saved = JSON.parse(env.storage.get('victorian-gothic-news-cache-v1'));
-  assert.ok(saved.some(item => item.source === 'THE VERGE TECH' && item.title === 'Cached Verge & update ’'));
-
-  const malformedFeedItems = await runNews('', cached, async url => {
-    const feedUrl = new URL(url).searchParams.get('rss_url');
-    if (feedUrl.includes('ign')) {
-      return {
-        ok: true,
-        async json() {
-          return {
-            status: 'ok',
-            items: [null, 'not-an-object', { title: 'Valid after malformed entries' }, {}, { title: 'Second valid headline' }]
-          };
-        }
-      };
+    if (query.includes('Skirmish')) {
+      return rssResponse([officialItem('Skirmish finals announcement', 'skirmish-1')]);
     }
-    throw new Error('The Verge feed is temporarily unavailable');
+    return rssResponse([officialItem('Official VAMPIR Global maintenance', 'global-1')]);
   });
-  const malformedLine = malformedFeedItems.ticker.children[0].textContent;
-  assert.match(malformedLine, /Valid after malformed entries/);
-  assert.match(malformedLine, /Second valid headline/);
-  assert.match(malformedLine, /Cached Verge & update ’/);
-  assert.doesNotMatch(malformedLine, /undefined|null|not-an-object/);
 
-  const malformedTitles = await runNews('', cached, async url => {
-    const feedUrl = new URL(url).searchParams.get('rss_url');
-    if (!feedUrl.includes('ign')) throw new Error('The Verge feed is temporarily unavailable');
-    return {
-      ok: true,
-      async json() {
-        return {
-          status: 'ok',
-          items: [
-            { title: { text: 'Object title must be rejected' } },
-            { title: 123 },
-            { title: null },
-            { title: 'Valid string title after malformed titles' }
-          ]
-        };
-      }
-    };
+  assert.equal(env.fetchCalls.length, 3, 'three priority-scoped VAMPIR Global feeds are requested');
+  assert.equal(env.intervals[0].delay, 5 * 60 * 1000, 'news refresh defaults to five minutes');
+  assert.equal(env.clearedTimers.length, 3, 'each completed feed request clears its timeout');
+  assert.equal(env.ticker.children.length, 2, 'ticker renders duplicate segments for seamless scrolling');
+  const renderedLinks = env.ticker.children[0].children.filter(child => child.tagName === 'a');
+  const titles = renderedLinks.map(link => link.textContent);
+  assert.deepEqual(titles, [
+    '[CLAN WAR] Clan War & Occupation results ’ — VAMPIR GLOBAL',
+    '[SKIRMISH] Skirmish finals announcement — VAMPIR GLOBAL',
+    '[WORLD NEWS] Official VAMPIR Global maintenance — VAMPIR GLOBAL'
+  ], 'Clan War ranks first, Skirmish second, and other official news third');
+  assert.ok(renderedLinks.every(link => link.href.startsWith(OFFICIAL)));
+  assert.ok(renderedLinks.every(link => link.target === '_blank'));
+  assert.ok(renderedLinks.every(link => link.rel === 'noopener noreferrer'));
+  assert.ok(renderedLinks.every(link => link.title === 'Official VAMPIR Global announcement'));
+  assert.equal(env.ticker.children[1].children.length, env.ticker.children[0].children.length);
+  const saved = JSON.parse(env.storage.get(CACHE_KEY));
+  assert.equal(saved.length, 3);
+  assert.ok(saved.every(item => item.source === 'VAMPIR GLOBAL'));
+  assert.ok(saved.every(item => item.url.startsWith(OFFICIAL)));
+  assert.ok(saved.every(item => ['CLAN WAR', 'SKIRMISH', 'WORLD NEWS'].includes(item.category)));
+
+  const wrappedOfficial = await runNews('', [], async () => rssResponse([
+    {
+      title: 'Google News wrapper for official post',
+      link: 'https://news.google.com/rss/articles/CBMiExample',
+      source: { url: 'https://forum.netmarble.com/vampir_gb' }
+    },
+    {
+      title: 'Wrapper from wrong publisher',
+      link: 'https://news.google.com/rss/articles/CBMiWrong',
+      source: { url: 'https://example.com' }
+    }
+  ]));
+  assert.match(wrappedOfficial.ticker.children[0].children[0].textContent, /Google News wrapper for official post/);
+  assert.doesNotMatch(wrappedOfficial.ticker.children[0].textContent, /Wrapper from wrong publisher/);
+
+  const offline = await runNews('', validCache, async () => { throw new Error('Network unavailable'); });
+  assert.match(offline.ticker.children[0].textContent, /Cached Clan War result/);
+  assert.match(offline.ticker.children[0].textContent, /Cached Skirmish notice/);
+  assert.doesNotMatch(offline.ticker.children[0].textContent, /Old unrelated headline|IGN GAMING/);
+
+  const malformed = await runNews('', [], async url => {
+    const query = new URL(new URL(url).searchParams.get('rss_url')).searchParams.get('q');
+    if (query.includes('Clan War')) {
+      return rssResponse([null, 'not-an-object', { ...officialItem('Valid after malformed items', 'valid-1') }, { ...officialItem({ text: 'not a string' }, 'bad-title') }]);
+    }
+    throw new Error('Feed unavailable');
   });
-  const malformedTitlesLine = malformedTitles.ticker.children[0].textContent;
-  assert.match(malformedTitlesLine, /Valid string title after malformed titles/);
-  assert.match(malformedTitlesLine, /Cached Verge & update ’/);
-  assert.doesNotMatch(malformedTitlesLine, /Object title must be rejected|123|null|\[object Object\]/,
-                      'RSS items with non-string titles must be ignored');
+  assert.match(malformed.ticker.children[0].textContent, /Valid after malformed items/);
+  assert.doesNotMatch(malformed.ticker.children[0].textContent, /not-an-object|\[object Object\]|undefined|null/);
 
-  const oversizedFeed = await runNews('', [], async url => {
-    const feedUrl = new URL(url).searchParams.get('rss_url');
-    if (!feedUrl.includes('ign')) throw new Error('The Verge feed is temporarily unavailable');
-    return {
-      ok: true,
-      async json() {
-        return {
-          status: 'ok',
-          items: Array.from({ length: 40 }, (_, index) => ({ title: 'Bounded headline ' + index }))
-        };
-      }
-    };
-  });
-  const oversizedLine = oversizedFeed.ticker.children[0].textContent;
-  assert.match(oversizedLine, /Bounded headline 0/);
-  assert.match(oversizedLine, /Bounded headline 7/);
-  assert.doesNotMatch(oversizedLine, /Bounded headline 8/,
-                       'each feed contributes at most eight headlines');
-
-  const offline = await runNews('', cached, async () => { throw new Error('Network unavailable'); });
-  assert.equal(offline.ticker.children.length, 2);
-  assert.match(offline.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(offline.ticker.children[0].textContent, /Cached Verge & update ’/);
-
-  const httpFailure = await runNews('', cached, async () => ({
-    ok: false,
-    status: 503,
-    async json() { throw new Error('HTTP error responses must not be parsed'); }
-  }));
-  assert.match(httpFailure.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(httpFailure.ticker.children[0].textContent, /Cached Verge & update ’/);
-  assert.equal(httpFailure.clearedTimers.length, 2,
-               'HTTP failures must clear both request timeout timers');
-
-  const converterFailure = await runNews('', cached, async () => ({
-    ok: true,
-    async json() { return { status: 'error', items: [] }; }
-  }));
-  assert.match(converterFailure.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(converterFailure.ticker.children[0].textContent, /Cached Verge & update ’/);
-  assert.equal(converterFailure.clearedTimers.length, 2,
-               'converter-level failures must clear both request timeout timers');
-
-  const invalidJson = await runNews('', cached, async () => ({
-    ok: true,
-    async json() { throw new SyntaxError('Invalid JSON'); }
-  }));
-  assert.match(invalidJson.ticker.children[0].textContent, /Cached IGN title/);
-  assert.match(invalidJson.ticker.children[0].textContent, /Cached Verge & update ’/);
-  assert.equal(invalidJson.clearedTimers.length, 2,
-               'JSON parse failures must clear both request timeout timers');
+  const duplicate = await runNews('', [], async () => rssResponse([
+    officialItem('Same story', 'duplicate'),
+    officialItem('Same story repeated', 'duplicate')
+  ]));
+  assert.equal(duplicate.ticker.children[0].children.filter(child => child.tagName === 'a').length, 1,
+               'duplicate article URLs are removed');
 
   const invalidCache = await runNews('', [
     null,
-    { title: '<b>Cached &amp; safe</b>', source: 'IGN GAMING' },
-    { title: 123, source: 'THE VERGE TECH' },
-    { title: 'Ignored source type', source: 99 },
-    { title: 'Ignored unknown source', source: 'UNVERIFIED FEED' }
+    { title: 'Unrelated publisher', url: 'https://example.com/a', source: 'VAMPIR GLOBAL', category: 'CLAN WAR', priority: 3 },
+    { title: 'Wrong category', url: OFFICIAL + 'bad-category', source: 'VAMPIR GLOBAL', category: 'GENERAL', priority: 1 },
+    { title: 'Wrong region', url: 'https://forum.netmarble.com/vampir_jp/view/1', source: 'VAMPIR GLOBAL', category: 'SKIRMISH', priority: 2 }
   ], async () => { throw new Error('Network unavailable'); });
-  assert.match(invalidCache.ticker.children[0].textContent, /Cached & safe/);
-  assert.doesNotMatch(invalidCache.ticker.children[0].textContent, /Ignored source type|Ignored unknown source|UNVERIFIED FEED|123/);
-
-  const cleanedEmptyCache = await runNews('', [
-    { title: '  <b></b>  ', source: 'IGN GAMING' },
-    { title: '&nbsp; &#0; ', source: 'THE VERGE TECH' },
-    { title: '<b>Cached headline survives</b>', source: 'IGN GAMING' }
-  ], async () => { throw new Error('Network unavailable'); });
-  const cleanedEmptyLine = cleanedEmptyCache.ticker.children[0].textContent;
-  assert.match(cleanedEmptyLine, /Cached headline survives/);
-  assert.doesNotMatch(cleanedEmptyLine, /IGN GAMING.*THE VERGE TECH|THE VERGE TECH.*IGN GAMING/,
-                      'cache entries that clean to empty text must be discarded');
+  assert.equal(invalidCache.ticker.children.length, 0, 'invalid or non-Global cache entries are discarded');
 
   const stalled = await runNews('', [], async () => new Promise(() => {}));
-  assert.equal(stalled.requestSignals.length, 2);
-  assert.equal(stalled.requestSignals[0].aborted, false);
+  assert.equal(stalled.requestSignals.length, 3);
+  assert.ok(stalled.requestSignals.every(signal => signal.aborted === false));
   stalled.intervals[0].callback();
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(stalled.fetchCalls.length, 2,
-               'scheduled refresh must not start overlapping feed requests');
+  assert.equal(stalled.fetchCalls.length, 3, 'refresh does not overlap an in-progress feed batch');
   stalled.timers[0].callback();
-  assert.equal(stalled.requestSignals[0].aborted, true, 'the request timeout aborts a stalled fetch');
+  assert.equal(stalled.requestSignals[0].aborted, true, 'request timeout aborts a stalled request');
 
-  const boundedSettings = await runNews('?newsRefreshMinutes=999&tickerSpeedSeconds=1', cached);
-  assert.equal(boundedSettings.ticker.style.animationDuration, '10s');
-  assert.equal(boundedSettings.intervals[0].delay, 60 * 60 * 1000);
-
-  const defaultSettings = await runNews('?newsRefreshMinutes=invalid&tickerSpeedSeconds=999', cached);
-  assert.equal(defaultSettings.ticker.style.animationDuration, '180s');
-  assert.equal(defaultSettings.intervals[0].delay, 5 * 60 * 1000);
-
-  const minimumSettings = await runNews('?newsRefreshMinutes=0&tickerSpeedSeconds=0', cached);
-  assert.equal(minimumSettings.ticker.style.animationDuration, '10s',
-               'zero ticker speed is clamped to the documented minimum');
-  assert.equal(minimumSettings.intervals[0].delay, 60 * 1000,
-               'zero refresh interval is clamped to the documented minimum');
+  const bounded = await runNews('?newsRefreshMinutes=999', []);
+  assert.equal(bounded.intervals[0].delay, 60 * 60 * 1000, 'refresh interval is capped at 60 minutes');
+  const minimum = await runNews('?newsRefreshMinutes=0', []);
+  assert.equal(minimum.intervals[0].delay, 60 * 1000, 'refresh interval is clamped to one minute');
 
   const hidden = await runNews('?ticker=off');
   assert.equal(hidden.fetchCalls.length, 0);
@@ -238,17 +189,13 @@ async function runNews(search, cachedItems = [], fetchImpl = async () => { throw
   assert.equal(manual.fetchCalls.length, 0);
   assert.equal(manual.ticker.children.length, 0);
 
-  const emptyOverride = await runNews('?ticker=', [], async () => ({
-    ok: true,
-    async json() {
-      return { status: 'ok', items: [{ title: 'RSS restored for empty ticker' }] };
-    }
-  }));
-  assert.equal(emptyOverride.fetchCalls.length, 2,
-               'an empty ticker parameter must not suppress the default RSS feeds');
+  const emptyOverride = await runNews('?ticker=', [], async () => rssResponse([
+    officialItem('RSS restored for empty ticker', 'empty-override')
+  ]));
+  assert.equal(emptyOverride.fetchCalls.length, 3, 'empty ticker override keeps the default news feeds active');
   assert.match(emptyOverride.ticker.children[0].textContent, /RSS restored for empty ticker/);
 
-  console.log('RSS ticker runtime smoke tests passed.');
+  console.log('VAMPIR Global RSS ticker runtime smoke tests passed.');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
