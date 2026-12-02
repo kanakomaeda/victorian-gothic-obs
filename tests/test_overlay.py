@@ -505,6 +505,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
         script = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         self.assertIn("new URL(file,window.location.href)", script)
+        self.assertIn("if (!field) { config[name] = defaults[name]; return; }", script)
         self.assertIn("form.addEventListener('input',schedulePreviewUpdate)", script)
         self.assertIn("form.addEventListener('change',schedulePreviewUpdate)", script)
         self.assertIn("window.setTimeout(() =>", script)
