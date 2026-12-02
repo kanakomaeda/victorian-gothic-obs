@@ -124,11 +124,17 @@ const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir
   assert.ok(saved.every(item => item.url.startsWith(OFFICIAL)));
   assert.ok(saved.every(item => ['CLAN WAR', 'SKIRMISH', 'WORLD NEWS'].includes(item.category)));
 
+  const directWithoutPublisherMetadata = await runNews('', [], async () => rssResponse([
+    { title: 'Official direct article without publisher metadata', link: OFFICIAL + 'direct-no-source' }
+  ]));
+  assert.match(directWithoutPublisherMetadata.ticker.children[0].textContent, /Official direct article without publisher metadata/,
+               'direct links on the official VAMPIR Global forum are sufficient proof of publisher');
+
   const wrappedOfficial = await runNews('', [], async () => rssResponse([
     {
       title: 'Google News wrapper for official post',
       link: 'https://news.google.com/rss/articles/CBMiExample',
-      source: { url: 'https://forum.netmarble.com/vampir_gb' }
+      source: { name: 'VAMPIR' }
     },
     {
       title: 'Wrapper from wrong publisher',
@@ -138,6 +144,8 @@ const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir
   ]));
   assert.match(wrappedOfficial.ticker.children[0].children[0].textContent, /Google News wrapper for official post/);
   assert.doesNotMatch(wrappedOfficial.ticker.children[0].textContent, /Wrapper from wrong publisher/);
+  assert.equal(wrappedOfficial.ticker.children[0].children.filter(child => child.tagName === 'a').length, 1,
+               'a VAMPIR publisher label is accepted for a query scoped to the official forum');
 
   const offline = await runNews('', validCache, async () => { throw new Error('Network unavailable'); });
   assert.match(offline.ticker.children[0].textContent, /Cached Clan War result/);
@@ -167,7 +175,8 @@ const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir
     { title: 'Wrong category', url: OFFICIAL + 'bad-category', source: 'VAMPIR GLOBAL', category: 'GENERAL', priority: 1 },
     { title: 'Wrong region', url: 'https://forum.netmarble.com/vampir_jp/view/1', source: 'VAMPIR GLOBAL', category: 'SKIRMISH', priority: 2 }
   ], async () => { throw new Error('Network unavailable'); });
-  assert.equal(invalidCache.ticker.children.length, 0, 'invalid or non-Global cache entries are discarded');
+  assert.equal(invalidCache.ticker.children.length, 2, 'empty verified results show a useful official-forum fallback instead of a blank ticker');
+  assert.match(invalidCache.ticker.children[0].textContent, /No verified headlines available right now/);
 
   const stalled = await runNews('', [], async () => new Promise(() => {}));
   assert.equal(stalled.requestSignals.length, 3);
