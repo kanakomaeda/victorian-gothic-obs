@@ -110,8 +110,33 @@
         <p class="warning">YouTube subscriber alerts require Social Stream Ninja WebSocket mode and a channel-owner sign-in. Only public subscribers may be named, and alerts can be delayed or incomplete.</p>
       </section>
 
+      <section class="settings-card">
+        <div class="section-heading"><span>08</span><div><h2>Overlay Effects Library</h2><p>Choose one atmospheric preset. Changes apply automatically to the preview and generated OBS URL.</p></div></div>
+        <div class="field-grid">
+          <label class="full-width">Effect preset
+            <select name="overlayEffect">
+              <option value="none">None — clean overlay</option>
+              <option value="mist">Gothic Mist — drifting cemetery fog</option>
+              <option value="embers">Floating Embers — glowing red sparks</option>
+              <option value="blood-rain">Blood Rain — dark crimson streaks</option>
+              <option value="moonlight">Moonlight — cold silver glow</option>
+              <option value="arcane-runes">Arcane Runes — rotating occult circle</option>
+              <option value="lightning">Storm Lightning — occasional flashes</option>
+              <option value="glitch">Digital Glitch — scanlines and distortion</option>
+              <option value="snow">Falling Snow — pale drifting flakes</option>
+              <option value="cinematic">Cinematic Vignette — breathing dark edges</option>
+            </select>
+          </label>
+          <label>Effect intensity <output data-for="effectIntensity">65%</output><input type="range" name="effectIntensity" min="0" max="100" step="5" value="65"></label>
+          <label>Effect opacity <output data-for="effectOpacity">70%</output><input type="range" name="effectOpacity" min="0" max="100" step="5" value="70"></label>
+          <label class="full-width">Animation speed <output data-for="effectSpeed">100%</output><input type="range" name="effectSpeed" min="25" max="300" step="5" value="100"></label>
+        </div>
+        <p class="hint">Only one preset runs at a time. Set intensity or opacity to 0 for a subtle/hidden look. Effects stay behind the chat, camera frame and alert text so they do not block important stream content.</p>
+        <p class="warning">Lightning, glitch and moving particle effects can be distracting. Choose a level that keeps gameplay and chat readable. Windows reduced-motion settings disable effect animation.</p>
+      </section>
+
       <section class="settings-card actions-card">
-        <div class="section-heading"><span>08</span><div><h2>Apply & export</h2><p>Preview your changes, then copy the matching URL into OBS.</p></div></div>
+        <div class="section-heading"><span>09</span><div><h2>Apply & export</h2><p>Preview your changes, then copy the matching URL into OBS.</p></div></div>
         <div class="action-row">
           <button type="button" class="primary" id="previewButton">Update preview</button>
           <button type="button" id="testSubscriberAlertButton">Test Japanese subscriber alert</button>
