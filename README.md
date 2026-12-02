@@ -93,9 +93,9 @@ This is the first visual foundation, not a production-complete overlay. Social S
 4. Social Stream Ninja chat integration (implemented: pass your shared session with `ssnSession`; optional `ssnPassword`; YouTube/Facebook are filtered separately)
 5. VAMPIR Global-only news discovery (Clan War / War of Occupation first, Skirmish second, then other official VAMPIR Global notices), official-publisher filtering, clickable headlines, deduplication, local cache, default five-minute refresh
 6. Local image library via `?images=path1,path2`; automatic random 2–5 minute fade/flash/glitch effects (configurable interval and effect selection); disable with `flashes=off`; manual flash via OBS Browser Source Interact → Alt+Shift+F
-7. URL-based configuration controls (no companion app or standalone control panel)
-8. Package the overlay files for direct OBS Browser Source use (no installer)
-9. Production checks and user-led runtime test in OBS Studio
+7. Local browser-based Overlay Control Panel with live preview, generated OBS URLs, and JSON settings backup/restore (included in the project ZIP; no installer)
+8. Package the overlay and control panel together for direct OBS Browser Source use
+9. Production checks and user-led runtime test of the control panel and both scenes in OBS Studio
 
 The GitHub Actions source-check workflow pins its official actions to full commit SHAs, grants only read access to repository contents, and disables persisted checkout credentials.
 
