@@ -17,7 +17,8 @@
     flashMinSeconds:120,flashMaxSeconds:300,flashEffects:'fade,flash,glitch',
     youtubeStatsEnabled:true,subscriberAlertsEnabled:true,likeAlertsEnabled:true,
     japaneseVoiceEnabled:true,youtubeAlertSeconds:6,
-    scheduledHorrorEnabled:false,scheduledHorrorTime:'20:00',scheduledHorrorMessage:'',scheduledHorrorDuration:30,scheduledHorrorSound:true,\n    overlayEffect:'none',effectIntensity:65,effectSpeed:100,effectOpacity:70
+    scheduledHorrorEnabled:false,scheduledHorrorTime:'20:00',scheduledHorrorMessage:'',scheduledHorrorDuration:30,scheduledHorrorSound:true,
+    overlayEffect:'none',effectIntensity:65,effectSpeed:100,effectOpacity:70
   };
   const names = Object.keys(defaults);
   let previewTimer = null;
@@ -69,7 +70,15 @@
     p.set('effect',config.overlayEffect);
     p.set('effectIntensity',String(config.effectIntensity));
     p.set('effectSpeed',String(config.effectSpeed));
-    p.set('effectOpacity',String(config.effectOpacity));\n    if (config.scheduledHorrorEnabled && config.scheduledHorrorTime && config.scheduledHorrorMessage.trim()) {\n      p.set('scheduledHorror','1');\n      p.set('scheduledTime',config.scheduledHorrorTime);\n      p.set('scheduledMessage',config.scheduledHorrorMessage.trim());\n      p.set('scheduledDuration',String(config.scheduledHorrorDuration));\n      if (config.scheduledHorrorSound) p.set('scheduledSound','1');\n      else p.set('scheduledSound','0');\n    }
+    p.set('effectOpacity',String(config.effectOpacity));
+    if (config.scheduledHorrorEnabled && config.scheduledHorrorTime && config.scheduledHorrorMessage.trim()) {
+      p.set('scheduledHorror','1');
+      p.set('scheduledTime',config.scheduledHorrorTime);
+      p.set('scheduledMessage',config.scheduledHorrorMessage.trim());
+      p.set('scheduledDuration',String(config.scheduledHorrorDuration));
+      if (config.scheduledHorrorSound) p.set('scheduledSound','1');
+      else p.set('scheduledSound','0');
+    }
     if (!config.youtubeStatsEnabled) p.set('youtubeStats','off');
     if (!config.subscriberAlertsEnabled) p.set('subscriberAlerts','off');
     if (!config.likeAlertsEnabled) p.set('likeAlerts','off');
