@@ -17,7 +17,7 @@
     flashMinSeconds:120,flashMaxSeconds:300,flashEffects:'fade,flash,glitch',
     youtubeStatsEnabled:true,subscriberAlertsEnabled:true,likeAlertsEnabled:true,
     japaneseVoiceEnabled:true,youtubeAlertSeconds:6,
-    scheduledHorrorEnabled:false,scheduledHorrorTime:'20:00',scheduledHorrorMessage:'',scheduledHorrorDuration:30,scheduledHorrorSound:true,
+    scheduledEventsEnabled:false,scheduledEvents:[{time:'20:00',message:'',duration:30,sound:true}],
     overlayEffect:'none',effectIntensity:65,effectSpeed:100,effectOpacity:70
   };
   const names = Object.keys(defaults);
@@ -27,6 +27,7 @@
   const readConfig = () => {
     const config = {};
     names.forEach(name => {
+      if (name === 'scheduledEvents') { config[name] = readScheduledEvents(); return; }
       const field = byName(name);
       config[name] = field.type === 'checkbox' ? field.checked : field.value;
     });
@@ -35,6 +36,7 @@
   const applyConfig = config => {
     names.forEach(name => {
       if (!Object.prototype.hasOwnProperty.call(config,name)) return;
+      if (name === 'scheduledEvents') { renderScheduledEvents(Array.isArray(config[name]) ? config[name] : defaults.scheduledEvents); return; }
       const field = byName(name);
       if (field.type === 'checkbox') field.checked = Boolean(config[name]);
       else field.value = String(config[name]);
@@ -42,6 +44,42 @@
     updateOutputs();
     updateUrl();
   };
+  const scheduledEventsList = document.getElementById('scheduledEventsList');
+  const scheduledEventTemplate = document.getElementById('scheduledEventTemplate');
+  const readScheduledEvents = () => Array.from(scheduledEventsList.querySelectorAll('.scheduled-event-item')).map(item => ({
+    time: item.querySelector('[data-field="time"]').value,
+    message: item.querySelector('[data-field="message"]').value,
+    duration: Math.min(120, Math.max(5, Number(item.querySelector('[data-field="duration"]').value) || 30)),
+    sound: item.querySelector('[data-field="sound"]').checked
+  }));
+  const renderScheduledEvents = events => {
+    scheduledEventsList.replaceChildren();
+    const safeEvents = Array.isArray(events) ? events.slice(0, 30) : [];
+    safeEvents.forEach((event, index) => {
+      const item = scheduledEventTemplate.content.firstElementChild.cloneNode(true);
+      item.querySelector('.scheduled-event-number').textContent = 'Event ' + (index + 1);
+      item.querySelector('[data-field="time"]').value = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(event.time || '')) ? event.time : '20:00';
+      item.querySelector('[data-field="message"]').value = String(event.message || '').slice(0,180);
+      item.querySelector('[data-field="duration"]').value = String(Math.min(120,Math.max(5,Number(event.duration)||30)));
+      item.querySelector('[data-field="sound"]').checked = event.sound !== false;
+      item.querySelector('.remove-scheduled-event').addEventListener('click', () => {
+        item.remove(); renumberScheduledEvents(); schedulePreviewUpdate();
+      });
+      scheduledEventsList.append(item);
+    });
+    renumberScheduledEvents();
+  };
+  const renumberScheduledEvents = () => scheduledEventsList.querySelectorAll('.scheduled-event-number').forEach((node,index) => { node.textContent = 'Event ' + (index + 1); });
+  document.getElementById('addScheduledEventButton').addEventListener('click', () => {
+    const current = readScheduledEvents();
+    if (current.length >= 30) { setStatus('You can add up to 30 scheduled events.'); return; }
+    current.push({time:'20:00',message:'',duration:30,sound:true});
+    renderScheduledEvents(current);
+    schedulePreviewUpdate();
+    setStatus('New scheduled event added.');
+  });
+  scheduledEventsList.addEventListener('input', schedulePreviewUpdate);
+  scheduledEventsList.addEventListener('change', schedulePreviewUpdate);
   const add = (params,key,value) => {
     if (value !== '' && value !== null && value !== undefined) params.set(key,String(value));
   };
@@ -71,14 +109,13 @@
     p.set('effectIntensity',String(config.effectIntensity));
     p.set('effectSpeed',String(config.effectSpeed));
     p.set('effectOpacity',String(config.effectOpacity));
-    if (config.scheduledHorrorEnabled && config.scheduledHorrorTime && config.scheduledHorrorMessage.trim()) {
-      p.set('scheduledHorror','1');
-      p.set('scheduledTime',config.scheduledHorrorTime);
-      p.set('scheduledMessage',config.scheduledHorrorMessage.trim());
-      p.set('scheduledDuration',String(config.scheduledHorrorDuration));
-      if (config.scheduledHorrorSound) p.set('scheduledSound','1');
-      else p.set('scheduledSound','0');
-    }
+    const scheduledEvents = config.scheduledEventsEnabled
+      ? config.scheduledEvents.filter(event => event.time && event.message.trim()).map(event => ({
+          time:event.time, message:event.message.trim().slice(0,180),
+          duration:Math.min(120,Math.max(5,Number(event.duration)||30)), sound:Boolean(event.sound)
+        }))
+      : [];
+    if (scheduledEvents.length) p.set('scheduledEvents',JSON.stringify(scheduledEvents));
     if (!config.youtubeStatsEnabled) p.set('youtubeStats','off');
     if (!config.subscriberAlertsEnabled) p.set('subscriberAlerts','off');
     if (!config.likeAlertsEnabled) p.set('likeAlerts','off');
