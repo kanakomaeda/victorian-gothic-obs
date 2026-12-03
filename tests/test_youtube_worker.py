@@ -19,6 +19,10 @@ class YouTubeWorkerSourceTests(unittest.TestCase):
             'env.ADMIN_TOKEN',
             'youtube.readonly',
             'youtube.googleapis.com/youtube/v3/liveChat/messages',
+            'YOUTUBE_QUOTA_EXCEEDED',
+            'YOUTUBE_RATE_LIMITED',
+            'Math.max(15000, Number(chatData.pollingIntervalMillis) || 5000)',
+            '60 * 60 * 1000',
         ):
             self.assertIn(marker, worker)
 
