@@ -11,7 +11,6 @@
   --line: rgba(177, 161, 166, .56);
   --serif: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --camera-width: 330px;
-  --chat-width: 300px;
   --camera-height: 270px;
 }
 * { box-sizing: border-box; }
@@ -28,7 +27,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .breaking-news { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); width: 1060px; height: 44px; display: flex; align-items: center; border: 1px solid var(--line); background: linear-gradient(90deg, rgba(38,8,17,.94), rgba(13,10,13,.92), rgba(38,8,17,.94)); box-shadow: 0 5px 20px #0008; }
 .news-label { height: 100%; display: flex; align-items: center; padding: 0 20px; background: linear-gradient(90deg, #65182a, #3b0d1a); border-right: 1px solid var(--line); font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
 .news-copy { padding: 0 20px; font-size: 13px; letter-spacing: 1.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage { position: absolute; inset: 150px 68px 130px; display: grid; grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr) minmax(0, var(--camera-width)); gap: 26px; align-items: stretch; }
+.stage { position: absolute; inset: 150px 68px 130px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--camera-width)); gap: 26px; align-items: stretch; }
 .panel { position: relative; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 8px 28px #0008, inset 0 0 22px rgba(88,17,37,.14); }
 .panel::before, .panel::after { content: '✦'; position: absolute; color: var(--gold); font-size: 11px; opacity: .8; }
 .panel::before { top: 5px; left: 7px; }.panel::after { right: 7px; bottom: 5px; }
@@ -61,16 +60,12 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .bottom-ornament span:first-child, .bottom-ornament span:last-child { color: var(--gold); font-size: 12px; }
 .flash-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse, rgba(150,20,48,.15), transparent 68%); }
 .overlay[data-scene="broadcast"] .game-window { display: none; }
-.overlay[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr) minmax(0, var(--camera-width)); }
-.overlay[data-scene="broadcast"] .social-column { grid-column: 1; }
-.overlay[data-scene="broadcast"] .camera-column { grid-column: 3; }
+.overlay[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, 1fr) minmax(0, var(--camera-width)); }
+.overlay[data-scene="broadcast"] .camera-column { grid-column: 2; }
 /* The broadcast center is intentionally left clear: no salon label or cross emblem. */
-.overlay[data-scene="broadcast"] .chat-panel { min-height: 0; }
 @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
-.chat-embed { padding: 0; position: relative; }
-.chat-embed iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
 .flash-layer { z-index: 20; display: grid; place-items: center; overflow: hidden; opacity: 0; visibility: hidden; }
 .flash-layer img { width: 100%; height: 100%; object-fit: contain; opacity: .58; filter: sepia(.22) saturate(.78) contrast(1.08); }
 .flash-layer.is-active { visibility: visible; }
@@ -98,27 +93,12 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .camera-column[hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .stream-alert.is-visible { animation: none; opacity: 1; transform: none; } }
 
-.overlay.camera-hidden .stage { grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr); }
-.overlay.camera-hidden[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, var(--chat-width)) minmax(0, 1fr); }
+ .overlay.camera-hidden .stage,
+.overlay.camera-hidden[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, 1fr); }
 
 /* When a timed alert is active, reserve its own band instead of covering the scene. */
 .overlay.has-stream-alert .stage { top: 225px; }
 .stream-alert { right: 68px; top: 140px; }
-
-/* URL-controlled chat visibility; keep the remaining columns balanced. */
-.chat-panel[hidden] { display: none !important; }
-.overlay.chat-hidden .social-column { display: none; }
-.overlay.chat-hidden .stage { grid-template-columns: minmax(0, 1fr) minmax(0, var(--camera-width)); }
-.overlay.chat-hidden .stage .camera-column { grid-column: 2; }
-.overlay.chat-hidden .stage .game-window { grid-column: 1; }
-.overlay.chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
-.overlay.chat-hidden.camera-hidden .stage .game-window { grid-column: 1; }
-.overlay[data-scene="broadcast"].chat-hidden .stage { grid-template-columns: minmax(0, 1fr) minmax(0, var(--camera-width)); }
-.overlay[data-scene="broadcast"].chat-hidden .stage .camera-column { grid-column: 2; }
-.overlay[data-scene="broadcast"].chat-hidden .stage::after { grid-column: 1; }
-.overlay[data-scene="broadcast"].chat-hidden.camera-hidden .stage { grid-template-columns: minmax(0, 1fr); }
-.overlay.youtube-chat-hidden .social-column,
-.overlay.facebook-chat-hidden .social-column { gap: 0; }
 
 /* Explicitly allow URL configuration to remove the ticker from the composition. */
 .ticker[hidden] { display: none !important; }
@@ -223,16 +203,7 @@ body {
   opacity: .9;
   text-shadow: 0 0 8px rgba(129, 8, 39, .62);
 }
-.chat-panel h2 {
-  border-bottom-color: rgba(123, 51, 72, .76);
-  background: linear-gradient(90deg, #26040f, #080509 48%, #26040f);
-  color: #e2d5da;
-  text-shadow: 0 1px 7px #000, 0 0 12px rgba(112, 4, 31, .35);
-}
-.youtube-mark { background: #650d22; }
-.facebook-mark { background: #30202c; color: #d9c6cf; }
 .panel-inner { background: rgba(0, 0, 0, .58); }
-.setup-note { color: #77666f; }
 .game-window {
   border-color: rgba(113, 64, 82, .48);
   box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .62), 0 12px 36px rgba(0, 0, 0, .62);
