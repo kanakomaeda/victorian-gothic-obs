@@ -430,9 +430,10 @@ class OverlayFoundationTests(unittest.TestCase):
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         for feature in (
-            "subscriber_update", "likes_update", "new_follower",
+            "youtubeApiBase", "youtubeViewerToken", "new WebSocket(socketUrl)",
+            "data.type === 'chat'", "data.type === 'stats'",
             "SpeechSynthesisUtterance", "ja-JP", "チャンネル登録ありがとうございます！",
-            "いいねをありがとうございます！", "seenSubscriberEvents"
+            "いいねをありがとうございます！"
         ):
             self.assertIn(feature, app)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
