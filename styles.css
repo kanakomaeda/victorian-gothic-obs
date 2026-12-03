@@ -31,13 +31,6 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .panel { position: relative; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 8px 28px #0008, inset 0 0 22px rgba(88,17,37,.14); }
 .panel::before, .panel::after { content: '✦'; position: absolute; color: var(--gold); font-size: 11px; opacity: .8; }
 .panel::before { top: 5px; left: 7px; }.panel::after { right: 7px; bottom: 5px; }
-.social-column { display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; }
-.chat-panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.chat-panel h2 { flex: 0 0 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 0 12px; border-bottom: 1px solid rgba(177,161,166,.72); background: linear-gradient(90deg, rgba(57,13,25,.92), rgba(18,13,18,.96), rgba(57,13,25,.92)); color: #eee5e7; font-size: 13px; letter-spacing: 1.8px; font-weight: 600; text-align: center; text-shadow: 0 1px 5px #000; }
-.platform-mark { display: inline-grid; flex: 0 0 19px; place-items: center; width: 19px; height: 19px; margin-right: 0; border-radius: 50%; color: white; font-family: Arial, sans-serif; font-size: 11px; }
-.youtube-mark { background: #a51d2d; }.facebook-mark { background: #315a9a; font-weight: 700; font-size: 16px; }
-.panel-inner { flex: 1; min-width: 0; min-height: 0; padding: 8px; overflow: hidden; background: rgba(5,4,6,.34); }
-.setup-note { margin: 0; color: #95888d; font: italic 15px 'IM Fell English', Georgia, serif; line-height: 1.5; text-align: center; }
 .game-window { min-width: 0; min-height: 0; background: transparent; border: 1px solid rgba(177,161,166,.35); box-shadow: inset 0 0 0 5px rgba(10,8,10,.32), 0 8px 28px #0005; }
 .game-window-label { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 18px; background: rgba(13,10,13,.84); border: 1px solid var(--line); font-size: 10px; letter-spacing: 3px; color: #b9aeb1; white-space: nowrap; }
 .corner { position: absolute; width: 35px; height: 35px; border-color: var(--silver); opacity: .8; }
