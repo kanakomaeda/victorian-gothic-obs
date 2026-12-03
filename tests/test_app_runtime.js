@@ -45,7 +45,7 @@ class MockElement {
 
 function createEnvironment(search = '', reducedMotion = false, deferImageLoad = false) {
   const ids = [
-    'overlay', 'chatPanel', 'streamAlert', 'streamAlertCopy',
+    'overlay', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
     'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
@@ -139,14 +139,12 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const env = createEnvironment();
   assert.equal(env.elements.overlay.dataset.scene, 'gaming');
   assert.equal(env.document.title, 'Victorian Gothic — Gaming Scene');
-  assert.equal(env.elements.chatPanel.hidden, false);
   assert.equal(env.selectors['.camera-column'].hidden, false);
   assert.equal(env.selectors['.status-panel'].hidden, false);
   assert.equal(env.elements.ticker.children.length, 0);
   assert.equal(env.elements.tickerTrack.children.length, 2);
   assert.equal(env.elements.tickerTrack.children[0].textContent, env.elements.tickerTrack.children[1].textContent);
   assert.equal(env.elements.overlay.style['--camera-width'], '330px');
-  assert.equal(env.elements.overlay.style['--chat-width'], '300px');
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
   assert.equal(env.intervals.length, 1, 'only the visible elapsed clock interval runs when scheduled horror is disabled by default');
   assert.equal(env.intervals[0].delay, 1000);
@@ -168,10 +166,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment(
-    '?scene=broadcast&camera=off&chat=off&status=off&ticker=off' +
+    '?scene=broadcast&camera=off&status=off&ticker=off' +
     '&alert=%3Cscript%3Ebad%3C%2Fscript%3E&alertType=warning&alertSeconds=999' +
     '&breaking=1&headline=%3Cimg%20src%3Dx%3E&breakingSeconds=0' +
-    '&cameraWidth=9999&chatWidth=bad&cameraHeight=1&centerLabel=My%20Studio'
+    '&cameraWidth=9999&cameraHeight=1&centerLabel=My%20Studio'
   );
   assert.equal(env.elements.overlay.dataset.scene, 'broadcast');
   assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
@@ -179,9 +177,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.selectors['.status-panel'].hidden, true);
   assert.equal(env.intervals.length, 0,
                'a hidden status panel should not keep an unnecessary clock interval running');
-  assert.equal(env.elements.chatPanel.hidden, true);
   assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);
-  assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
   assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), true);
   assert.equal(env.elements.ticker.hidden, true);
   assert.equal(env.elements.streamAlertCopy.textContent, '<script>bad</script>');
@@ -189,16 +185,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.breakingCopy.textContent, '<img src=x>');
   assert.equal(env.elements.breakingNews.classList.contains('is-visible'), true);
   assert.equal(env.elements.overlay.style['--camera-width'], '520px');
-  assert.equal(env.elements.overlay.style['--chat-width'], '300px');
   assert.equal(env.elements.overlay.style['--camera-height'], '120px');
   assert.equal(env.timers.length, 1);
   assert.equal(env.timers[0].delay, 60000);
-}
-
-{
-  const env = createEnvironment('?chat=off');
-  assert.equal(env.elements.chatPanel.hidden, true, 'chat=off hides the chat column');
-  assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
 }
 
 {
@@ -210,33 +199,16 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
-  const env = createEnvironment('?youtube=off');
-  assert.equal(env.elements.chatPanel.hidden, false,
-               'a legacy single-platform flag does not filter a combined multi-platform dock');
-  assert.equal(env.elements.overlay.classList.contains('chat-hidden'), false);
-}
-
-{
-  const chatModes = [
-    { name: 'combined', params: '', chatHidden: false },
-    { name: 'none', params: '&chat=off', chatHidden: true }
-  ];
   for (const scene of ['gaming', 'broadcast']) {
     for (const cameraOff of [false, true]) {
-      for (const chat of chatModes) {
-        const query = '?scene=' + scene + chat.params + (cameraOff ? '&camera=off' : '');
-        const env = createEnvironment(query);
-        const root = env.elements.overlay;
-        assert.equal(root.dataset.scene, scene, scene + '/' + chat.name + ' scene');
-        assert.equal(env.elements.chatPanel.hidden, chat.chatHidden,
-                     scene + '/' + chat.name + ' combined chat visibility');
-        assert.equal(env.selectors['.camera-column'].hidden, cameraOff,
-                     scene + '/' + chat.name + ' camera visibility');
-        assert.equal(root.classList.contains('camera-hidden'), cameraOff,
-                     scene + '/' + chat.name + ' camera layout class');
-        assert.equal(root.classList.contains('chat-hidden'), chat.chatHidden,
-                     scene + '/' + chat.name + ' chat layout class');
-      }
+      const query = '?scene=' + scene + (cameraOff ? '&camera=off' : '');
+      const env = createEnvironment(query);
+      const root = env.elements.overlay;
+      assert.equal(root.dataset.scene, scene, scene + ' scene');
+      assert.equal(env.selectors['.camera-column'].hidden, cameraOff,
+                   scene + ' camera visibility');
+      assert.equal(root.classList.contains('camera-hidden'), cameraOff,
+                   scene + ' camera layout class');
     }
   }
 }
