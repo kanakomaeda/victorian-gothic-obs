@@ -198,9 +198,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
-  const env = createEnvironment('?youtube=off&facebook=off');
-  assert.equal(env.elements.chatPanel.hidden, true,
-               'legacy URLs with both platform panels disabled hide the combined chat');
+  const env = createEnvironment('?chat=off');
+  assert.equal(env.elements.chatPanel.hidden, true, 'chat=off hides the direct YouTube chat column');
   assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
 }
 
@@ -242,55 +241,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
       }
     }
   }
-}
-
-{
-  const env = createEnvironment('?ssnSession=abc_123&ssnPassword=a%26b');
-  const combined = env.elements.combinedChat.children[0];
-  assert.equal(combined.title, 'Combined YouTube and Facebook live chat');
-  assert.equal(new URL(combined.src).searchParams.get('onlyfrom'), null,
-               'the shared dock must not filter out either platform');
-  assert.equal(new URL(combined.src).searchParams.get('password'), 'a&b');
-  assert.equal(combined.referrerPolicy, 'no-referrer');
-}
-
-{
-  const env = createEnvironment(
-    '?ssnSession=' + 'A'.repeat(128) +
-    '&ssnPassword=' + encodeURIComponent('a&b=c?#/%')
-  );
-  const combined = env.elements.combinedChat.children[0];
-  assert.ok(combined, 'a session ID at the 128-character upper boundary is accepted');
-  assert.equal(new URL(combined.src).origin, 'https://socialstream.ninja',
-               'chat iframe origin must remain pinned to the trusted service');
-  assert.equal(new URL(combined.src).searchParams.get('session'), 'A'.repeat(128));
-  assert.equal(new URL(combined.src).searchParams.get('password'), 'a&b=c?#/%',
-               'reserved password characters must remain a single encoded query value');
-}
-
-{
-  for (const session of ['ab', 'A'.repeat(129), 'bad session', 'abc&session=attacker']) {
-    const env = createEnvironment('?ssnSession=' + encodeURIComponent(session));
-    assert.equal(env.elements.combinedChat.children.length, 0,
-                 'invalid session IDs must not create a combined chat iframe');
-  }
-}
-
-{
-  const env = createEnvironment('?ssnSession=abc_123&chat=off');
-  assert.equal(env.elements.combinedChat.children.length, 0,
-               'hidden combined chat must not load a visible external iframe');
-}
-
-{
-  const env = createEnvironment('?ssnSession=abc_123&youtube=off');
-  assert.equal(env.elements.combinedChat.children.length, 1,
-               'legacy single-platform flags leave the combined chat dock connected');
-}
-
-{
-  const env = createEnvironment('?ssnSession=bad%20session');
-  assert.equal(env.elements.combinedChat.children.length, 0);
 }
 
 {
@@ -434,89 +384,13 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
-  const env = createEnvironment('?ssnSession=abc123');
-  const youtubeFrame = env.elements.combinedChat.children[0];
-  assert.ok(youtubeFrame.src.includes('showlikecount'));
-  assert.ok(youtubeFrame.src.includes('showsubscount'));
+  const env = createEnvironment('?japaneseVoice=off&youtubeStats=off');
   const receive = env.listeners.find(listener => listener.name === 'message').callback;
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'subscriber_update', meta: 12345 } } }
-  });
-  assert.equal(env.elements.youtubeSubscriberCount.textContent, '12,345');
-  assert.equal(env.elements.youtubeStats.hidden, false);
-
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'likes_update', meta: 200 } } }
-  });
-  assert.equal(env.elements.youtubeLikeCount.textContent, '200');
-  assert.equal(env.elements.youtubeEventAlert.hidden, true, 'initial like total must not trigger a celebration');
-
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'likes_update', meta: 203 } } }
-  });
-  assert.equal(env.elements.youtubeEventAlert.hidden, false);
-  assert.equal(env.elements.youtubeEventKicker.textContent, 'いいね！');
-  assert.equal(env.elements.youtubeEventName.textContent, '+3  ·  203 LIKES');
-  assert.ok(env.spoken.at(-1).text.includes('いいねをありがとうございます！'));
-
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Sakura', userid: 'channel-1', meta: { channelId: 'channel-1' } } } }
-  });
-  assert.equal(env.elements.youtubeEventKicker.textContent, '新しいチャンネル登録者！');
-  assert.equal(env.elements.youtubeEventName.textContent, 'Sakura');
-  assert.equal(env.elements.youtubeEventThanks.textContent, 'チャンネル登録ありがとうございます！');
-  assert.ok(env.spoken.at(-1).text.includes('Sakuraさん'));
-
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Sakura', userid: 'channel-1', meta: { channelId: 'channel-1' } } } }
-  });
-  assert.equal(env.spoken.filter(item => item.text.includes('Sakuraさん')).length, 1,
-               'duplicate subscriber event should not repeat the alert');
-
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: '', meta: {} } } }
-  });
-  assert.equal(env.elements.youtubeEventName.textContent, 'Sakura',
-               'anonymous/private subscriber event must not invent a name');
-
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://evil.example',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Spoofed', meta: {} } } }
-  });
-  assert.notEqual(env.elements.youtubeEventName.textContent, 'Spoofed',
-                  'events from an untrusted origin must be ignored');
-}
-
-{
-  const env = createEnvironment('?ssnSession=abc123&subscriberAlerts=off&japaneseVoice=off&youtubeStats=off');
-  const youtubeFrame = env.elements.combinedChat.children[0];
-  const receive = env.listeners.find(listener => listener.name === 'message').callback;
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'subscriber_update', meta: 999 } } }
-  });
-  receive({
-    source: youtubeFrame.contentWindow,
-    origin: 'https://socialstream.ninja',
-    data: { dataReceived: { overlayNinja: { type: 'youtube', event: 'new_follower', chatname: 'Hidden', meta: { channelId: 'hidden' } } } }
-  });
+  receive({ source: env.parentWindow, data: { victorianGothicTestAlert: 'subscriber' } });
   assert.equal(env.elements.youtubeStats.hidden, true);
-  assert.equal(env.elements.youtubeEventAlert.hidden, true);
-  assert.equal(env.spoken.length, 0);
+  assert.equal(env.elements.youtubeEventAlert.hidden, false,
+               'the local subscriber test can still preview its visual alert');
+  assert.equal(env.spoken.length, 0, 'Japanese speech can be disabled');
 }
 
 {
