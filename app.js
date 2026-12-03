@@ -58,6 +58,22 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
+  // Native YouTube live chat inside the existing Gothic chat frame.
+  // YouTube requires the embedding host to match embed_domain exactly.
+  const youtubeVideoId = (params.get('youtubeVideoId') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20);
+  const youtubeChatFrame = document.getElementById('youtubeChatFrame');
+  const chatSetupNote = document.getElementById('chatSetupNote');
+  if (youtubeChatFrame && youtubeVideoId) {
+    const chatUrl = new URL('https://www.youtube.com/live_chat');
+    chatUrl.searchParams.set('v', youtubeVideoId);
+    chatUrl.searchParams.set('embed_domain', window.location.hostname);
+    youtubeChatFrame.src = chatUrl.toString();
+    youtubeChatFrame.hidden = false;
+    if (chatSetupNote) chatSetupNote.hidden = true;
+  } else if (chatSetupNote) {
+    chatSetupNote.textContent = 'Open the Control Panel and enter your current YouTube live video ID to show chat here.';
+  }
+
   // The chat column is reserved for the live chat overlay.
   const chatPanel = document.getElementById('chatPanel');
   if (params.get('chat') === 'off') {
