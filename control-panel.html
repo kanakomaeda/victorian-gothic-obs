@@ -35,13 +35,6 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="mist">Gothic Mist</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
 <div class="grid2"><div><label for="effectIntensity">Intensity <output id="intensityOut">65</output>%</label><input type="range" id="effectIntensity" min="0" max="100" value="65"></div><div><label for="effectOpacity">Opacity <output id="opacityOut">70</output>%</label><input type="range" id="effectOpacity" min="0" max="100" value="70"></div></div>
 <label for="effectSpeed">Animation speed <output id="speedOut">100</output>%</label><input type="range" id="effectSpeed" min="25" max="300" value="100">
-<h3>YouTube API Connection</h3>
-<label for="youtubeWorkerUrl">Cloudflare Worker URL</label><input id="youtubeWorkerUrl" value="https://victorian-gothic-youtube.victorian-gothic.workers.dev" spellcheck="false">
-<label for="youtubeAdminToken">Control Panel access token</label><input id="youtubeAdminToken" type="password" autocomplete="off" placeholder="Private ADMIN_TOKEN from Cloudflare Worker Secrets">
-<label for="youtubeViewerToken">OBS viewer token</label><input id="youtubeViewerToken" type="password" autocomplete="off" placeholder="Private VIEWER_TOKEN from Cloudflare Worker Secrets">
-<div class="actions"><button id="youtubeConnect">Connect YouTube</button><button id="youtubeCheck" class="secondary">Check Connection</button><button id="youtubeDisconnect" class="secondary">Disconnect</button></div>
-<p id="youtubeApiStatus" class="status" role="status">Not checked. Configure Worker secrets and Google OAuth first.</p>
-<p class="hint">This connects YouTube Live Chat directly to the overlay. The viewer token is included in the OBS URL; the admin token is used only by this Control Panel. Never share either token.</p>
 <h3>YouTube Alerts & Japanese Voice</h3>
 <div class="check"><input type="checkbox" id="youtubeStats" checked><label for="youtubeStats">Show subscriber and like counters</label></div>
 <div class="check"><input type="checkbox" id="likeAlerts" checked><label for="likeAlerts">Like popup alerts</label></div>
