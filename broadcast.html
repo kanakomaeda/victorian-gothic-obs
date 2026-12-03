@@ -48,7 +48,8 @@
         <section class="panel chat-panel" id="chatPanel">
           <h2><span class="platform-mark youtube-mark" aria-label="YouTube">▶</span><span class="platform-mark facebook-mark" aria-label="Facebook">f</span> LIVE CHAT</h2>
           <div class="panel-inner chat-embed" id="combinedChat">
-            <p class="setup-note">Connect YouTube and Facebook through Social Stream Ninja to display messages here. Platform icons identify each message source.</p>
+            <p class="setup-note" id="chatSetupNote">Enter your current YouTube live video ID in the Control Panel to display chat here.</p>
+            <iframe id="youtubeChatFrame" title="YouTube Live Chat" hidden referrerpolicy="origin" allow="autoplay"></iframe>
           </div>
         </section>
       </aside>
