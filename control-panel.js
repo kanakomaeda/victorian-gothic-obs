@@ -10,10 +10,11 @@ function overlayUrl(d){const u=new URL(d.scene==='broadcast'?'broadcast.html':'i
 function fitPreview(){const viewport=$('previewViewport');const frame=$('previewFrame');if(!viewport||!frame)return;const scale=Math.min(1,viewport.clientWidth/1920);frame.style.width='1920px';frame.style.height='1080px';frame.style.transform='none';frame.style.zoom=String(scale);viewport.style.height=`${1080*scale}px`;}
 $('previewFrame').addEventListener('load',fitPreview);
 function update(){const d=read();$('intensityOut').textContent=d.effectIntensity;$('opacityOut').textContent=d.effectOpacity;$('speedOut').textContent=d.effectSpeed;const url=overlayUrl(d);$('generatedUrl').textContent=url;$('previewFrame').src=url;fitPreview();return url;}
-function save(){try{const saved=read();saved.ssnPassword='';saved.youtubeAdminToken='';localStorage.setItem('victorianGothicControlPanel',JSON.stringify(saved));$('saveStatus').textContent='Settings saved in this browser. Session passwords and the private Worker admin token are not saved.';}catch(_){$('saveStatus').textContent='Could not save settings in this browser.';}}
+function setSaveStatus(message){['saveStatus','saveStatusTop'].forEach(id=>{const el=$(id);if(el)el.textContent=message;});}
+function save(){try{const saved=read();saved.ssnPassword='';saved.youtubeAdminToken='';localStorage.setItem('victorianGothicControlPanel',JSON.stringify(saved));setSaveStatus('✓ Settings saved in this browser. Session passwords and the private Worker admin token are not saved.');}catch(_){setSaveStatus('Could not save settings in this browser. Check browser storage permissions.');}}
 function restore(){try{const data=JSON.parse(localStorage.getItem('victorianGothicControlPanel')||'null');const migrated={...(data||{})};if(!('chat' in migrated)){migrated.chat=migrated.youtube!==false||migrated.facebook!==false;}delete migrated.youtube;delete migrated.facebook;apply({...defaults,...migrated});}catch(_){apply(defaults);}}
 ids.forEach(id=>$(id).addEventListener('input',update));$('save').addEventListener('click',save);$('saveTop').addEventListener('click',save);
-$('copy').addEventListener('click',async()=>{const url=update();try{await navigator.clipboard.writeText(url);$('saveStatus').textContent='OBS Browser Source URL copied.';}catch(_){$('saveStatus').textContent='Copy unavailable. Select and copy the URL shown above.';}});
+$('copy').addEventListener('click',async()=>{const url=update();try{await navigator.clipboard.writeText(url);setSaveStatus('OBS Browser Source URL copied.');}catch(_){setSaveStatus('Copy unavailable. Select and copy the URL shown above.');}});
 $('testSubscriber').addEventListener('click',()=>{const w=$('previewFrame').contentWindow;if(w)w.postMessage({victorianGothicTestAlert:'subscriber'},'*');});
 $('testLike').addEventListener('click',()=>{const w=$('previewFrame').contentWindow;if(w)w.postMessage({victorianGothicTestAlert:'like'},'*');});
 $('reset').addEventListener('click',()=>{apply(defaults);update();save();});
@@ -27,7 +28,11 @@ async function youtubeApiRequest(path,method='GET'){
  return data;
 }
 $('youtubeConnect').addEventListener('click',async()=>{
- const status=$('youtubeApiStatus');status.textContent='Requesting secure Google authorization…';
+ const status=$('youtubeApiStatus');
+ const credentials=read();
+ if(!(credentials.youtubeWorkerUrl||'').trim()){status.textContent='Enter the Cloudflare Worker URL first.';return;}
+ if(!(credentials.youtubeAdminToken||'').trim()){status.textContent='Admin Token is required. Enter the private ADMIN_TOKEN from Cloudflare Worker Secrets, then click Connect YouTube again.';return;}
+ status.textContent='Requesting secure Google authorization…';
  const authWindow=window.open('about:blank','_blank');
  try{const data=await youtubeApiRequest('/oauth/start','POST');if(!data.authorizationUrl)throw new Error('Worker did not return a Google authorization URL.');if(authWindow)authWindow.location.href=data.authorizationUrl;else throw new Error('The browser blocked the Google sign-in window. Allow pop-ups for this Control Panel and try again.');status.textContent='Google authorization opened in a new tab. Complete consent, then click Check Connection.';}
  catch(error){if(authWindow)authWindow.close();status.textContent=error.message;}
