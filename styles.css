@@ -450,7 +450,7 @@ body {
 
 /* Explicit stacking keeps atmospheric effects visible in the clear canvas only. */
 .effect-layer { z-index:1; }
-.top-ornament,.breaking-news,.stage,.ticker,.bottom-ornament,.youtube-stats { z-index:2; }
+.top-ornament,.breaking-news,.stage,.ticker,.bottom-ornament { z-index:2; }
 
 
 /* Full-canvas scheduled horror announcement with animated bats. */
