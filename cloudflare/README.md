@@ -34,7 +34,7 @@ The Worker requests the `youtube.readonly` scope and uses the authorization-code
 
 ## Current implementation limits and unresolved verification
 
-- Live chat is discovered from the channel owner's active broadcast and polled according to YouTube's `pollingIntervalMillis`. Each `liveChatMessages.list` call costs 5 quota units; at a 5-second interval that is approximately 3,600 units per hour. Quota behavior needs monitoring; migration to YouTube's streaming API should be evaluated before relying on long streams.
+- Live chat is discovered from the channel owner's active broadcast and polled no faster than YouTube's `pollingIntervalMillis`, with a 15-second minimum interval to conserve the default daily quota. At 15 seconds, `liveChatMessages.list` (5 units per call) uses approximately 1,200 quota units per hour; a 3-hour stream is approximately 3,600 units for chat polling alone. The actual server-provided interval may be longer. If YouTube reports `quotaExceeded`, chat polling pauses for one hour before retrying; `rateLimitExceeded` pauses for two minutes. These safeguards reduce waste but do not guarantee enough quota for every stream length.
 - Aggregate like statistics are refreshed at most once per minute rather than on every chat poll.
 - Messages include display name, profile image URL, text, timestamp, and available moderator/owner/member/verified flags.
 - Aggregate video like count does not identify individual likers.
