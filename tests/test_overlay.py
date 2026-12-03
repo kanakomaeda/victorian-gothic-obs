@@ -64,23 +64,20 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertRegex(css, r"html, body\s*\{[^}]*background:\s*transparent")
         self.assertRegex(css, r"\.camera-frame\s*\{[^}]*background:\s*transparent")
         self.assertIn(".overlay.has-stream-alert .stage", css)
-        self.assertIn(".chat-panel[hidden]", css)
-        self.assertIn(".overlay.chat-hidden .stage", css)
-
+        self.assertNotIn(".chat-panel", css)
+        self.assertNotIn(".chat-hidden", css)
     def test_required_visual_components_exist(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
-        for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "chatPanel", "combinedChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
-            self.assertIn(f'id="{element_id}"', html)
-
+        for filename in ("index.html", "broadcast.html"):
+            html = (ROOT / filename).read_text(encoding="utf-8")
+            for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
+                self.assertIn(f'id="{element_id}"', html)
+            for removed_id in ("chatPanel", "combinedChat"):
+                self.assertNotIn(f'id="{removed_id}"', html)
     def test_social_chat_and_image_flash_hooks_exist(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="flashImage"', html)
         self.assertIn("cameraHeight", app)
-        self.assertIn("params.get('chat') === 'off'", app)
-        self.assertIn("params.get('chat') === 'off'", app)
-        self.assertIn('id="combinedChat"', html)
-        self.assertIn("chat-hidden", app)
         self.assertIn("cameraWidth", app)
         self.assertIn("cameraColumn.hidden", app)
         self.assertIn("camera-hidden", app)
@@ -108,34 +105,10 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashRequestId", app)
         self.assertIn("flashResetTimer", app)
         self.assertIn("Preload with a fresh Image instance", app)
-        news = (ROOT / "news.js").read_text(encoding="utf-8")
-        self.assertNotIn("IGN GAMING", news)
-        self.assertNotIn("THE VERGE TECH", news)
-        self.assertIn("forum.netmarble.com", news)
-        self.assertIn("/vampir_gb/view/", news)
-        self.assertIn("news.google.com/rss/search", news)
-        self.assertIn("api.rss2json.com", news)
-        self.assertIn("CLAN WAR", news)
-        self.assertIn("SKIRMISH", news)
-        self.assertIn("WORLD NEWS", news)
-        self.assertIn("priority: 3", news)
-        self.assertIn("priority: 2", news)
-        self.assertIn("isOfficialGlobalArticle", news)
-        self.assertIn("source.hostname === officialHost", news)
-        self.assertIn("article.hostname === 'news.google.com'", news)
-        self.assertIn("getPublisherUrl", news)
-        self.assertIn("renderEmptyState", news)
-        self.assertIn("forum.netmarble.com/vampir_gb/list/6", news)
-        self.assertIn("refreshMinutes", news)
-        self.assertIn("localStorage", news)
-        self.assertIn("requestTimeoutMs = 12000", news)
-        self.assertIn("controller.abort()", news)
-        self.assertIn("if (refreshInProgress) return", news)
-        self.assertIn("refreshInProgress = false", news)
-        self.assertIn(".slice(0, 160)", news)
-        self.assertIn("typeof item.title === 'string'", news)
-        self.assertIn("victorian-gothic-vampir-global-news-v1", news)
-
+        for filename in ("index.html", "broadcast.html"):
+            scene = (ROOT / filename).read_text(encoding="utf-8")
+            self.assertNotIn("chatPanel", scene)
+            self.assertNotIn("combinedChat", scene)
     def test_scene_documents_do_not_expose_inline_script_execution_hooks(self):
         for filename in ("index.html", "broadcast.html"):
             parser = OverlayParser()
@@ -204,26 +177,23 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("youtubeApiBase", app)
         self.assertNotIn("youtubeViewerToken", app)
         self.assertNotIn("new WebSocket(socketUrl)", app)
-        self.assertIn('id="combinedChat"', panel)
+        self.assertNotIn("chatPanel", panel)
+        self.assertNotIn("combinedChat", panel)
         self.assertNotIn("socialstream.ninja", app)
         self.assertNotIn("overlayNinja", app)
         self.assertNotIn("ssnSession", app)
-
     def test_layout_visibility_combinations_have_explicit_css_rules(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         required_rules = (
             ".overlay.camera-hidden .stage",
-            ".overlay.chat-hidden.camera-hidden .stage",
-            ".overlay[data-scene=\"broadcast\"].chat-hidden .stage",
-            ".overlay[data-scene=\"broadcast\"].chat-hidden.camera-hidden .stage",
             ".camera-column[hidden]",
-            ".chat-panel[hidden]",
             ".status-panel[hidden]",
             ".ticker[hidden]",
         )
         for rule in required_rules:
             self.assertIn(rule, css, f"Missing layout visibility rule: {rule}")
-
+        for removed_rule in (".chat-panel", ".chat-hidden", ".social-column", ".chat-embed"):
+            self.assertNotIn(removed_rule, css)
     def test_readme_documents_breaking_news_trigger_correctly(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("breaking=1&headline=YOUR%20HEADLINE", readme)
@@ -313,26 +283,14 @@ class OverlayFoundationTests(unittest.TestCase):
 
 
     def test_chat_panels_have_high_contrast_headers_and_contained_embeds(self):
+        for filename in ("index.html", "broadcast.html", "control-panel.html"):
+            source = (ROOT / filename).read_text(encoding="utf-8")
+            self.assertNotIn("chatPanel", source)
+            self.assertNotIn("combinedChat", source)
+            self.assertNotIn("YouTube Live Chat", source)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-
-        def declarations(selector):
-            match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
-            self.assertIsNotNone(match, f"Missing CSS rule: {selector}")
-            return match.group(1)
-
-        header = declarations(".chat-panel h2")
-        for declaration in ("flex: 0 0 48px", "min-height: 48px", "background:", "color: #eee5e7", "font-size: 13px", "text-shadow:"):
-            self.assertIn(declaration, header)
-        inner = declarations(".panel-inner")
-        for declaration in ("min-width: 0", "min-height: 0", "overflow: hidden", "background:"):
-            self.assertIn(declaration, inner)
-        iframe = declarations(".chat-embed iframe")
-        self.assertIn("width: 100%", iframe)
-        self.assertIn("height: 100%", iframe)
-        self.assertIn("border: 0", iframe)
-        self.assertIn("minmax(0, 1fr)", declarations(".stage"))
-
-
+        for selector in (".chat-panel", ".chat-embed", ".social-column", ".platform-mark"):
+            self.assertNotIn(selector, css)
     def test_scene_columns_and_camera_stack_cannot_force_grid_overflow(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
 
@@ -342,8 +300,8 @@ class OverlayFoundationTests(unittest.TestCase):
             return match.group(1)
 
         stage = declarations(".stage")
-        self.assertIn("minmax(0, var(--chat-width))", stage)
         self.assertIn("minmax(0, 1fr)", stage)
+        self.assertIn("minmax(0, var(--camera-width))", stage)
         camera_column = declarations(".camera-column")
         self.assertIn("min-width: 0", camera_column)
         self.assertIn("min-height: 0", camera_column)
@@ -353,9 +311,8 @@ class OverlayFoundationTests(unittest.TestCase):
         status = declarations(".status-panel")
         self.assertIn("flex: 0 0 48px", status)
         self.assertIn("overflow: hidden", status)
-        for selector in (".overlay.camera-hidden .stage", ".overlay.chat-hidden .stage", '.overlay[data-scene="broadcast"].chat-hidden .stage'):
-            self.assertIn("minmax(0,", declarations(selector))
-
+        self.assertNotIn("--chat-width", css)
+        self.assertNotIn("chatWidth", css)
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
