@@ -79,7 +79,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("cameraHeight", app)
         self.assertIn("params.get('chat') === 'off'", app)
         self.assertIn("params.get('chat') === 'off'", app)
-        self.assertIn("combinedChat", app)
+        self.assertIn('id="combinedChat"', html)
         self.assertIn("chat-hidden", app)
         self.assertIn("cameraWidth", app)
         self.assertIn("cameraColumn.hidden", app)
