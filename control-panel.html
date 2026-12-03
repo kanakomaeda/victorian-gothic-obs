@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#100d10;--panel:#1b1117;--line:#613044;--accent:#a83252;--text:#eee3e8;--muted:#b99eaa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#351321 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Segoe UI,Arial,sans-serif}
-header{padding:22px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font:26px Georgia,serif;letter-spacing:2px;margin:0}header p{margin:4px 0 0;color:var(--muted)}
+header{padding:22px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font:26px Georgia,serif;letter-spacing:2px;margin:0}header p{margin:4px 0 0;color:var(--muted)}.header-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.status-banner{margin:0;max-width:520px;min-width:220px;color:#f0d5df;font-size:12px;padding:8px 11px;border:1px solid #704052;border-radius:7px;background:#21121a;min-height:36px}
 main{display:grid;grid-template-columns:minmax(320px,440px) minmax(420px,1fr);gap:18px;padding:18px;max-width:1700px;margin:auto}
 section{background:rgba(27,17,23,.94);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.settings{max-height:calc(100vh - 110px);overflow:auto}.preview{position:sticky;top:18px;align-self:start}
 h2{font:19px Georgia,serif;color:#e7cbd5;margin:0 0 14px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#d59aad;margin:20px 0 10px;border-bottom:1px solid #482432;padding-bottom:6px}
@@ -19,7 +19,7 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 </style>
 </head>
 <body>
-<header><div><h1>VICTORIAN GOTHIC</h1><p>Overlay Control Panel · Configure, preview and copy your OBS Browser Source URL</p></div><button id="saveTop">Save Settings</button></header>
+<header><div><h1>VICTORIAN GOTHIC</h1><p>Overlay Control Panel · Configure, preview and copy your OBS Browser Source URL</p></div><div class="header-actions"><p id="saveStatusTop" class="status-banner" role="status" aria-live="polite">Changes are saved only when you click Save Settings.</p><button id="saveTop">Save Settings</button></div></header>
 <main>
 <section class="settings">
 <h2>Overlay Settings</h2>
