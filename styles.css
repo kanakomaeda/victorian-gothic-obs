@@ -505,3 +505,59 @@ body {
  .scheduled-horror-alert.is-visible,.horror-message,.horror-bats span { animation:none !important; }
  .scheduled-horror-alert.is-visible { opacity:1; visibility:visible; }
 }
+
+.youtube-chat-message{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-bottom:1px solid rgba(130,75,93,.28);background:rgba(18,10,15,.36);animation:chat-message-in .22s ease-out both}
+.youtube-chat-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:cover;border:1px solid rgba(190,133,153,.65);background:#25131c}
+.youtube-chat-body{min-width:0;flex:1}
+.youtube-chat-author{color:#e5b7c7;font:600 12px/1.35 Georgia,serif;overflow-wrap:anywhere}
+.youtube-chat-text{color:#eee5e8;font:13px/1.45 'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:2px}
+@keyframes chat-message-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* First-party YouTube Live Chat rendering inside the Victorian Gothic panel. */
+.overlay.youtube-api-mode .chat-panel h2 .facebook-mark { display: none; }
+.youtube-api-chat {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143,16,45,.72) rgba(5,4,6,.3);
+}
+.youtube-chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid rgba(177,161,166,.25);
+  background: linear-gradient(110deg, rgba(34,12,20,.86), rgba(10,8,11,.82));
+  box-shadow: inset 2px 0 0 rgba(143,16,45,.68);
+}
+.youtube-chat-avatar {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid rgba(177,161,166,.5);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #18040b;
+}
+.youtube-chat-body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.youtube-chat-author-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+.youtube-chat-author { min-width: 0; color: #eee5e7; font: 600 12px/1.25 Georgia, serif; overflow-wrap: anywhere; }
+.youtube-chat-platform {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #a51d2d;
+  color: #fff;
+  font: 700 9px/1.2 Arial, sans-serif;
+  letter-spacing: .35px;
+  white-space: nowrap;
+}
+.youtube-chat-text { color: #d5c8cc; font: 13px/1.42 Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
