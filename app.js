@@ -58,10 +58,9 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
-  // One combined chat column displays all connected Social Stream Ninja sources.
+  // The chat column is reserved for the direct YouTube Live Chat connection.
   const chatPanel = document.getElementById('chatPanel');
-  if (params.get('chat') === 'off' ||
-      (params.get('youtube') === 'off' && params.get('facebook') === 'off')) {
+  if (params.get('chat') === 'off') {
     chatPanel.hidden = true;
     root.classList.add('chat-hidden');
   }
@@ -238,60 +237,14 @@
   };
   updateTickerScrollSpeed();
 
-  // Legacy Social Stream Ninja fallback; YouTube API mode takes priority.
-  // Its native source badges distinguish the platform on each message.
-  const session = params.get('ssnSession');
-  const password = params.get('ssnPassword');
-  let youtubeEventsFrame = null;
   const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
   const youtubeViewerToken = params.get('youtubeViewerToken') || '';
   const youtubeApiEnabled = /^https:\/\//.test(youtubeApiBase) && /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
   if (youtubeApiEnabled) root.classList.add('youtube-api-mode');
-  if (!youtubeApiEnabled && session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
-    const makeDockUrl = () => {
-      const url = new URL('https://socialstream.ninja/dock.html');
-      url.searchParams.set('session', session);
-      url.searchParams.set('hidemenu', '');
-      url.searchParams.set('darkmode', '');
-      url.searchParams.set('showlikecount', '');
-      url.searchParams.set('showsubscount', '');
-      if (password) url.searchParams.set('password', password);
-      return url.href;
-    };
-    const createChatFrame = () => {
-      const frame = document.createElement('iframe');
-      frame.title = 'Combined YouTube and Facebook live chat';
-      frame.loading = 'eager';
-      frame.referrerPolicy = 'no-referrer';
-      frame.allow = 'autoplay';
-      frame.src = makeDockUrl();
-      return frame;
-    };
-    const combinedChat = document.getElementById('combinedChat');
-  if (youtubeApiEnabled && combinedChat) combinedChat.classList.add('youtube-api-chat');
-    combinedChat.replaceChildren();
-    if (!chatPanel.hidden) {
-      youtubeEventsFrame = createChatFrame();
-      combinedChat.append(youtubeEventsFrame);
-    } else {
-      // Keep the YouTube event bridge alive even when the visible chat panel is hidden.
-      youtubeEventsFrame = createChatFrame();
-      youtubeEventsFrame.style.position = 'absolute';
-      youtubeEventsFrame.style.width = '1px';
-      youtubeEventsFrame.style.height = '1px';
-      youtubeEventsFrame.style.opacity = '0';
-      youtubeEventsFrame.style.pointerEvents = 'none';
-      youtubeEventsFrame.style.left = '-10px';
-      youtubeEventsFrame.style.top = '-10px';
-      root.append(youtubeEventsFrame);
-    }
-  }
 
-  // YouTube counters and named public-subscriber alerts arrive through the
-  // Social Stream Ninja dock iframe's documented overlayNinja postMessage bridge.
+  // YouTube counters and alerts are populated by the direct Worker connection.
   const youtubeStats = document.getElementById('youtubeStats');
   const youtubeStatsEnabled = params.get('youtubeStats') !== 'off';
-  const subscriberAlertsEnabled = params.get('subscriberAlerts') !== 'off';
   const likeAlertsEnabled = params.get('likeAlerts') !== 'off';
   if (!youtubeStatsEnabled) youtubeStats.hidden = true;
   const youtubeSubscriberCount = document.getElementById('youtubeSubscriberCount');
@@ -310,7 +263,6 @@
   const alertSeconds = boundedNumber('youtubeAlertSeconds', 8, 3, 15);
   let previousYoutubeLikes = null;
   let youtubeAlertTimer = null;
-  const seenSubscriberEvents = new Set();
   const formatCount = value => Number(value).toLocaleString('en-US');
   const speakJapanese = message => {
     if (!japaneseVoiceEnabled || !window.speechSynthesis ||
@@ -456,45 +408,6 @@
     connectYoutubeApi();
   }
 
-  const handleYoutubeEvent = data => {
-    if (!data || data.type !== 'youtube') return;
-    if (data.event === 'subscriber_update' && Number.isFinite(Number(data.meta))) {
-      youtubeSubscriberCount.textContent = formatCount(Number(data.meta));
-      if (youtubeStatsEnabled) youtubeStats.hidden = false;
-      return;
-    }
-    if (data.event === 'likes_update' && Number.isFinite(Number(data.meta))) {
-      const likes = Number(data.meta);
-      youtubeLikeCount.textContent = formatCount(likes);
-      if (youtubeStatsEnabled) youtubeStats.hidden = false;
-      if (likeAlertsEnabled && previousYoutubeLikes !== null && likes > previousYoutubeLikes) {
-        const increase = likes - previousYoutubeLikes;
-        showYoutubeEventAlert(
-          'like',
-          '',
-          'いいねをありがとうございます！',
-          '+' + formatCount(increase) + '  ·  ' + formatCount(likes) + ' LIKES'
-        );
-      }
-      previousYoutubeLikes = likes;
-      return;
-    }
-    if (data.event === 'new_follower' && subscriberAlertsEnabled) {
-      const name = typeof data.chatname === 'string' ? data.chatname.trim().slice(0, 80) : '';
-      if (!name) return; // Private/anonymous subscriptions cannot produce named alerts.
-      const meta = data.meta && typeof data.meta === 'object' ? data.meta : {};
-      const eventKey = String(meta.channelId || data.userid || data.id || (name + ':' + (meta.subscribedAt || '')));
-      if (seenSubscriberEvents.has(eventKey)) return;
-      seenSubscriberEvents.add(eventKey);
-      if (seenSubscriberEvents.size > 100) seenSubscriberEvents.delete(seenSubscriberEvents.values().next().value);
-      const groupedCount = Number(meta.count) > 1 ? Number(meta.count) : 1;
-      const shownName = groupedCount > 1 ? name + ' さん +' + (groupedCount - 1) : name;
-      const spokenMessage = groupedCount > 1
-        ? '新しいチャンネル登録ありがとうございます！'
-        : name + 'さん、チャンネル登録ありがとうございます！';
-      showYoutubeEventAlert('subscriber', shownName, spokenMessage);
-    }
-  };
   window.addEventListener('message', event => {
     if (event.source === window.parent && event.data &&
         event.data.victorianGothicTestAlert === 'subscriber') {
@@ -506,10 +419,6 @@
       showYoutubeEventAlert('like', '', 'いいねをありがとうございます！', '+1  ·  1 LIKES');
       return;
     }
-    if (youtubeApiEnabled || !youtubeEventsFrame || event.source !== youtubeEventsFrame.contentWindow ||
-        event.origin !== 'https://socialstream.ninja') return;
-    const data = event.data && event.data.dataReceived && event.data.dataReceived.overlayNinja;
-    if (data) handleYoutubeEvent(data);
   });
 
   // Local image library. Pass a comma-separated list of relative image paths in ?images=...
