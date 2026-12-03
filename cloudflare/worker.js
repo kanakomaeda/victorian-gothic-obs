@@ -154,7 +154,7 @@ export class StateStore extends DurableObject {
         const active = (broadcastData.items || []).find(item => item.snippet?.liveChatId);
         if (!active) {
           this.broadcast({ type: "status", connected: true, live: false, message: "Waiting for an active YouTube livestream" });
-          await this.ctx.storage.setAlarm(Date.now() + 15000);
+          await this.ctx.storage.setAlarm(Date.now() + 60000);
           return;
         }
         liveChatId = active.snippet.liveChatId;
@@ -171,13 +171,16 @@ export class StateStore extends DurableObject {
       const chatResponse = await fetch("https://youtube.googleapis.com/youtube/v3/liveChat/messages?" + params.toString(), { headers });
       const chatData = await chatResponse.json();
       if (!chatResponse.ok) {
-        if (chatData.error?.errors?.some(item => item.reason === "liveChatEnded") || chatData.error?.code === 404) {
+        const apiReasons = (chatData.error?.errors || []).map(item => item.reason);
+        if (apiReasons.includes("quotaExceeded")) throw new Error("YOUTUBE_QUOTA_EXCEEDED: YouTube daily API quota is exhausted; pausing chat requests temporarily.");
+        if (apiReasons.includes("rateLimitExceeded")) throw new Error("YOUTUBE_RATE_LIMITED: YouTube asked the client to slow down.");
+        if (apiReasons.includes("liveChatEnded") || chatData.error?.code === 404) {
           await this.ctx.storage.put("youtube_live_chat_id", "");
           await this.ctx.storage.put("youtube_video_id", "");
           await this.ctx.storage.put("youtube_page_token", "");
           await this.ctx.storage.put("youtube_last_stats_fetch_at", 0);
           this.broadcast({ type: "status", connected: true, live: false, message: "Livestream ended; waiting for the next one" });
-          await this.ctx.storage.setAlarm(Date.now() + 15000);
+          await this.ctx.storage.setAlarm(Date.now() + 60000);
           return;
         }
         throw new Error(chatData.error?.message || "YouTube Live Chat request failed");
@@ -213,11 +216,20 @@ export class StateStore extends DurableObject {
         const stats = videoData.items?.[0]?.statistics;
         if (videoResponse.ok && stats) this.broadcast({ type: "stats", likeCount: stats.likeCount ?? null });
       }
-      const interval = Math.max(5000, Math.min(60000, Number(chatData.pollingIntervalMillis) || 5000));
+      // A 15-second floor reduces quota use while still honoring YouTube's required minimum polling interval.
+      // Do not cap the server interval: polling earlier than pollingIntervalMillis is not allowed.
+      const interval = Math.max(15000, Number(chatData.pollingIntervalMillis) || 5000);
       await this.ctx.storage.setAlarm(Date.now() + interval);
     } catch (error) {
-      this.broadcast({ type: "error", message: String(error?.message || "YouTube connection error").slice(0, 240) });
-      await this.ctx.storage.setAlarm(Date.now() + 30000);
+      const message = String(error?.message || "YouTube connection error");
+      this.broadcast({ type: "error", message: message.slice(0, 240) });
+      // Avoid burning quota on a daily quota failure; transient rate limits get a shorter cooldown.
+      const retryDelay = message.includes("YOUTUBE_QUOTA_EXCEEDED")
+        ? 60 * 60 * 1000
+        : message.includes("YOUTUBE_RATE_LIMITED")
+          ? 2 * 60 * 1000
+          : 30 * 1000;
+      await this.ctx.storage.setAlarm(Date.now() + retryDelay);
     }
   }
 
