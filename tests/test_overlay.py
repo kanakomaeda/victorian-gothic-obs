@@ -79,7 +79,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("cameraHeight", app)
         self.assertIn("params.get('chat') === 'off'", app)
         self.assertIn("params.get('chat') === 'off'", app)
-        self.assertIn("combinedChat", app)
+        self.assertIn('id="combinedChat"', html)
         self.assertIn("chat-hidden", app)
         self.assertIn("cameraWidth", app)
         self.assertIn("cameraColumn.hidden", app)
@@ -198,10 +198,13 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("tickerTrack.replaceChildren()", app)
         self.assertIn("segment.textContent = value", app)
 
-    def test_chat_uses_direct_youtube_worker_without_external_relay(self):
+    def test_chat_panel_has_no_direct_youtube_worker_connection(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("youtubeApiBase", app)
-        self.assertIn("youtubeViewerToken", app)
+        panel = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("youtubeApiBase", app)
+        self.assertNotIn("youtubeViewerToken", app)
+        self.assertNotIn("new WebSocket(socketUrl)", app)
+        self.assertIn('id="combinedChat"', panel)
         self.assertNotIn("socialstream.ninja", app)
         self.assertNotIn("overlayNinja", app)
         self.assertNotIn("ssnSession", app)
@@ -419,26 +422,28 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 225px", reserved_stage)
 
 
-    def test_youtube_stats_and_japanese_alert_markup_and_runtime_hooks_exist(self):
+    def test_japanese_alert_markup_and_manual_runtime_hooks_remain_without_api(self):
         for filename in ("index.html", "broadcast.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
             for element_id in (
-                "youtubeStats", "youtubeSubscriberCount", "youtubeLikeCount",
                 "youtubeEventAlert", "youtubeEventKicker", "youtubeEventName", "youtubeEventThanks"
             ):
                 self.assertIn(f'id="{element_id}"', source)
+            self.assertNotIn('id="youtubeStats"', source)
+            self.assertNotIn('id="youtubeSubscriberCount"', source)
+            self.assertNotIn('id="youtubeLikeCount"', source)
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         for feature in (
-            "youtubeApiBase", "youtubeViewerToken", "new WebSocket(socketUrl)",
-            "data.type === 'chat'", "data.type === 'stats'",
             "SpeechSynthesisUtterance", "ja-JP", "チャンネル登録ありがとうございます！",
-            "いいねをありがとうございます！"
+            "いいねをありがとうございます！", "victorianGothicTestAlert"
         ):
             self.assertIn(feature, app)
+        for removed in ("youtubeApiBase", "youtubeViewerToken", "new WebSocket(socketUrl)", "data.type === 'stats'"):
+            self.assertNotIn(removed, app)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn(".youtube-stats", css)
         self.assertIn(".youtube-event-alert", css)
+        self.assertNotIn(".youtube-stats", css)
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
     def test_overlay_effect_presets_are_available_and_safely_configured(self):

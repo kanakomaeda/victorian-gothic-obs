@@ -45,10 +45,9 @@ class MockElement {
 
 function createEnvironment(search = '', reducedMotion = false, deferImageLoad = false) {
   const ids = [
-    'overlay', 'chatPanel', 'combinedChat', 'streamAlert', 'streamAlertCopy',
+    'overlay', 'chatPanel', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
-    'youtubeStats', 'youtubeSubscriberCount', 'youtubeLikeCount',
     'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
     'effectLayer'
@@ -57,7 +56,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
   )]));
   elements.overlay.dataset.scene = 'gaming';
-  elements.youtubeStats.hidden = true;
   elements.youtubeEventAlert.hidden = true;
 
   const selectors = {
@@ -199,7 +197,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?chat=off');
-  assert.equal(env.elements.chatPanel.hidden, true, 'chat=off hides the direct YouTube chat column');
+  assert.equal(env.elements.chatPanel.hidden, true, 'chat=off hides the chat column');
   assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
 }
 
@@ -384,10 +382,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
-  const env = createEnvironment('?japaneseVoice=off&youtubeStats=off');
+  const env = createEnvironment('?japaneseVoice=off');
   const receive = env.listeners.find(listener => listener.name === 'message').callback;
   receive({ source: env.parentWindow, data: { victorianGothicTestAlert: 'subscriber' } });
-  assert.equal(env.elements.youtubeStats.hidden, true);
   assert.equal(env.elements.youtubeEventAlert.hidden, false,
                'the local subscriber test can still preview its visual alert');
   assert.equal(env.spoken.length, 0, 'Japanese speech can be disabled');
