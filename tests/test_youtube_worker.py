@@ -18,7 +18,7 @@ class YouTubeWorkerSourceTests(unittest.TestCase):
             'env.VIEWER_TOKEN',
             'env.ADMIN_TOKEN',
             'youtube.readonly',
-            'liveChatMessages',
+            'youtube.googleapis.com/youtube/v3/liveChat/messages',
         ):
             self.assertIn(marker, worker)
 
