@@ -6,7 +6,7 @@
   root.dataset.scene = scene === 'broadcast' ? 'broadcast' : 'gaming';
 
   // Optional atmospheric visual preset. The layer sits behind stream panels
-  // and UI so effects decorate the scene without obscuring chat or alerts.
+  // and UI so effects decorate the scene without obscuring alerts.
   const effectLayer = document.getElementById('effectLayer');
   const allowedOverlayEffects = [
     'none', 'mist', 'embers', 'blood-rain', 'moonlight',
