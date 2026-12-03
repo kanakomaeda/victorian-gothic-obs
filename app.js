@@ -58,7 +58,7 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
-  // The chat column is reserved for the direct YouTube Live Chat connection.
+  // The chat column is reserved for the live chat overlay.
   const chatPanel = document.getElementById('chatPanel');
   if (params.get('chat') === 'off') {
     chatPanel.hidden = true;
@@ -237,18 +237,6 @@
   };
   updateTickerScrollSpeed();
 
-  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
-  const youtubeViewerToken = params.get('youtubeViewerToken') || '';
-  const youtubeApiEnabled = /^https:\/\//.test(youtubeApiBase) && /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
-  if (youtubeApiEnabled) root.classList.add('youtube-api-mode');
-
-  // YouTube counters and alerts are populated by the direct Worker connection.
-  const youtubeStats = document.getElementById('youtubeStats');
-  const youtubeStatsEnabled = params.get('youtubeStats') !== 'off';
-  const likeAlertsEnabled = params.get('likeAlerts') !== 'off';
-  if (!youtubeStatsEnabled) youtubeStats.hidden = true;
-  const youtubeSubscriberCount = document.getElementById('youtubeSubscriberCount');
-  const youtubeLikeCount = document.getElementById('youtubeLikeCount');
   const youtubeEventAlert = document.getElementById('youtubeEventAlert');
   const youtubeEventKicker = document.getElementById('youtubeEventKicker');
   const youtubeEventName = document.getElementById('youtubeEventName');
@@ -261,9 +249,7 @@
   const voicePitch = boundedNumber('voicePitch', 1.12, 0.5, 2);
   const voiceRate = boundedNumber('voiceRate', 0.9, 0.5, 1.5);
   const alertSeconds = boundedNumber('youtubeAlertSeconds', 8, 3, 15);
-  let previousYoutubeLikes = null;
   let youtubeAlertTimer = null;
-  const formatCount = value => Number(value).toLocaleString('en-US');
   const speakJapanese = message => {
     if (!japaneseVoiceEnabled || !window.speechSynthesis ||
         typeof SpeechSynthesisUtterance !== 'function') return;
@@ -308,105 +294,6 @@
     const speechText = (configuredSpeech || spokenMessage).replace(/\{name\}/g, name || '');
     speakJapanese(speechText);
   };
-
-  // Direct YouTube Live Chat connection through the Cloudflare Worker.
-  // The viewer token is read-only and intentionally separate from the admin token.
-  let youtubeSocket = null;
-  let youtubeReconnectTimer = null;
-  const combinedChat = document.getElementById('combinedChat');
-  const renderYoutubeChatMessage = message => {
-    if (!combinedChat || !message || !message.id) return;
-    if (Array.from(combinedChat.querySelectorAll('.youtube-chat-message')).some(node => node.dataset.messageId === String(message.id))) return;
-    const row = document.createElement('article');
-    row.className = 'youtube-chat-message';
-    row.dataset.messageId = String(message.id).slice(0, 160);
-    const photo = document.createElement('img');
-    photo.className = 'youtube-chat-avatar';
-    photo.alt = '';
-    photo.loading = 'lazy';
-    const photoUrl = String(message.authorPhoto || '');
-    if (/^https:\/\//i.test(photoUrl)) photo.src = photoUrl;
-    const body = document.createElement('div');
-    body.className = 'youtube-chat-body';
-    const authorLine = document.createElement('div');
-    authorLine.className = 'youtube-chat-author-line';
-    const author = document.createElement('div');
-    author.className = 'youtube-chat-author';
-    author.textContent = String(message.authorName || 'YouTube viewer').slice(0, 100);
-    const platform = document.createElement('span');
-    platform.className = 'youtube-chat-platform';
-    platform.textContent = '▶ YouTube';
-    const text = document.createElement('div');
-    text.className = 'youtube-chat-text';
-    text.textContent = String(message.text || '').slice(0, 2000);
-    authorLine.append(author, platform);
-    body.append(authorLine, text);
-    row.append(photo, body);
-    combinedChat.append(row);
-    while (combinedChat.children.length > 60) combinedChat.firstElementChild.remove();
-    combinedChat.scrollTop = combinedChat.scrollHeight;
-  };
-  const connectYoutubeApi = () => {
-    if (!youtubeApiEnabled || youtubeSocket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(youtubeSocket.readyState)) return;
-    const socketUrl = youtubeApiBase.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') +
-      '/ws?token=' + encodeURIComponent(youtubeViewerToken);
-    try {
-      youtubeSocket = new WebSocket(socketUrl);
-      youtubeSocket.addEventListener('open', () => {
-        if (combinedChat && !combinedChat.querySelector('.youtube-chat-message')) {
-          const note = combinedChat.querySelector('.setup-note');
-          if (note) note.textContent = 'Connected to YouTube. Waiting for an active livestream…';
-        }
-      });
-      youtubeSocket.addEventListener('message', event => {
-        let data;
-        try { data = JSON.parse(event.data); } catch (_) { return; }
-        if (data.type === 'chat') {
-          const note = combinedChat && combinedChat.querySelector('.setup-note');
-          if (note) note.remove();
-          renderYoutubeChatMessage(data.message);
-        } else if (data.type === 'channel' && data.channel) {
-          if (data.channel.subscriberCount !== null && data.channel.subscriberCount !== undefined) {
-            youtubeSubscriberCount.textContent = formatCount(data.channel.subscriberCount);
-            if (youtubeStatsEnabled) youtubeStats.hidden = false;
-          }
-          if (combinedChat) {
-            const note = combinedChat.querySelector('.setup-note');
-            if (note) note.textContent = 'YouTube channel connected: ' + String(data.channel.title || '').slice(0, 100) + '. Waiting for live chat…';
-          }
-        } else if (data.type === 'stats' && data.likeCount !== null && data.likeCount !== undefined) {
-          const likes = Number(data.likeCount);
-          if (!Number.isFinite(likes)) return;
-          youtubeLikeCount.textContent = formatCount(likes);
-          if (youtubeStatsEnabled) youtubeStats.hidden = false;
-          if (likeAlertsEnabled && previousYoutubeLikes !== null && likes > previousYoutubeLikes) {
-            const increase = likes - previousYoutubeLikes;
-            showYoutubeEventAlert('like', '', 'いいねをありがとうございます！', '+' + formatCount(increase) + '  ·  ' + formatCount(likes) + ' LIKES');
-          }
-          previousYoutubeLikes = likes;
-        } else if (data.type === 'status' && combinedChat) {
-          const note = combinedChat.querySelector('.setup-note');
-          if (note) note.textContent = data.live ? 'YouTube livestream connected.' : (data.message || 'Connected to YouTube. Waiting for an active livestream…');
-        } else if (data.type === 'error' && combinedChat) {
-          const note = combinedChat.querySelector('.setup-note');
-          if (note) note.textContent = 'YouTube connection issue: ' + String(data.message || 'Unknown error').slice(0, 160);
-        }
-      });
-      youtubeSocket.addEventListener('close', () => {
-        youtubeReconnectTimer = window.setTimeout(connectYoutubeApi, 5000);
-      });
-      youtubeSocket.addEventListener('error', () => {
-        try { youtubeSocket.close(); } catch (_) {}
-      });
-    } catch (_) {
-      youtubeReconnectTimer = window.setTimeout(connectYoutubeApi, 8000);
-    }
-  };
-  if (youtubeApiEnabled) {
-    const legacyNote = combinedChat && combinedChat.querySelector('.setup-note');
-    if (legacyNote) legacyNote.textContent = 'Connecting securely to YouTube Live Chat…';
-    connectYoutubeApi();
-  }
 
   window.addEventListener('message', event => {
     if (event.source === window.parent && event.data &&
