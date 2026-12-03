@@ -58,13 +58,6 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
-  // The chat column is reserved for the live chat overlay.
-  const chatPanel = document.getElementById('chatPanel');
-  if (params.get('chat') === 'off') {
-    chatPanel.hidden = true;
-    root.classList.add('chat-hidden');
-  }
-
   const statusPanel = document.querySelector('.status-panel');
   if (params.get('status') === 'off') statusPanel.hidden = true;
 
@@ -74,7 +67,6 @@
     root.classList.add('camera-hidden');
   }
   root.style.setProperty('--camera-width', boundedNumber('cameraWidth', 330, 220, 520) + 'px');
-  root.style.setProperty('--chat-width', boundedNumber('chatWidth', 300, 200, 460) + 'px');
   root.style.setProperty('--camera-height', boundedNumber('cameraHeight', 270, 120, 520) + 'px');
   const cameraLabel = params.get('cameraLabel');
   if (cameraLabel && cameraLabel.trim()) document.querySelector('.camera-label').textContent = cameraLabel.trim().slice(0, 48);
