@@ -76,7 +76,6 @@ class OverlayFoundationTests(unittest.TestCase):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="flashImage"', html)
-        self.assertIn("ssnSession", app)
         self.assertIn("cameraHeight", app)
         self.assertIn("params.get('chat') === 'off'", app)
         self.assertIn("params.get('chat') === 'off'", app)
@@ -89,7 +88,6 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("streamAlert", app)
         self.assertIn("has-stream-alert", app)
         self.assertIn("root.classList.remove('has-stream-alert')", app)
-        self.assertIn("Combined YouTube and Facebook live chat", app)
         self.assertNotIn("onlyfrom", app)
         self.assertIn("flashMinSeconds * 1000", app)
         self.assertIn("rangeMs + 1", app)
@@ -200,13 +198,13 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("tickerTrack.replaceChildren()", app)
         self.assertIn("segment.textContent = value", app)
 
-    def test_social_stream_session_is_validated_and_query_encoded(self):
+    def test_chat_uses_direct_youtube_worker_without_external_relay(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("/^[a-zA-Z0-9_-]{3,128}$/.test(session)", app)
-        self.assertIn("url.searchParams.set('session', session)", app)
-        self.assertIn("url.searchParams.set('password', password)", app)
-        self.assertNotIn("onlyfrom", app)
-        self.assertIn("url.searchParams.set('hidemenu', '')", app)
+        self.assertIn("youtubeApiBase", app)
+        self.assertIn("youtubeViewerToken", app)
+        self.assertNotIn("socialstream.ninja", app)
+        self.assertNotIn("overlayNinja", app)
+        self.assertNotIn("ssnSession", app)
 
     def test_layout_visibility_combinations_have_explicit_css_rules(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -227,11 +225,6 @@ class OverlayFoundationTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("breaking=1&headline=YOUR%20HEADLINE", readme)
         self.assertIn("`headline` alone does not trigger it", readme)
-
-    def test_readme_warns_about_password_in_browser_source_url(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("Treat the complete URL containing `ssnPassword` as sensitive", readme)
-        self.assertIn("visible in OBS Browser Source properties", readme)
 
     def test_rss_headlines_decode_common_entities_as_plain_text(self):
         news = (ROOT / "news.js").read_text(encoding="utf-8")
@@ -437,10 +430,10 @@ class OverlayFoundationTests(unittest.TestCase):
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         for feature in (
-            "subscriber_update", "likes_update", "new_follower",
-            "dataReceived.overlayNinja", "https://socialstream.ninja",
+            "youtubeApiBase", "youtubeViewerToken", "new WebSocket(socketUrl)",
+            "data.type === 'chat'", "data.type === 'stats'",
             "SpeechSynthesisUtterance", "ja-JP", "チャンネル登録ありがとうございます！",
-            "いいねをありがとうございます！", "seenSubscriberEvents"
+            "いいねをありがとうございます！"
         ):
             self.assertIn(feature, app)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -497,7 +490,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('id="generatedUrl"', panel)
         self.assertIn('id="testSubscriber"', panel)
         self.assertIn('id="testLike"', panel)
-        for setting in ("scene", "brand", "effect", "ssnSession",
+        for setting in ("scene", "brand", "effect",
                         "subscriberThanks", "likeThanks", "voicePitch", "voiceRate"):
             self.assertIn(setting, panel_js)
         self.assertIn("URLSearchParams", panel_js)

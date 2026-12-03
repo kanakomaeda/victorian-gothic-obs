@@ -26,7 +26,6 @@ A transparent, browser-based overlay designed to run **inside the original OBS S
 6. Keep the Browser Source background transparent. Do not add a CSS background to the page.
 7. Place the overlay Browser Source above your gameplay and camera sources. Position/size your camera source underneath the transparent camera-frame opening; the overlay only provides the decorative frame and does not capture or position the camera source itself. Resize/crop only if your canvas uses a different resolution.
 
-**To enable URL-configured features** (Social Stream Ninja chat and image library), use the Browser Source **URL** field instead of the Local file checkbox. Enter a local file URL such as `file:///C:/Victorian-Gothic-OBS/index.html?ssnSession=YOUR_SESSION_ID&images=assets/images/one.png,assets/images/two.png` (replace the folder path and values with your actual ones). Keep the folder in the same permanent location. Local file mode without URL parameters displays the default layout only.
 
 For the Broadcast layout, select `broadcast.html` as the Browser Source's local file. For Gaming, select `index.html`. Both files use the same shared styles and scripts.
 
@@ -44,11 +43,10 @@ Effects are drawn behind the scene panels, chat, camera frame, and alerts so imp
 
 ## Overlay Control Panel
 
-Open `control-panel.html` from the same folder as the overlay. The panel provides a visual preview and controls for Gaming/Broadcast scene selection, labels, camera/chat/ticker visibility, visual effects, Social Stream Ninja session details, YouTube subscriber/like alerts, Japanese popup and spoken messages, speech pitch/rate, and alert duration. Settings can be saved in that browser and the panel generates an OBS Browser Source URL for the selected scene.
+Open `control-panel.html` from the same folder as the overlay. The panel provides a visual preview and controls for Gaming/Broadcast scene selection, labels, camera/chat/ticker visibility, visual effects, YouTube API connection settings, YouTube subscriber/like alerts, Japanese popup and spoken messages, speech pitch/rate, and alert duration. Settings can be saved in that browser and the panel generates an OBS Browser Source URL for the selected scene.
 
-The panel preview and generated URL use the same query-string settings consumed by `app.js`; they do not edit the overlay source files. If the repository is hosted with GitHub Pages, open the published `control-panel.html` page. If running locally, open it from the extracted project folder and use the generated local file URL in OBS. Keep any URL containing `ssnPassword` private.
 
-Use the Test Subscriber Alert and Test Like Alert buttons to preview the visual popup. Actual YouTube events still require a configured Social Stream Ninja session connected to the channel owner, WebSocket mode, subscriber-count capture, and platform like-total capture. Only public subscribers can be named; likes are aggregate totals. Browser speech uses the Japanese voice installed and exposed by the host computer, so exact voice gender or a seductive timbre cannot be guaranteed by browser speech synthesis.
+Use the Test Subscriber Alert and Test Like Alert buttons to preview the visual popup. Actual YouTube chat and channel statistics require the Cloudflare Worker and YouTube account authorization. YouTube exposes aggregate like totals and public subscriber counts, but does not provide a feed of individual subscriber names. Browser speech uses the Japanese voice installed and exposed by the host computer, so exact voice gender or a seductive timbre cannot be guaranteed by browser speech synthesis.
 
 ## YouTube live stats and Japanese alerts
 
@@ -60,27 +58,6 @@ The default Japanese messages are:
 
 The browser speech engine speaks the Japanese thank-you line using an installed `ja-JP` voice. It prefers known Japanese female-sounding voice names (such as Nanami, Haruka, Kyoko, Mizuki, or Sayaka) and raises the pitch for a cute style. The actual voice depends on the Japanese voices installed and exposed by Windows/Chrome/Edge/OBS Chromium; an exact voice cannot be guaranteed if the system does not provide one.
 
-### Required Social Stream Ninja setup
-
-1. Connect your own YouTube channel in Social Stream Ninja and sign in as the channel owner for its YouTube API/WebSocket connection.
-2. Enable WebSocket mode for the YouTube source.
-3. Enable the YouTube subscriber count and **Send platform like totals** capture options in Social Stream Ninja. Subscriber count events use `subscriber_update`; like totals use `likes_update`.
-4. Keep the same Social Stream Ninja session ID in the overlay URL. Refresh the overlay Browser Source after changing the session or Social Stream Ninja capture settings.
-5. Use the overlay's test-alert URL parameters to trigger Japanese subscriber and like alerts to preview the popup. The live preview is visual; browser audio permissions and available Japanese voices determine whether test speech is audible.
-
-**Important YouTube limits:** Individual new-subscriber alerts are polled and may be delayed or incomplete. Only publicly visible subscriptions can be identified; private subscribers do not produce a named alert. Subscriber alert detection requires the channel-owner account. Like totals are aggregate counts and cannot identify who liked. These are platform/API limitations, not overlay bugs.
-
-## Social Stream Ninja setup
-
-1. Install and enable the Social Stream Ninja browser extension.
-2. Open your YouTube live chat and Facebook Live page and make sure both sources are being captured.
-3. Open the generated Main chat overlay / control dock link and copy the session ID from its `session=` value.
-4. Add that value as `ssnSession` in the local overlay URL. If your session uses a password, also add `ssnPassword`.
-   Treat the complete URL containing `ssnPassword` as sensitive: it is visible in OBS Browser Source properties, so do not share screenshots or logs that expose it.
-5. Keep the Social Stream Ninja capture sources active while streaming. The overlay filters the shared session into separate YouTube and Facebook panels and skips loading any panel hidden by URL settings.
-
-See the [Social Stream Ninja OBS guide](https://socialstream.ninja/docs/obs-quick-start) and [platform-filtered overlays guide](https://socialstream.ninja/docs/multiple-overlays-guide).
-
 ## Browser Source URLs (when hosted)
 
 - Gaming: `https://YOUR-HOST/index.html?scene=gaming`
@@ -88,13 +65,12 @@ See the [Social Stream Ninja OBS guide](https://socialstream.ninja/docs/obs-quic
 
 Optional URL parameters:
 - `camera=off` hides the camera column
-- `chat=off` hides both chat panels; `youtube=off` or `facebook=off` hides only the selected platform panel
+- `chat=off` hides the YouTube Live Chat panel
 - `cameraWidth=330`, `chatWidth=300`, and `cameraHeight=270` adjust layout dimensions (values are safely clamped)
 - `cameraLabel=YOUR%20LABEL` changes the camera frame caption (up to 48 characters; long text is clipped within the frame)
 - `alert=YOUR%20MESSAGE` shows a general live alert; optional `alertType=info|success|warning` and `alertSeconds=10` (3–60 seconds). While visible, the layout shifts down to reserve an alert band. The alert banner has a fixed 66-pixel height; long messages are clipped to two lines so they cannot cover the scene.
 - `breaking=1&headline=YOUR%20HEADLINE` shows the Breaking News banner; `headline` alone does not trigger it
 - `ticker=YOUR%20TICKER%20TEXT` replaces RSS headlines; `ticker=` (empty) keeps the default RSS ticker, while `ticker=off` hides it and skips feed requests
-- `ssnSession=YOUR_SESSION_ID` and optional `ssnPassword=YOUR_PASSWORD` for separate Social Stream Ninja YouTube/Facebook chat panels
 - `images=assets/images/one.png,assets/images/two.jpg` for local image flashes
 - `flashes=off` disables automatic image flashes
 - `flashMinSeconds=120` and `flashMaxSeconds=300` set the random image-flash interval (30–1800 seconds; defaults to 2–5 minutes)
@@ -108,14 +84,12 @@ Optional URL parameters:
 
 ## Scheduled Horror Message\n\nThe overlay supports a daily scheduled announcement through URL parameters. Enable it, choose a local time, enter the message, and the overlay displays it beginning three minutes before that time. It uses a full-canvas Gothic red flash, animated bats, and a short synthesized horror drone; the alert duration and sound toggle are configurable. The schedule repeats daily while the Browser Source stays loaded. Browser audio policies and OBS source mute/monitor settings can prevent sound, so confirm audio permissions and routing in OBS. The source timer uses the computer's local timezone.\n\nOptional URL parameters: `scheduledHorror=1`, `scheduledTime=20:00`, `scheduledMessage=YOUR%20MESSAGE`, `scheduledDuration=30`, and `scheduledSound=1` (set to `0` to mute).\n\n## Development status
 
-This is the first visual foundation, not a production-complete overlay. Social Stream Ninja chat embedding, configurable local image flashes, and RSS ticker source integration are implemented in source. They still require user-side session/image configuration and runtime validation. The local image flash loader accepts images only from the overlay's `assets/images/` library, rejects traversal, encoded path separators, out-of-library URLs, and mismatched file hosts (including remote UNC-style file URLs), preloads each selected image with a fresh browser image object so repeated/cached image paths can retrigger their animation reliably, and ignores superseded preload requests. The Gazette news ticker now searches only the VAMPIR Global section of Netmarble's official forum (`forum.netmarble.com/vampir_gb/view/`) through Google News RSS discovery and rss2json transport. It accepts results only when publisher metadata identifies the VAMPIR Global forum path (`/vampir_gb/`) on Netmarble's official forum host and the article URL is an official VAMPIR Global article or a Google News wrapper for that publisher. Clan War / War of Occupation headlines receive highest priority, Skirmish second, and other VAMPIR Global notices third. Headlines are clickable, cached under a new VAMPIR-only cache key, deduplicated, safely rendered as text, and refreshed on a bounded interval with a 12-second request timeout. Live publisher metadata and Browser Source link behavior still require runtime verification. A non-empty custom `ticker=` URL value takes priority and disables automatic RSS replacement; an empty `ticker=` value falls back to the default RSS feeds. Dependency-free Node runtime smoke harnesses execute `app.js` against a simulated DOM to check default startup, scene selection, visibility controls, numeric bounds, safe text rendering, Social Stream Ninja URL routing, alert dismissal timers, and local image-flash scheduling/manual hotkey behavior. The RSS harness exercises mocked feed responses, malformed feed-item and non-string title filtering, direct official links without converter publisher metadata, flattened VAMPIR publisher metadata on Google News wrapper links, empty-result official-forum fallback, entity decoding, per-feed cached fallback after network, HTTP, converter-status, and JSON-parse failures, request aborts, refresh/speed bounds, and ticker-off/manual/empty-override fallback behavior. The app also checks the reduced-motion media preference before scheduling, loading, or manually triggering image flashes. These are application-logic smoke tests, not a real Chromium/OBS visual test. Remaining scene refinements and full production verification are not complete.
 
 ## Roadmap
 
 1. Visual foundation and scene layouts
 2. Finalize Gaming and Broadcast scene composition
 3. Camera frame and layout controls
-4. Social Stream Ninja chat integration (implemented: pass your shared session with `ssnSession`; optional `ssnPassword`; YouTube/Facebook are filtered separately)
 5. VAMPIR Global-only news discovery (Clan War / War of Occupation first, Skirmish second, then other official VAMPIR Global notices), official-publisher filtering, clickable headlines, deduplication, local cache, default five-minute refresh
 6. Local image library via `?images=path1,path2`; automatic random 2–5 minute fade/flash/glitch effects (configurable interval and effect selection); disable with `flashes=off`; manual flash via OBS Browser Source Interact → Alt+Shift+F
 7. Production checks and user-led runtime test of both overlay scenes in OBS Studio
