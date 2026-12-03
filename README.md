@@ -42,6 +42,14 @@ Adjust:
 
 Effects are drawn behind the scene panels, chat, camera frame, and alerts so important stream content remains readable. Only one preset is active at a time. The operating system's reduced-motion preference disables effect animation.
 
+## Overlay Control Panel
+
+Open `control-panel.html` from the same folder as the overlay. The panel provides a visual preview and controls for Gaming/Broadcast scene selection, labels, camera/chat/ticker visibility, visual effects, Social Stream Ninja session details, YouTube subscriber/like alerts, Japanese popup and spoken messages, speech pitch/rate, and alert duration. Settings can be saved in that browser and the panel generates an OBS Browser Source URL for the selected scene.
+
+The panel preview and generated URL use the same query-string settings consumed by `app.js`; they do not edit the overlay source files. If the repository is hosted with GitHub Pages, open the published `control-panel.html` page. If running locally, open it from the extracted project folder and use the generated local file URL in OBS. Keep any URL containing `ssnPassword` private.
+
+Use the Test Subscriber Alert and Test Like Alert buttons to preview the visual popup. Actual YouTube events still require a configured Social Stream Ninja session connected to the channel owner, WebSocket mode, subscriber-count capture, and platform like-total capture. Only public subscribers can be named; likes are aggregate totals. Browser speech uses the Japanese voice installed and exposed by the host computer, so exact voice gender or a seductive timbre cannot be guaranteed by browser speech synthesis.
+
 ## YouTube live stats and Japanese alerts
 
 The overlay can show the YouTube channel subscriber total and the live video's like total. When the like total increases, it displays a centered Japanese thank-you popup with a generic like count; YouTube does not provide the identity of individual viewers who press Like, so the overlay never invents a liker name. New public subscribers can trigger a centered popup with the subscriber's name.

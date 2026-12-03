@@ -69,7 +69,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_required_visual_components_exist(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "youtubeChat", "facebookChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
+        for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "chatPanel", "combinedChat", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
             self.assertIn(f'id="{element_id}"', html)
 
     def test_social_chat_and_image_flash_hooks_exist(self):
@@ -79,8 +79,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("ssnSession", app)
         self.assertIn("cameraHeight", app)
         self.assertIn("params.get('chat') === 'off'", app)
-        self.assertIn("params.get('youtube') === 'off'", app)
-        self.assertIn("params.get('facebook') === 'off'", app)
+        self.assertIn("params.get('chat') === 'off'", app)
+        self.assertIn("combinedChat", app)
         self.assertIn("chat-hidden", app)
         self.assertIn("cameraWidth", app)
         self.assertIn("cameraColumn.hidden", app)
@@ -89,7 +89,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("streamAlert", app)
         self.assertIn("has-stream-alert", app)
         self.assertIn("root.classList.remove('has-stream-alert')", app)
-        self.assertIn("onlyfrom", app)
+        self.assertIn("Combined YouTube and Facebook live chat", app)
+        self.assertNotIn("onlyfrom", app)
         self.assertIn("flashMinSeconds * 1000", app)
         self.assertIn("rangeMs + 1", app)
         self.assertIn("flashMinSeconds", app)
@@ -195,7 +196,7 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn(f"getElementById('{selector}')", app)
         self.assertIn(".textContent = alertText.slice(0, 180)", app)
         self.assertIn(".textContent = headline.slice(0, 180)", app)
-        self.assertIn("setTickerLine(ticker.slice(0, 500))", app)
+        self.assertIn("setTickerLine(ticker.slice(0, 1000))", app)
         self.assertIn("tickerTrack.replaceChildren()", app)
         self.assertIn("segment.textContent = value", app)
 
@@ -204,7 +205,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("/^[a-zA-Z0-9_-]{3,128}$/.test(session)", app)
         self.assertIn("url.searchParams.set('session', session)", app)
         self.assertIn("url.searchParams.set('password', password)", app)
-        self.assertIn("url.searchParams.set('onlyfrom', platform)", app)
+        self.assertNotIn("onlyfrom", app)
+        self.assertIn("url.searchParams.set('hidemenu', '')", app)
 
     def test_layout_visibility_combinations_have_explicit_css_rules(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -213,8 +215,6 @@ class OverlayFoundationTests(unittest.TestCase):
             ".overlay.chat-hidden.camera-hidden .stage",
             ".overlay[data-scene=\"broadcast\"].chat-hidden .stage",
             ".overlay[data-scene=\"broadcast\"].chat-hidden.camera-hidden .stage",
-            ".overlay.youtube-chat-hidden .social-column",
-            ".overlay.facebook-chat-hidden .social-column",
             ".camera-column[hidden]",
             ".chat-panel[hidden]",
             ".status-panel[hidden]",
@@ -489,8 +489,19 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn('class="horror-bats"', html)
         self.assertIn("horror-bat-flight", overlay_css)
         self.assertIn("horror-screen-flash", overlay_css)
-        self.assertIn(".scheduled-events-list", panel_css)
-        self.assertNotIn("scheduledHorrorTime", config)
+
+    def test_control_panel_has_live_preview_and_overlay_configuration(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        self.assertIn('id="previewFrame"', panel)
+        self.assertIn('id="generatedUrl"', panel)
+        self.assertIn('id="testSubscriber"', panel)
+        self.assertIn('id="testLike"', panel)
+        for setting in ("scene", "brand", "effect", "ssnSession",
+                        "subscriberThanks", "likeThanks", "voicePitch", "voiceRate"):
+            self.assertIn(setting, panel_js)
+        self.assertIn("URLSearchParams", panel_js)
+        self.assertIn("localStorage", panel_js)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

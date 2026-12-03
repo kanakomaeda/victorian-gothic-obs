@@ -58,19 +58,12 @@
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
-  // Optional chat visibility controls for scenes that need a cleaner layout.
-  const youtubePanel = document.getElementById('youtubePanel');
-  const facebookPanel = document.getElementById('facebookPanel');
-  if (params.get('chat') === 'off') {
-    youtubePanel.hidden = true;
-    facebookPanel.hidden = true;
+  // One combined chat column displays all connected Social Stream Ninja sources.
+  const chatPanel = document.getElementById('chatPanel');
+  if (params.get('chat') === 'off' ||
+      (params.get('youtube') === 'off' && params.get('facebook') === 'off')) {
+    chatPanel.hidden = true;
     root.classList.add('chat-hidden');
-  } else {
-    if (params.get('youtube') === 'off') youtubePanel.hidden = true;
-    if (params.get('facebook') === 'off') facebookPanel.hidden = true;
-    if (youtubePanel.hidden && facebookPanel.hidden) root.classList.add('chat-hidden');
-    else if (youtubePanel.hidden) root.classList.add('youtube-chat-hidden');
-    else if (facebookPanel.hidden) root.classList.add('facebook-chat-hidden');
   }
 
   const statusPanel = document.querySelector('.status-panel');
@@ -230,7 +223,7 @@
   };
   setTickerLine(tickerTrack.textContent);
   if (ticker === 'off') tickerSection.hidden = true;
-  else if (ticker) setTickerLine(ticker.slice(0, 500));
+  else if (ticker) setTickerLine(ticker.slice(0, 1000));
   // Keep the Gazette at a steady pixel velocity regardless of headline count.
   // The control-panel slider now offers a practical 10-120 px/sec range.
   const updateTickerScrollSpeed = () => {
@@ -245,57 +238,52 @@
   };
   updateTickerScrollSpeed();
 
-  // Social Stream Ninja: one shared session, two platform-filtered dock views.
+  // Legacy Social Stream Ninja fallback; YouTube API mode takes priority.
+  // Its native source badges distinguish the platform on each message.
   const session = params.get('ssnSession');
   const password = params.get('ssnPassword');
   let youtubeEventsFrame = null;
-  if (session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
-    const makeDockUrl = platform => {
+  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
+  const youtubeViewerToken = params.get('youtubeViewerToken') || '';
+  const youtubeApiEnabled = /^https:\/\//.test(youtubeApiBase) && /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
+  if (youtubeApiEnabled) root.classList.add('youtube-api-mode');
+  if (!youtubeApiEnabled && session && /^[a-zA-Z0-9_-]{3,128}$/.test(session)) {
+    const makeDockUrl = () => {
       const url = new URL('https://socialstream.ninja/dock.html');
       url.searchParams.set('session', session);
-      url.searchParams.set('onlyfrom', platform);
       url.searchParams.set('hidemenu', '');
       url.searchParams.set('darkmode', '');
-      if (platform === 'youtube') {
-        url.searchParams.set('showlikecount', '');
-        url.searchParams.set('showsubscount', '');
-      }
+      url.searchParams.set('showlikecount', '');
+      url.searchParams.set('showsubscount', '');
       if (password) url.searchParams.set('password', password);
       return url.href;
     };
-    [['youtubeChat', 'youtube', 'youtubePanel'], ['facebookChat', 'facebook', 'facebookPanel']]
-      .forEach(([id, platform, visibilityId]) => {
-      const panel = document.getElementById(id);
-      panel.replaceChildren();
-      // Visibility belongs to the outer panel, not the inner iframe container.
-      // Do not contact the external chat service when that outer panel is hidden.
-      if (document.getElementById(visibilityId).hidden) return;
+    const createChatFrame = () => {
       const frame = document.createElement('iframe');
-      frame.title = platform + ' live chat';
+      frame.title = 'Combined YouTube and Facebook live chat';
       frame.loading = 'eager';
       frame.referrerPolicy = 'no-referrer';
       frame.allow = 'autoplay';
-      frame.src = makeDockUrl(platform);
-      panel.append(frame);
-      if (platform === 'youtube') youtubeEventsFrame = frame;
-    });
-    // Keep the YouTube event bridge alive even when the visible chat panel is hidden.
-    if (!youtubeEventsFrame) {
-      const frame = document.createElement('iframe');
-      frame.title = 'YouTube live event receiver';
-      frame.loading = 'eager';
-      frame.referrerPolicy = 'no-referrer';
-      frame.allow = 'autoplay';
-      frame.src = makeDockUrl('youtube');
-      frame.style.position = 'absolute';
-      frame.style.width = '1px';
-      frame.style.height = '1px';
-      frame.style.opacity = '0';
-      frame.style.pointerEvents = 'none';
-      frame.style.left = '-10px';
-      frame.style.top = '-10px';
-      root.append(frame);
-      youtubeEventsFrame = frame;
+      frame.src = makeDockUrl();
+      return frame;
+    };
+    const combinedChat = document.getElementById('combinedChat');
+  if (youtubeApiEnabled && combinedChat) combinedChat.classList.add('youtube-api-chat');
+    combinedChat.replaceChildren();
+    if (!chatPanel.hidden) {
+      youtubeEventsFrame = createChatFrame();
+      combinedChat.append(youtubeEventsFrame);
+    } else {
+      // Keep the YouTube event bridge alive even when the visible chat panel is hidden.
+      youtubeEventsFrame = createChatFrame();
+      youtubeEventsFrame.style.position = 'absolute';
+      youtubeEventsFrame.style.width = '1px';
+      youtubeEventsFrame.style.height = '1px';
+      youtubeEventsFrame.style.opacity = '0';
+      youtubeEventsFrame.style.pointerEvents = 'none';
+      youtubeEventsFrame.style.left = '-10px';
+      youtubeEventsFrame.style.top = '-10px';
+      root.append(youtubeEventsFrame);
     }
   }
 
@@ -313,7 +301,13 @@
   const youtubeEventName = document.getElementById('youtubeEventName');
   const youtubeEventThanks = document.getElementById('youtubeEventThanks');
   const japaneseVoiceEnabled = params.get('japaneseVoice') !== 'off';
-  const alertSeconds = boundedNumber('youtubeAlertSeconds', 6, 3, 15);
+  const subscriberThanks = (params.get('subscriberThanks') || 'チャンネル登録ありがとうございます！').slice(0, 180);
+  const likeThanks = (params.get('likeThanks') || 'いいねをありがとうございます！').slice(0, 180);
+  const subscriberSpeech = (params.get('subscriberSpeech') || '').slice(0, 180);
+  const likeSpeech = (params.get('likeSpeech') || '').slice(0, 180);
+  const voicePitch = boundedNumber('voicePitch', 1.12, 0.5, 2);
+  const voiceRate = boundedNumber('voiceRate', 0.9, 0.5, 1.5);
+  const alertSeconds = boundedNumber('youtubeAlertSeconds', 8, 3, 15);
   let previousYoutubeLikes = null;
   let youtubeAlertTimer = null;
   const seenSubscriberEvents = new Set();
@@ -324,8 +318,8 @@
     try {
       const utterance = new SpeechSynthesisUtterance(message);
       utterance.lang = 'ja-JP';
-      utterance.pitch = 1.35;
-      utterance.rate = 1.02;
+      utterance.pitch = voicePitch;
+      utterance.rate = voiceRate;
       const voices = window.speechSynthesis.getVoices();
       const japaneseVoices = voices.filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
       const preferredVoice = japaneseVoices.find(voice =>
@@ -342,11 +336,11 @@
     if (kind === 'subscriber') {
       youtubeEventKicker.textContent = '新しいチャンネル登録者！';
       youtubeEventName.textContent = name;
-      youtubeEventThanks.textContent = 'チャンネル登録ありがとうございます！';
+      youtubeEventThanks.textContent = subscriberThanks;
     } else {
       youtubeEventKicker.textContent = 'いいね！';
       youtubeEventName.textContent = countText;
-      youtubeEventThanks.textContent = 'いいねをありがとうございます！';
+      youtubeEventThanks.textContent = likeThanks;
     }
     youtubeEventAlert.hidden = false;
     youtubeEventAlert.classList.remove('is-visible');
@@ -358,8 +352,110 @@
       youtubeEventAlert.hidden = true;
       youtubeAlertTimer = null;
     }, alertSeconds * 1000);
-    speakJapanese(spokenMessage);
+    const configuredSpeech = kind === 'subscriber' ? subscriberSpeech : likeSpeech;
+    const speechText = (configuredSpeech || spokenMessage).replace(/\{name\}/g, name || '');
+    speakJapanese(speechText);
   };
+
+  // Direct YouTube Live Chat connection through the Cloudflare Worker.
+  // The viewer token is read-only and intentionally separate from the admin token.
+  let youtubeSocket = null;
+  let youtubeReconnectTimer = null;
+  const combinedChat = document.getElementById('combinedChat');
+  const renderYoutubeChatMessage = message => {
+    if (!combinedChat || !message || !message.id) return;
+    if (Array.from(combinedChat.querySelectorAll('.youtube-chat-message')).some(node => node.dataset.messageId === String(message.id))) return;
+    const row = document.createElement('article');
+    row.className = 'youtube-chat-message';
+    row.dataset.messageId = String(message.id).slice(0, 160);
+    const photo = document.createElement('img');
+    photo.className = 'youtube-chat-avatar';
+    photo.alt = '';
+    photo.loading = 'lazy';
+    const photoUrl = String(message.authorPhoto || '');
+    if (/^https:\/\//i.test(photoUrl)) photo.src = photoUrl;
+    const body = document.createElement('div');
+    body.className = 'youtube-chat-body';
+    const authorLine = document.createElement('div');
+    authorLine.className = 'youtube-chat-author-line';
+    const author = document.createElement('div');
+    author.className = 'youtube-chat-author';
+    author.textContent = String(message.authorName || 'YouTube viewer').slice(0, 100);
+    const platform = document.createElement('span');
+    platform.className = 'youtube-chat-platform';
+    platform.textContent = '▶ YouTube';
+    const text = document.createElement('div');
+    text.className = 'youtube-chat-text';
+    text.textContent = String(message.text || '').slice(0, 2000);
+    authorLine.append(author, platform);
+    body.append(authorLine, text);
+    row.append(photo, body);
+    combinedChat.append(row);
+    while (combinedChat.children.length > 60) combinedChat.firstElementChild.remove();
+    combinedChat.scrollTop = combinedChat.scrollHeight;
+  };
+  const connectYoutubeApi = () => {
+    if (!youtubeApiEnabled || youtubeSocket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(youtubeSocket.readyState)) return;
+    const socketUrl = youtubeApiBase.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') +
+      '/ws?token=' + encodeURIComponent(youtubeViewerToken);
+    try {
+      youtubeSocket = new WebSocket(socketUrl);
+      youtubeSocket.addEventListener('open', () => {
+        if (combinedChat && !combinedChat.querySelector('.youtube-chat-message')) {
+          const note = combinedChat.querySelector('.setup-note');
+          if (note) note.textContent = 'Connected to YouTube. Waiting for an active livestream…';
+        }
+      });
+      youtubeSocket.addEventListener('message', event => {
+        let data;
+        try { data = JSON.parse(event.data); } catch (_) { return; }
+        if (data.type === 'chat') {
+          const note = combinedChat && combinedChat.querySelector('.setup-note');
+          if (note) note.remove();
+          renderYoutubeChatMessage(data.message);
+        } else if (data.type === 'channel' && data.channel) {
+          if (data.channel.subscriberCount !== null && data.channel.subscriberCount !== undefined) {
+            youtubeSubscriberCount.textContent = formatCount(data.channel.subscriberCount);
+            if (youtubeStatsEnabled) youtubeStats.hidden = false;
+          }
+          if (combinedChat) {
+            const note = combinedChat.querySelector('.setup-note');
+            if (note) note.textContent = 'YouTube channel connected: ' + String(data.channel.title || '').slice(0, 100) + '. Waiting for live chat…';
+          }
+        } else if (data.type === 'stats' && data.likeCount !== null && data.likeCount !== undefined) {
+          const likes = Number(data.likeCount);
+          if (!Number.isFinite(likes)) return;
+          youtubeLikeCount.textContent = formatCount(likes);
+          if (youtubeStatsEnabled) youtubeStats.hidden = false;
+          if (likeAlertsEnabled && previousYoutubeLikes !== null && likes > previousYoutubeLikes) {
+            const increase = likes - previousYoutubeLikes;
+            showYoutubeEventAlert('like', '', 'いいねをありがとうございます！', '+' + formatCount(increase) + '  ·  ' + formatCount(likes) + ' LIKES');
+          }
+          previousYoutubeLikes = likes;
+        } else if (data.type === 'status' && combinedChat) {
+          const note = combinedChat.querySelector('.setup-note');
+          if (note) note.textContent = data.live ? 'YouTube livestream connected.' : (data.message || 'Connected to YouTube. Waiting for an active livestream…');
+        } else if (data.type === 'error' && combinedChat) {
+          const note = combinedChat.querySelector('.setup-note');
+          if (note) note.textContent = 'YouTube connection issue: ' + String(data.message || 'Unknown error').slice(0, 160);
+        }
+      });
+      youtubeSocket.addEventListener('close', () => {
+        youtubeReconnectTimer = window.setTimeout(connectYoutubeApi, 5000);
+      });
+      youtubeSocket.addEventListener('error', () => {
+        try { youtubeSocket.close(); } catch (_) {}
+      });
+    } catch (_) {
+      youtubeReconnectTimer = window.setTimeout(connectYoutubeApi, 8000);
+    }
+  };
+  if (youtubeApiEnabled) {
+    const legacyNote = combinedChat && combinedChat.querySelector('.setup-note');
+    if (legacyNote) legacyNote.textContent = 'Connecting securely to YouTube Live Chat…';
+    connectYoutubeApi();
+  }
+
   const handleYoutubeEvent = data => {
     if (!data || data.type !== 'youtube') return;
     if (data.event === 'subscriber_update' && Number.isFinite(Number(data.meta))) {
@@ -410,7 +506,7 @@
       showYoutubeEventAlert('like', '', 'いいねをありがとうございます！', '+1  ·  1 LIKES');
       return;
     }
-    if (!youtubeEventsFrame || event.source !== youtubeEventsFrame.contentWindow ||
+    if (youtubeApiEnabled || !youtubeEventsFrame || event.source !== youtubeEventsFrame.contentWindow ||
         event.origin !== 'https://socialstream.ninja') return;
     const data = event.data && event.data.dataReceived && event.data.dataReceived.overlayNinja;
     if (data) handleYoutubeEvent(data);

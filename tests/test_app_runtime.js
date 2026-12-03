@@ -45,9 +45,9 @@ class MockElement {
 
 function createEnvironment(search = '', reducedMotion = false, deferImageLoad = false) {
   const ids = [
-    'overlay', 'youtubePanel', 'facebookPanel', 'streamAlert', 'streamAlertCopy',
+    'overlay', 'chatPanel', 'combinedChat', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
-    'youtubeChat', 'facebookChat', 'flashLayer', 'flashImage',
+    'flashLayer', 'flashImage',
     'youtubeStats', 'youtubeSubscriberCount', 'youtubeLikeCount',
     'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
@@ -141,8 +141,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const env = createEnvironment();
   assert.equal(env.elements.overlay.dataset.scene, 'gaming');
   assert.equal(env.document.title, 'Victorian Gothic — Gaming Scene');
-  assert.equal(env.elements.youtubePanel.hidden, false);
-  assert.equal(env.elements.facebookPanel.hidden, false);
+  assert.equal(env.elements.chatPanel.hidden, false);
   assert.equal(env.selectors['.camera-column'].hidden, false);
   assert.equal(env.selectors['.status-panel'].hidden, false);
   assert.equal(env.elements.ticker.children.length, 0);
@@ -182,8 +181,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.selectors['.status-panel'].hidden, true);
   assert.equal(env.intervals.length, 0,
                'a hidden status panel should not keep an unnecessary clock interval running');
-  assert.equal(env.elements.youtubePanel.hidden, true);
-  assert.equal(env.elements.facebookPanel.hidden, true);
+  assert.equal(env.elements.chatPanel.hidden, true);
   assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);
   assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
   assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), true);
@@ -201,8 +199,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?youtube=off&facebook=off');
-  assert.equal(env.elements.youtubePanel.hidden, true);
-  assert.equal(env.elements.facebookPanel.hidden, true);
+  assert.equal(env.elements.chatPanel.hidden, true,
+               'legacy URLs with both platform panels disabled hide the combined chat');
   assert.equal(env.elements.overlay.classList.contains('chat-hidden'), true);
 }
 
@@ -216,18 +214,15 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?youtube=off');
-  assert.equal(env.elements.youtubePanel.hidden, true);
-  assert.equal(env.elements.facebookPanel.hidden, false);
-  assert.equal(env.elements.overlay.classList.contains('youtube-chat-hidden'), true);
+  assert.equal(env.elements.chatPanel.hidden, false,
+               'a legacy single-platform flag does not filter a combined multi-platform dock');
   assert.equal(env.elements.overlay.classList.contains('chat-hidden'), false);
 }
 
 {
   const chatModes = [
-    { name: 'both', params: '', youtubeHidden: false, facebookHidden: false },
-    { name: 'youtube-only', params: '&facebook=off', youtubeHidden: false, facebookHidden: true },
-    { name: 'facebook-only', params: '&youtube=off', youtubeHidden: true, facebookHidden: false },
-    { name: 'none', params: '&chat=off', youtubeHidden: true, facebookHidden: true }
+    { name: 'combined', params: '', chatHidden: false },
+    { name: 'none', params: '&chat=off', chatHidden: true }
   ];
   for (const scene of ['gaming', 'broadcast']) {
     for (const cameraOff of [false, true]) {
@@ -236,20 +231,14 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
         const env = createEnvironment(query);
         const root = env.elements.overlay;
         assert.equal(root.dataset.scene, scene, scene + '/' + chat.name + ' scene');
-        assert.equal(env.elements.youtubePanel.hidden, chat.youtubeHidden,
-                     scene + '/' + chat.name + ' YouTube visibility');
-        assert.equal(env.elements.facebookPanel.hidden, chat.facebookHidden,
-                     scene + '/' + chat.name + ' Facebook visibility');
+        assert.equal(env.elements.chatPanel.hidden, chat.chatHidden,
+                     scene + '/' + chat.name + ' combined chat visibility');
         assert.equal(env.selectors['.camera-column'].hidden, cameraOff,
                      scene + '/' + chat.name + ' camera visibility');
         assert.equal(root.classList.contains('camera-hidden'), cameraOff,
                      scene + '/' + chat.name + ' camera layout class');
-        assert.equal(root.classList.contains('chat-hidden'), chat.name === 'none',
+        assert.equal(root.classList.contains('chat-hidden'), chat.chatHidden,
                      scene + '/' + chat.name + ' chat layout class');
-        assert.equal(root.classList.contains('youtube-chat-hidden'), chat.name === 'facebook-only',
-                     scene + '/' + chat.name + ' YouTube-only layout class');
-        assert.equal(root.classList.contains('facebook-chat-hidden'), chat.name === 'youtube-only',
-                     scene + '/' + chat.name + ' Facebook-only layout class');
       }
     }
   }
@@ -257,14 +246,12 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?ssnSession=abc_123&ssnPassword=a%26b');
-  const youtube = env.elements.youtubeChat.children[0];
-  const facebook = env.elements.facebookChat.children[0];
-  assert.equal(youtube.title, 'youtube live chat');
-  assert.equal(facebook.title, 'facebook live chat');
-  assert.equal(new URL(youtube.src).searchParams.get('onlyfrom'), 'youtube');
-  assert.equal(new URL(facebook.src).searchParams.get('onlyfrom'), 'facebook');
-  assert.equal(new URL(youtube.src).searchParams.get('password'), 'a&b');
-  assert.equal(youtube.referrerPolicy, 'no-referrer');
+  const combined = env.elements.combinedChat.children[0];
+  assert.equal(combined.title, 'Combined YouTube and Facebook live chat');
+  assert.equal(new URL(combined.src).searchParams.get('onlyfrom'), null,
+               'the shared dock must not filter out either platform');
+  assert.equal(new URL(combined.src).searchParams.get('password'), 'a&b');
+  assert.equal(combined.referrerPolicy, 'no-referrer');
 }
 
 {
@@ -272,46 +259,38 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     '?ssnSession=' + 'A'.repeat(128) +
     '&ssnPassword=' + encodeURIComponent('a&b=c?#/%')
   );
-  const youtube = env.elements.youtubeChat.children[0];
-  const facebook = env.elements.facebookChat.children[0];
-  assert.ok(youtube && facebook, 'a session ID at the 128-character upper boundary is accepted');
-  assert.equal(new URL(youtube.src).origin, 'https://socialstream.ninja',
+  const combined = env.elements.combinedChat.children[0];
+  assert.ok(combined, 'a session ID at the 128-character upper boundary is accepted');
+  assert.equal(new URL(combined.src).origin, 'https://socialstream.ninja',
                'chat iframe origin must remain pinned to the trusted service');
-  assert.equal(new URL(youtube.src).searchParams.get('session'), 'A'.repeat(128));
-  assert.equal(new URL(youtube.src).searchParams.get('password'), 'a&b=c?#/%',
+  assert.equal(new URL(combined.src).searchParams.get('session'), 'A'.repeat(128));
+  assert.equal(new URL(combined.src).searchParams.get('password'), 'a&b=c?#/%',
                'reserved password characters must remain a single encoded query value');
 }
 
 {
   for (const session of ['ab', 'A'.repeat(129), 'bad session', 'abc&session=attacker']) {
     const env = createEnvironment('?ssnSession=' + encodeURIComponent(session));
-    assert.equal(env.elements.youtubeChat.children.length, 0,
-                 'invalid session IDs must not create a YouTube iframe');
-    assert.equal(env.elements.facebookChat.children.length, 0,
-                 'invalid session IDs must not create a Facebook iframe');
+    assert.equal(env.elements.combinedChat.children.length, 0,
+                 'invalid session IDs must not create a combined chat iframe');
   }
 }
 
 {
   const env = createEnvironment('?ssnSession=abc_123&chat=off');
-  assert.equal(env.elements.youtubeChat.children.length, 0,
-               'hidden YouTube panel must not load an external iframe');
-  assert.equal(env.elements.facebookChat.children.length, 0,
-               'hidden Facebook panel must not load an external iframe');
+  assert.equal(env.elements.combinedChat.children.length, 0,
+               'hidden combined chat must not load a visible external iframe');
 }
 
 {
   const env = createEnvironment('?ssnSession=abc_123&youtube=off');
-  assert.equal(env.elements.youtubeChat.children.length, 0,
-               'disabled YouTube panel must not load an external iframe');
-  assert.equal(env.elements.facebookChat.children.length, 1,
-               'visible Facebook panel still loads its iframe');
+  assert.equal(env.elements.combinedChat.children.length, 1,
+               'legacy single-platform flags leave the combined chat dock connected');
 }
 
 {
   const env = createEnvironment('?ssnSession=bad%20session');
-  assert.equal(env.elements.youtubeChat.children.length, 0);
-  assert.equal(env.elements.facebookChat.children.length, 0);
+  assert.equal(env.elements.combinedChat.children.length, 0);
 }
 
 {
@@ -456,7 +435,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?ssnSession=abc123');
-  const youtubeFrame = env.elements.youtubeChat.children[0];
+  const youtubeFrame = env.elements.combinedChat.children[0];
   assert.ok(youtubeFrame.src.includes('showlikecount'));
   assert.ok(youtubeFrame.src.includes('showsubscount'));
   const receive = env.listeners.find(listener => listener.name === 'message').callback;
@@ -523,7 +502,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?ssnSession=abc123&subscriberAlerts=off&japaneseVoice=off&youtubeStats=off');
-  const youtubeFrame = env.elements.youtubeChat.children[0];
+  const youtubeFrame = env.elements.combinedChat.children[0];
   const receive = env.listeners.find(listener => listener.name === 'message').callback;
   receive({
     source: youtubeFrame.contentWindow,

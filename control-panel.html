@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d10">
+<title>Victorian Gothic — Control Panel</title>
+<style>
+:root{color-scheme:dark;--bg:#100d10;--panel:#1b1117;--line:#613044;--accent:#a83252;--text:#eee3e8;--muted:#b99eaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#351321 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Segoe UI,Arial,sans-serif}
+header{padding:22px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font:26px Georgia,serif;letter-spacing:2px;margin:0}header p{margin:4px 0 0;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(320px,440px) minmax(420px,1fr);gap:18px;padding:18px;max-width:1700px;margin:auto}
+section{background:rgba(27,17,23,.94);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.settings{max-height:calc(100vh - 110px);overflow:auto}.preview{position:sticky;top:18px;align-self:start}
+h2{font:19px Georgia,serif;color:#e7cbd5;margin:0 0 14px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#d59aad;margin:20px 0 10px;border-bottom:1px solid #482432;padding-bottom:6px}
+label{display:block;color:#d8c2cc;font-size:12px;margin:10px 0 5px}input,select,textarea{width:100%;background:#0d090c;border:1px solid #593044;color:var(--text);border-radius:7px;padding:9px;font:inherit}input[type=checkbox]{width:auto;accent-color:#b33d60}input[type=range]{padding:0;accent-color:#b33d60}textarea{min-height:64px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;align-items:center;gap:8px;margin:9px 0}.check label{margin:0;font-size:13px}
+button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121f);color:white;padding:10px 14px;border-radius:7px;font-weight:600;cursor:pointer}button.secondary{background:#21151c;border-color:#573044}button:active{transform:translateY(1px)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.url{word-break:break-all;color:#e6bdca;background:#0b080a;padding:10px;border-radius:7px;font:12px Consolas,monospace;margin-top:10px}
+.preview-viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #704052;border-radius:8px;background:transparent}.preview-viewport iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;border-radius:0;background:transparent;transform-origin:top left}.hint{font-size:12px;color:var(--muted)}.status{font-size:12px;color:#d9b8c5;min-height:18px;margin-top:8px}
+@media(max-width:900px){main{grid-template-columns:1fr}.settings{max-height:none}.preview{position:static}} 
+</style>
+</head>
+<body>
+<header><div><h1>VICTORIAN GOTHIC</h1><p>Overlay Control Panel · Configure, preview and copy your OBS Browser Source URL</p></div><button id="saveTop">Save Settings</button></header>
+<main>
+<section class="settings">
+<h2>Overlay Settings</h2>
+<h3>Scene & Layout</h3>
+<label for="scene">Scene</label><select id="scene"><option value="gaming">Gaming</option><option value="broadcast">Broadcast</option></select>
+<div class="grid2"><div><label for="brand">Top Brand</label><input id="brand" value="GHIEL" maxlength="32"></div><div><label for="gameLabel">Center Label</label><input id="gameLabel" value="THE MAIN ATTRACTION" maxlength="40"></div></div><label for="tickerLabel">Ticker Title</label><input id="tickerLabel" value="THE GOTHIC GAZETTE" maxlength="32">\n<label for="tickerMessage">The Gothic Gazette message</label><textarea id="tickerMessage" maxlength="1000" placeholder="Leave blank to show automatic VAMPIR Global headlines. Enter your own message to replace them."></textarea><p class="hint">Leave this blank for automatic official VAMPIR Global headlines, or enter a custom message to display your own Gazette ticker.</p>
+<label for="cameraLabel">Camera Caption</label><input id="cameraLabel" value="LIVE FROM SAPPHIRE 1" maxlength="48">
+<div class="check"><input type="checkbox" id="camera"><label for="camera">Show camera frame</label></div>
+<div class="check"><input type="checkbox" id="chat"><label for="chat">Show combined YouTube + Facebook chat</label></div>
+<p class="hint">YouTube API chat appears here when connected. Facebook / Social Stream Ninja remains available until the new YouTube connection is tested.</p>
+<div class="check"><input type="checkbox" id="ticker"><label for="ticker">Show Gothic Gazette ticker</label></div><div class="check"><input type="checkbox" id="status"><label for="status">Show ON AIR status and elapsed timer</label></div><div class="grid2"><div><label for="cameraWidth">Camera width (px)</label><input id="cameraWidth" type="number" min="220" max="520" value="330"></div><div><label for="cameraHeight">Camera height (px)</label><input id="cameraHeight" type="number" min="120" max="520" value="270"></div></div><label for="chatWidth">Chat column width (px)</label><input id="chatWidth" type="number" min="200" max="460" value="300">
+<h3>Visual Effects</h3>
+<label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="mist">Gothic Mist</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
+<div class="grid2"><div><label for="effectIntensity">Intensity <output id="intensityOut">65</output>%</label><input type="range" id="effectIntensity" min="0" max="100" value="65"></div><div><label for="effectOpacity">Opacity <output id="opacityOut">70</output>%</label><input type="range" id="effectOpacity" min="0" max="100" value="70"></div></div>
+<label for="effectSpeed">Animation speed <output id="speedOut">100</output>%</label><input type="range" id="effectSpeed" min="25" max="300" value="100">
+<h3>YouTube API Connection</h3>
+<label for="youtubeWorkerUrl">Cloudflare Worker URL</label><input id="youtubeWorkerUrl" value="https://victorian-gothic-youtube.victorian-gothic.workers.dev" spellcheck="false">
+<label for="youtubeAdminToken">Control Panel access token</label><input id="youtubeAdminToken" type="password" autocomplete="off" placeholder="Private ADMIN_TOKEN from Cloudflare Worker Secrets">
+<label for="youtubeViewerToken">OBS viewer token</label><input id="youtubeViewerToken" type="password" autocomplete="off" placeholder="Private VIEWER_TOKEN from Cloudflare Worker Secrets">
+<div class="actions"><button id="youtubeConnect">Connect YouTube</button><button id="youtubeCheck" class="secondary">Check Connection</button><button id="youtubeDisconnect" class="secondary">Disconnect</button></div>
+<p id="youtubeApiStatus" class="status" role="status">Not checked. Configure Worker secrets and Google OAuth first.</p>
+<p class="hint">This connects YouTube Live Chat directly to the overlay. The viewer token is included in the OBS URL; the admin token is used only by this Control Panel. Never share either token.</p>
+<h3>Legacy Social Stream Ninja Connection</h3>
+<label for="ssnSession">Session ID</label><input id="ssnSession" autocomplete="off" placeholder="Paste your Social Stream Ninja session ID">
+<label for="ssnPassword">Session password (if enabled)</label><input id="ssnPassword" type="password" autocomplete="off" placeholder="Optional">
+<p class="hint">The session password is included in the generated OBS URL. Treat that URL as private and do not share it.</p>
+<h3>YouTube Alerts & Japanese Voice</h3>
+<div class="check"><input type="checkbox" id="youtubeStats" checked><label for="youtubeStats">Show subscriber and like counters</label></div>
+<div class="check"><input type="checkbox" id="subscriberAlerts" checked><label for="subscriberAlerts">Subscriber popup alerts</label></div>
+<div class="check"><input type="checkbox" id="likeAlerts" checked><label for="likeAlerts">Like popup alerts</label></div>
+<div class="check"><input type="checkbox" id="japaneseVoice" checked><label for="japaneseVoice">Speak Japanese thank-you messages</label></div>
+<label for="youtubeAlertSeconds">Alert duration (seconds)</label><input id="youtubeAlertSeconds" type="range" min="3" max="15" value="8">
+<label for="subscriberThanks">Subscriber popup message</label><textarea id="subscriberThanks">チャンネル登録ありがとうございます！また会いに来てくださいね…♡</textarea>
+<label for="likeThanks">Like popup message</label><textarea id="likeThanks">いいねをありがとうございます。もっと楽しんでいってくださいね…♡</textarea>
+<label for="subscriberSpeech">Subscriber spoken message</label><textarea id="subscriberSpeech">新しい仲間が増えましたね。チャンネル登録ありがとうございます。また会いに来てくださいね。</textarea>
+<label for="likeSpeech">Like spoken message</label><textarea id="likeSpeech">いいね、ありがとうございます。もっと楽しんでいってくださいね。</textarea>
+<div class="grid2"><div><label for="voicePitch">Voice pitch (0.5–2.0)</label><input id="voicePitch" type="number" min=".5" max="2" step=".05" value="1.12"></div><div><label for="voiceRate">Voice speed (0.5–1.5)</label><input id="voiceRate" type="number" min=".5" max="1.5" step=".05" value=".9"></div></div>
+<p class="hint">The panel selects an available Japanese voice, preferring known feminine voice names. Voice gender and seductive tone cannot be guaranteed by browser speech synthesis; test on the same Windows/OBS computer.</p>
+<div class="actions"><button id="testSubscriber" class="secondary">Test Subscriber Alert</button><button id="testLike" class="secondary">Test Like Alert</button><button id="save">Save Settings</button></div>
+<h3>OBS Browser Source URL</h3><div id="generatedUrl" class="url">Configure settings to generate URL.</div>
+<div class="actions"><button id="copy">Copy OBS URL</button><button id="reset" class="secondary">Reset Defaults</button></div>
+<div id="saveStatus" class="status" role="status"></div>
+</section>
+<section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. Browser speech audio may require a click on a test button.</p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
+</main>
+<script src="./control-panel.js"></script>
+</body>
+</html>
