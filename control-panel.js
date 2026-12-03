@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','chatWidth','effect','effectIntensity','effectOpacity','effectSpeed','japaneseVoice','youtubeAlertSeconds','subscriberThanks','likeThanks','subscriberSpeech','likeSpeech','voicePitch','voiceRate'];
+const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','japaneseVoice','youtubeAlertSeconds','subscriberThanks','likeThanks','subscriberSpeech','likeSpeech','voicePitch','voiceRate'];
 const defaults = {scene:'gaming',brand:'GHIEL',gameLabel:'THE MAIN ATTRACTION',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,japaneseVoice:true,youtubeAlertSeconds:8,subscriberThanks:'チャンネル登録ありがとうございます！また会いに来てくださいね…♡',likeThanks:'いいねをありがとうございます。もっと楽しんでいってくださいね…♡',subscriberSpeech:'{name}さん、新しい仲間が増えましたね。チャンネル登録ありがとうございます。また会いに来てくださいね。',likeSpeech:'いいね、ありがとうございます。もっと楽しんでいってくださいね。',voicePitch:1.12,voiceRate:.9};
 function read(){const data={};ids.forEach(id=>{const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;});return data;}
 function apply(data){ids.forEach(id=>{const el=$(id);if(!(id in data))return;if(el.type==='checkbox')el.checked=!!data[id];else el.value=data[id];});}
