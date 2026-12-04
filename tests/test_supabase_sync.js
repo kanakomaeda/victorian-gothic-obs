@@ -32,11 +32,22 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-realism-pass'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-realism-pass'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-empty-labels'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-empty-labels'));
-assert.ok(panelHtml.includes('control-panel.js?v=20261205-empty-labels'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-threejs-webgl'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-threejs-webgl'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-threejs-webgl'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-threejs-webgl'));
+assert.ok(panelHtml.includes('control-panel.js?v=20261205-threejs-webgl'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
+
+
+assert.match(appJs, /three@0\.180\.0\/build\/three\.module\.js/);
+assert.match(appJs, /new THREE\.WebGLRenderer/);
+assert.match(appJs, /new THREE\.PerspectiveCamera/);
+assert.match(appJs, /ShaderMaterial/);
+assert.match(appJs, /threejs-webgl/);
+assert.doesNotMatch(appJs, /getContext\('2d'/);
+assert.ok(gamingHtml.includes('app.js?v=20261205-threejs-webgl'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-threejs-webgl'));
+assert.ok(effectCss.includes('.webgl-effect-canvas'));
 
 console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
