@@ -18,7 +18,7 @@ assert.match(panelJs, /signInWithOtp/);
 assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
-assert.match(read('styles.css'), /Layered, low-contrast fog banks/);
+assert.match(read('styles.css'), /data-effect="mist"/);
 assert.match(read('styles.css'), /effect-mist-sweep/);
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
@@ -30,7 +30,7 @@ for (const html of [gamingHtml, broadcastHtml]) {
 
 const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
-  assert.match(effectCss, new RegExp('data-effect="\\\\?' + preset.replace('-', '\\\\-') + '"'));
+  assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
 assert.match(gamingHtml, /styles\\.css\\?v=20261205-effects/);
 assert.match(broadcastHtml, /styles\\.css\\?v=20261205-effects/);
