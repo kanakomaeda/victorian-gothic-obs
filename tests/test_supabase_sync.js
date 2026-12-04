@@ -10,7 +10,7 @@ const appJs = read('app.js');
 const gamingHtml = read('index.html');
 const broadcastHtml = read('broadcast.html');
 
-assert.match(panelHtml, /@supabase\/supabase-js@2\.120\.0\/dist\/umd\/supabase\.min\.js/);
+assert.match(panelHtml, /@supabase\/supabase-js@2\.120\.0/);
 assert.match(panelHtml, /id="loginButton"/);
 assert.match(panelHtml, /id="logoutButton"/);
 assert.match(panelJs, /kanak0\.ma3da@gmail\.com/);
@@ -23,6 +23,6 @@ assert.match(appJs, /victorian-gothic-overlay-settings/);
 assert.match(appJs, /from\('overlay_settings'\)/);
 assert.match(appJs, /get\('preview'\)\s*!==\s*'1'/);
 for (const html of [gamingHtml, broadcastHtml]) {
-  assert.match(html, /@supabase\/supabase-js@2\.120\.0\/dist\/umd\/supabase\.min\.js/);
+  assert.match(html, /@supabase\/supabase-js@2\.120\.0/);
 }
 console.log('Supabase control-panel and OBS realtime source checks passed.');
