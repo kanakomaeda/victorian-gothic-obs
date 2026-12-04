@@ -423,6 +423,252 @@
     }
   });
 
+
+
+  // True 3D atmospheric renderer powered by Three.js/WebGL.
+  // Loaded dynamically so the rest of the overlay still works if WebGL is unavailable.
+  if (effectLayer && overlayEffect !== 'none' && effectIntensity > 0 && effectOpacity > 0) {
+    effectLayer.classList.add('depth-engine');
+    effectLayer.hidden = false;
+    const startThreeRenderer = async () => {
+      try {
+        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+        if (!effectLayer.isConnected) return;
+        const renderer = new THREE.WebGLRenderer({
+          alpha: true, antialias: true, powerPreference: 'high-performance',
+          premultipliedAlpha: false
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(effectLayer.clientWidth || 1920, effectLayer.clientHeight || 1080, false);
+        renderer.setClearColor(0x000000, 0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.domElement.className = 'webgl-effect-canvas';
+        renderer.domElement.setAttribute('aria-hidden', 'true');
+        effectLayer.appendChild(renderer.domElement);
+
+        const scene3D = new THREE.Scene();
+        const camera3D = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 120);
+        camera3D.position.set(0, 0, 27);
+        const ambient = new THREE.AmbientLight(0x6f6278, 0.45);
+        scene3D.add(ambient);
+        const moonLight = new THREE.DirectionalLight(0x9baedc, overlayEffect === 'moonlight' ? 1.8 : 0.28);
+        moonLight.position.set(8, 12, 10);
+        scene3D.add(moonLight);
+        const emberLight = new THREE.PointLight(0xff5428, overlayEffect === 'embers' ? 2.2 : 0.15, 32);
+        emberLight.position.set(-7, -3, 5);
+        scene3D.add(emberLight);
+
+        const random = (a,b) => a + Math.random() * (b-a);
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const intensity = effectIntensity / 100;
+        const opacity = effectOpacity;
+        const speed = effectSpeed;
+        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 360 : 190) * (0.5 + intensity));
+        const world = { width: 48, height: 27, depth: 34 };
+
+        // Custom point shader gives each real 3D particle a soft, lit volume.
+        const particleVertex = `
+          attribute float aSize;
+          attribute float aAlpha;
+          varying float vAlpha;
+          void main() {
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = clamp(aSize * (34.0 / max(1.0, -mv.z)), 1.0, 58.0);
+            vAlpha = aAlpha;
+          }
+        `;
+        const particleFragment = `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          uniform float uRain;
+          varying float vAlpha;
+          void main() {
+            vec2 p = gl_PointCoord - vec2(0.5);
+            float d = length(vec2(p.x * (uRain > 0.5 ? 0.22 : 1.0), p.y));
+            float core = 1.0 - smoothstep(uRain > 0.5 ? 0.12 : 0.08, uRain > 0.5 ? 0.5 : 0.5, d);
+            float glow = exp(-d * (uRain > 0.5 ? 8.0 : 5.5));
+            float alpha = (core * 0.72 + glow * 0.34) * vAlpha * uOpacity;
+            if (alpha < 0.012) discard;
+            gl_FragColor = vec4(uColor * (0.72 + glow * 0.9), alpha);
+          }
+        `;
+        const particlePositions = new Float32Array(particleCount * 3);
+        const particleSizes = new Float32Array(particleCount);
+        const particleAlphas = new Float32Array(particleCount);
+        const particleData = [];
+        for (let i=0;i<particleCount;i++) {
+          const z = random(-18, 12);
+          particlePositions[i*3] = random(-world.width/2, world.width/2);
+          particlePositions[i*3+1] = random(-world.height/2, world.height/2);
+          particlePositions[i*3+2] = z;
+          particleSizes[i] = random(0.08,0.32) * (1.2 + (z+18)/30);
+          particleAlphas[i] = random(0.28,0.92);
+          particleData.push({ drift:random(-0.35,0.35), fall:random(0.45,1.5), phase:random(0,6.28), z });
+        }
+        const particleGeometry = new THREE.BufferGeometry();
+        particleGeometry.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
+        particleGeometry.setAttribute('aSize',new THREE.BufferAttribute(particleSizes,1));
+        particleGeometry.setAttribute('aAlpha',new THREE.BufferAttribute(particleAlphas,1));
+        const particleColor = overlayEffect === 'embers' ? new THREE.Color(0xff9a52)
+          : overlayEffect === 'snow' ? new THREE.Color(0xdce8ff)
+          : overlayEffect === 'blood-rain' ? new THREE.Color(0xa80e31)
+          : overlayEffect === 'glitch' ? new THREE.Color(0x9d75ff)
+          : new THREE.Color(0xb9c7df);
+        const particleMaterial = new THREE.ShaderMaterial({
+          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0} },
+          vertexShader:particleVertex, fragmentShader:particleFragment,
+          transparent:true, depthWrite:false, blending:overlayEffect === 'blood-rain' ? THREE.NormalBlending : THREE.AdditiveBlending
+        });
+        const particles = new THREE.Points(particleGeometry,particleMaterial);
+        particles.frustumCulled = false;
+        scene3D.add(particles);
+
+        // Layered animated 3D fog volumes using a procedural shader on planes at different depths.
+        const fogVertex = `
+          varying vec2 vUv;
+          varying vec3 vWorld;
+          void main() {
+            vUv = uv;
+            vec4 worldPos = modelMatrix * vec4(position,1.0);
+            vWorld = worldPos.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `;
+        const fogFragment = `
+          uniform float uTime;
+          uniform float uOpacity;
+          uniform float uScale;
+          uniform vec3 uTint;
+          varying vec2 vUv;
+          varying vec3 vWorld;
+          float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+          float noise(vec2 p){
+            vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+            return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+                       mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+          }
+          float fbm(vec2 p){
+            float v=0.0,a=.55;
+            for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}
+            return v;
+          }
+          void main(){
+            vec2 p=vUv*vec2(3.2,1.25)*uScale;
+            p.x += uTime*.012*(1.0+uScale*.12);
+            p.y += sin(uTime*.09+p.x*2.0)*.035;
+            float n=fbm(p+vec2(fbm(p*1.7)));
+            float edge=smoothstep(0.0,.22,vUv.y)*smoothstep(0.0,.18,1.0-vUv.y);
+            float cloud=smoothstep(.37,.79,n)*edge;
+            float alpha=cloud*uOpacity*(.10+.18*uScale);
+            gl_FragColor=vec4(uTint,alpha);
+          }
+        `;
+        const fogMeshes=[];
+        if (overlayEffect === 'mist' || overlayEffect === 'moonlight' || overlayEffect === 'cinematic') {
+          for(let i=0;i<5;i++){
+            const material=new THREE.ShaderMaterial({
+              uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity},uScale:{value:0.65+i*.22},uTint:{value:new THREE.Color(i%2?0x9da8ba:0xc0c9d9)}},
+              vertexShader:fogVertex,fragmentShader:fogFragment,transparent:true,depthWrite:false,side:THREE.DoubleSide
+            });
+            const mesh=new THREE.Mesh(new THREE.PlaneGeometry(54,30),material);
+            mesh.position.set(random(-3,3),random(-5,2),-13+i*4);
+            mesh.rotation.z=random(-.06,.06);
+            scene3D.add(mesh);fogMeshes.push(mesh);
+          }
+        }
+
+        // 3D moon orb, physically placed light and soft halo.
+        if (overlayEffect === 'moonlight') {
+          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.35,32,24),
+            new THREE.MeshStandardMaterial({color:0xdce6ff,emissive:0x718ac4,emissiveIntensity:1.15,roughness:.72,metalness:0}));
+          moon.position.set(15,9,-7);scene3D.add(moon);
+          const halo=new THREE.PointLight(0x9eb9ff,3.4,45);halo.position.copy(moon.position);scene3D.add(halo);
+          const cone=new THREE.Mesh(new THREE.ConeGeometry(7,24,48,1,true),
+            new THREE.MeshBasicMaterial({color:0x9eb9ed,transparent:true,opacity:.055*opacity,depthWrite:false,side:THREE.DoubleSide}));
+          cone.position.set(11,-2,-9);cone.rotation.z=-.28;scene3D.add(cone);
+        }
+
+        // Arcane runes use real 3D torus geometry and animated rotation.
+        const runeGroup=new THREE.Group();
+        if (overlayEffect === 'arcane-runes') {
+          for(let i=0;i<3;i++){
+            const ring=new THREE.Mesh(new THREE.TorusGeometry(5+i*1.15,.025,8,160),
+              new THREE.MeshBasicMaterial({color:i===1?0xc58ce8:0x8f5ab9,transparent:true,opacity:.5-i*.1,blending:THREE.AdditiveBlending}));
+            ring.rotation.x=.45+i*.18;ring.rotation.y=.3-i*.14;runeGroup.add(ring);
+          }
+          runeGroup.position.set(0,0,-5);scene3D.add(runeGroup);
+        }
+
+        let lightningNext=performance.now()+random(4200,9000), lightningOff=0;
+        const lightningLight=new THREE.PointLight(0xc4d7ff,0,70);
+        lightningLight.position.set(random(-8,8),10,4);scene3D.add(lightningLight);
+        let bolt=null;
+        const makeBolt=()=>{
+          if(bolt){scene3D.remove(bolt);bolt.geometry.dispose();bolt.material.dispose();}
+          const points=[];let x=random(-12,12),y=13,z=random(-5,5);points.push(new THREE.Vector3(x,y,z));
+          for(let i=0;i<15;i++){x+=random(-1.8,1.8);y-=random(1.1,1.8);points.push(new THREE.Vector3(x,y,z+random(-.2,.2)));}
+          const geometry=new THREE.BufferGeometry().setFromPoints(points);
+          const material=new THREE.LineBasicMaterial({color:0xd9e6ff,transparent:true,opacity:.96});
+          bolt=new THREE.Line(geometry,material);scene3D.add(bolt);
+        };
+
+        let previous=performance.now(),animationId=0,disposed=false;
+        const resize=()=>{
+          if(disposed)return;
+          const w=Math.max(1,effectLayer.clientWidth||1920),h=Math.max(1,effectLayer.clientHeight||1080);
+          renderer.setSize(w,h,false);camera3D.aspect=w/h;camera3D.updateProjectionMatrix();
+        };
+        const onResize=()=>resize();
+        window.addEventListener('resize',onResize,{passive:true});
+        const render=(now)=>{
+          if(disposed)return;
+          const dt=Math.min(.05,(now-previous)/1000||.016);previous=now;
+          const t=now*.001;
+          if(!reducedMotion){
+            for(let i=0;i<particleCount;i++){
+              const p=particleData[i],k=i*3;
+              p.phase+=dt*speed;
+              particlePositions[k]+=p.drift*dt*speed*(.35+p.z/22);
+              if(overlayEffect==='embers')particlePositions[k+1]+=p.fall*dt*speed*(.7+p.z/24);
+              else if(overlayEffect==='blood-rain')particlePositions[k+1]-=p.fall*dt*speed*4.2;
+              else particlePositions[k+1]-=p.fall*dt*speed*(overlayEffect==='snow'?.65:.15);
+              if(overlayEffect==='snow')particlePositions[k]+=Math.sin(p.phase)*dt*.42;
+              if(particlePositions[k+1]>world.height/2+1)particlePositions[k+1]=-world.height/2-1;
+              if(particlePositions[k+1]<-world.height/2-1)particlePositions[k+1]=world.height/2+1;
+              if(particlePositions[k]>world.width/2)particlePositions[k]=-world.width/2;
+              if(particlePositions[k]<-world.width/2)particlePositions[k]=world.width/2;
+            }
+            particleGeometry.attributes.position.needsUpdate=true;
+            fogMeshes.forEach((mesh,i)=>{mesh.material.uniforms.uTime.value=t*(.55+i*.08);mesh.position.x=Math.sin(t*.08+i*1.7)*1.6;});
+            runeGroup.rotation.z+=dt*.08*speed;runeGroup.rotation.y+=dt*.025*speed;
+            if(overlayEffect==='lightning'){
+              if(now>lightningNext){makeBolt();lightningLight.position.x=random(-10,10);lightningLight.intensity=3.8*opacity;lightningOff=now+150;lightningNext=now+random(5000,11000);}
+              if(lightningOff && now>lightningOff){lightningLight.intensity=0;if(bolt){scene3D.remove(bolt);bolt.geometry.dispose();bolt.material.dispose();bolt=null;}lightningOff=0;}
+            }
+            if(overlayEffect==='embers')emberLight.intensity=1.3+Math.sin(t*5)*.55;
+          }
+          renderer.render(scene3D,camera3D);
+          animationId=requestAnimationFrame(render);
+        };
+        resize();
+        if(!reducedMotion)animationId=requestAnimationFrame(render);else renderer.render(scene3D,camera3D);
+        window.addEventListener('pagehide',()=>{
+          disposed=true;cancelAnimationFrame(animationId);window.removeEventListener('resize',onResize);
+          particleGeometry.dispose();particleMaterial.dispose();
+          fogMeshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});
+          renderer.dispose();
+        },{once:true});
+        effectLayer.dataset.renderer='threejs-webgl';
+      } catch(error) {
+        console.error('[Victorian Gothic] Three.js/WebGL renderer unavailable; retaining CSS fallback.',error);
+        effectLayer.dataset.renderer='fallback';
+        effectLayer.classList.remove('depth-engine');
+      }
+    };
+    startThreeRenderer();
+  }
+
   document.title = root.dataset.scene === 'gaming'
     ? 'Victorian Gothic — Gaming Scene'
     : 'Victorian Gothic — Broadcast Studio';
