@@ -18,7 +18,7 @@ assert.match(panelJs, /signInWithOtp/);
 assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
-assert.match(read('styles.css'), /Layered, low-contrast fog banks/);
+assert.match(read('styles.css'), /data-effect="mist"/);
 assert.match(read('styles.css'), /effect-mist-sweep/);
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
@@ -27,4 +27,13 @@ assert.match(appJs, /get\('preview'\)\s*!==\s*'1'/);
 for (const html of [gamingHtml, broadcastHtml]) {
   assert.match(html, /@supabase\/supabase-js@2\.120\.0/);
 }
-console.log('Supabase control-panel and OBS realtime source checks passed.');
+
+const effectCss = read('styles.css');
+for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
+  assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
+}
+assert.ok(gamingHtml.includes('styles.css?v=20261205-effects'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-effects'));
+assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
+
+console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
