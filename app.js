@@ -25,8 +25,8 @@
       const scene = settings.scene === 'broadcast' ? 'broadcast' : 'gaming';
       target.pathname = new URL(scene === 'broadcast' ? 'broadcast.html' : 'index.html', target).pathname;
       set('scene', scene);
-      set('brand', settings.brand || 'GHIEL');
-      set('gameLabel', settings.gameLabel || 'THE MAIN ATTRACTION');
+      set('brand', settings.brand || '');
+      set('gameLabel', settings.gameLabel || '');
       set('tickerLabel', settings.tickerLabel || 'THE GOTHIC GAZETTE');
       set('ticker', settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0, 1000) || null));
       set('cameraLabel', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1');
@@ -118,7 +118,11 @@
     const element = document.querySelector(selector);
     // Keep the authored HTML when no override is supplied. In particular, the
     // brand's nested <i> element provides its default Gothic wordmark styling.
-    if (element && value !== null && value.trim()) element.textContent = value.trim().slice(0, limit);
+    if (element && value !== null) {
+      const label = value.trim().slice(0, limit);
+      element.textContent = label;
+      element.hidden = !label;
+    }
   };
   setLabel('.brand', 'brand', 32);
   setLabel('.ticker-title', 'tickerLabel', 32);
