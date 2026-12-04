@@ -70,7 +70,9 @@ function update() {
   $('speedOut').textContent = d.effectSpeed;
   const url = overlayUrl(d);
   $('generatedUrl').textContent = url;
-  $('previewFrame').src = url;
+  const preview = new URL(url);
+  preview.searchParams.set('preview', '1');
+  $('previewFrame').src = preview.href;
   fitPreview();
   return url;
 }
@@ -109,7 +111,7 @@ function saveLocal() {
 async function saveCloudNow() {
   if (!client || !activeUser) return;
   const settings = read();
-  cloudWriteQueue = cloudWriteQueue.then(async () => {
+  cloudWriteQueue = cloudWriteQueue.catch(() => {}).then(async () => {
     const { error } = await client.from('overlay_settings').upsert(
       { id: 'main', settings },
       { onConflict: 'id' }
