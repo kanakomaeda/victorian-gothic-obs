@@ -41,9 +41,24 @@ Adjust:
 
 Effects are drawn behind the scene panels, chat, camera frame, and alerts so important stream content remains readable. Only one preset is active at a time. The operating system's reduced-motion preference disables effect animation.
 
-## Overlay Control Panel
+## Overlay Control Panel and live sync
 
-Open `control-panel.html` from the same folder as the overlay. The panel provides a visual preview and controls for Gaming/Broadcast scene selection, labels, camera/ticker visibility, and visual effects. Settings can be saved in that browser and the panel generates an OBS Browser Source URL for the selected scene.
+Open the hosted [Victorian Gothic Control Panel](https://kanakomaeda.github.io/victorian-gothic-obs/control-panel.html). The panel keeps its visual preview and all existing scene, label, camera, Gazette, and visual-effect controls.
+
+The panel uses Supabase Auth and the `overlay_settings` table to synchronize settings with OBS:
+- Sign in with the administrator email using the secure email login link.
+- Changes are saved to Supabase automatically after a short pause, and the Save Settings button also saves immediately.
+- Both Gaming and Broadcast Browser Sources listen for Supabase Realtime database changes and update themselves automatically. No manual Browser Source refresh or additional PC software is required.
+- The preview is local to the Control Panel, so unsaved changes remain visible there without changing the live OBS overlay.
+- The public overlay uses a publishable Supabase key for read-only access. Database writes are restricted by Row Level Security to the designated administrator email. Never put a Supabase secret/service-role key in this repository or in browser code.
+
+### One-time Supabase redirect setup
+
+In the Supabase Dashboard, open **Authentication → URL Configuration** and add this exact URL under **Redirect URLs**:
+
+`https://kanakomaeda.github.io/victorian-gothic-obs/control-panel.html`
+
+This is required for the email login link to return to the hosted Control Panel. The project must have the Email provider enabled. The Control Panel will show the login status; if the email link is not delivered, check the project's Auth email settings and rate limits.
 
 
 ## Browser Source URLs (when hosted)
