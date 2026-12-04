@@ -603,19 +603,24 @@ body {
 }
 
 
-/* DEPTH PARTICLE ENGINE — perspective layers for atmospheric effects. */
+/* TRUE THREE.JS / WEBGL ATMOSPHERIC RENDERER */
 .effect-layer.depth-engine {
-  opacity: 1 !important;
-  mix-blend-mode: normal;
   overflow: hidden;
   isolation: isolate;
   contain: strict;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+  background: transparent !important;
 }
 .effect-layer.depth-engine::before,
 .effect-layer.depth-engine::after { content: none !important; display: none !important; }
-.depth-effect-canvas {
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
-  pointer-events: none; transform: translateZ(0);
+.webgl-effect-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: transparent;
+  transform: translateZ(0);
 }
-.effect-layer[data-effect="cinematic"]::before,
-.effect-layer[data-effect="cinematic"]::after { display: block; }
