@@ -465,3 +465,139 @@ body {
  .scheduled-horror-alert.is-visible,.horror-message,.horror-bats span { animation:none !important; }
  .scheduled-horror-alert.is-visible { opacity:1; visibility:visible; }
 }
+
+
+/* REALISM PASS — layered atmosphere, varied particle depth and restrained cinematic light. */
+.brand:empty,
+.game-window-label:empty { display:none !important; }
+.brand[hidden],
+.game-window-label[hidden] { display:none !important; }
+
+.effect-layer {
+  opacity:calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * 1.08);
+  mix-blend-mode:normal;
+}
+.effect-layer[data-effect="mist"] { mix-blend-mode:screen; opacity:calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * .82); }
+.effect-layer[data-effect="embers"],
+.effect-layer[data-effect="moonlight"],
+.effect-layer[data-effect="arcane-runes"],
+.effect-layer[data-effect="lightning"],
+.effect-layer[data-effect="snow"] { mix-blend-mode:screen; }
+.effect-layer[data-effect="blood-rain"] { mix-blend-mode:normal; opacity:calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * .9); }
+.effect-layer[data-effect="cinematic"] { mix-blend-mode:normal; }
+
+.effect-layer[data-effect="mist"]::before {
+  background:
+    radial-gradient(ellipse 24% 13% at 4% 84%,rgba(202,211,224,.19),transparent 78%),
+    radial-gradient(ellipse 34% 17% at 27% 96%,rgba(169,181,199,.17),transparent 80%),
+    radial-gradient(ellipse 30% 14% at 55% 86%,rgba(218,222,232,.14),transparent 80%),
+    radial-gradient(ellipse 38% 18% at 88% 94%,rgba(158,173,194,.18),transparent 82%),
+    radial-gradient(ellipse 58% 12% at 48% 70%,rgba(191,201,216,.10),transparent 82%),
+    linear-gradient(177deg,transparent 53%,rgba(202,211,225,.055) 68%,transparent 82%);
+  filter:blur(30px) saturate(.58);
+}
+.effect-layer[data-effect="mist"]::after {
+  background:
+    radial-gradient(ellipse 42% 10% at 18% 76%,rgba(213,220,232,.12),transparent 80%),
+    radial-gradient(ellipse 48% 12% at 78% 82%,rgba(177,190,208,.13),transparent 82%),
+    linear-gradient(180deg,transparent 58%,rgba(205,213,226,.07) 78%,transparent 96%);
+  filter:blur(22px);
+}
+
+.effect-layer[data-effect="embers"]::before {
+  background-image:
+    radial-gradient(circle,rgba(255,224,174,.98) 0 1px,rgba(255,128,58,.62) 1.8px,transparent 4px),
+    radial-gradient(circle,rgba(255,145,69,.92) 0 1.5px,rgba(179,37,22,.32) 2.5px,transparent 5px),
+    radial-gradient(circle,rgba(255,206,133,.82) 0 1px,transparent 3.5px),
+    radial-gradient(circle,rgba(255,100,43,.72) 0 2px,transparent 4px);
+  background-size:113px 167px,191px 223px,73px 127px,263px 281px;
+  background-position:18px 20px,83px 71px,42px 12px,120px 93px;
+  filter:blur(.25px) drop-shadow(0 0 4px rgba(255,111,49,.7));
+}
+.effect-layer[data-effect="embers"]::after {
+  background:
+    radial-gradient(ellipse at 12% 100%,rgba(255,91,32,.17),transparent 44%),
+    radial-gradient(ellipse at 55% 105%,rgba(190,31,20,.16),transparent 52%),
+    radial-gradient(ellipse at 92% 100%,rgba(255,125,42,.13),transparent 40%);
+  filter:blur(24px);
+}
+
+.effect-layer[data-effect="blood-rain"]::before {
+  background:
+    repeating-linear-gradient(106deg,transparent 0 48px,rgba(139,8,34,.26) 49px,rgba(203,22,54,.5) 50px,rgba(77,0,18,.16) 51px,transparent 53px 104px),
+    repeating-linear-gradient(103deg,transparent 0 137px,rgba(220,42,70,.24) 138px 140px,transparent 142px 221px),
+    radial-gradient(ellipse at 50% 100%,rgba(90,0,20,.12),transparent 65%);
+  filter:blur(.55px);
+}
+.effect-layer[data-effect="blood-rain"]::after {
+  background:
+    linear-gradient(180deg,transparent 8%,rgba(12,0,4,.06) 55%,rgba(72,0,17,.2) 100%),
+    repeating-linear-gradient(104deg,transparent 0 181px,rgba(194,24,53,.16) 182px 184px,transparent 186px 287px);
+  filter:blur(1.1px);
+}
+
+.effect-layer[data-effect="moonlight"]::before {
+  background:
+    radial-gradient(ellipse 20% 18% at 82% 10%,rgba(215,226,255,.32),transparent 75%),
+    linear-gradient(118deg,transparent 42%,rgba(185,202,245,.055) 47%,rgba(215,226,255,.18) 49%,rgba(185,202,245,.07) 51%,transparent 57%),
+    linear-gradient(112deg,transparent 62%,rgba(172,192,239,.10) 67%,transparent 73%),
+    linear-gradient(104deg,transparent 24%,rgba(187,204,244,.055) 30%,transparent 36%);
+  filter:blur(19px);
+}
+.effect-layer[data-effect="moonlight"]::after {
+  background:
+    radial-gradient(ellipse 34% 13% at 82% 13%,rgba(212,225,255,.18),transparent 82%),
+    linear-gradient(180deg,rgba(178,198,238,.035),transparent 40%);
+  filter:blur(34px);
+}
+
+.effect-layer[data-effect="arcane-runes"]::before {
+  border-color:rgba(193,156,214,.28);
+  background:repeating-conic-gradient(from 4deg,rgba(202,165,224,.34) 0deg .45deg,transparent .6deg 8deg);
+  box-shadow:0 0 24px rgba(153,102,190,.14),inset 0 0 36px rgba(153,102,190,.10);
+}
+.effect-layer[data-effect="arcane-runes"]::after {
+  border-color:rgba(211,184,230,.24);
+  background:radial-gradient(circle,rgba(160,121,195,.08),transparent 72%);
+  box-shadow:0 0 18px rgba(164,122,214,.13),inset 0 0 20px rgba(164,122,214,.08);
+}
+
+.effect-layer[data-effect="lightning"]::before {
+  background:
+    linear-gradient(112deg,transparent 0 42.2%,rgba(225,235,255,.8) 42.35%,rgba(183,204,255,.3) 42.55%,transparent 43.1%),
+    linear-gradient(72deg,transparent 0 67.4%,rgba(222,233,255,.7) 67.55%,rgba(177,199,255,.24) 67.8%,transparent 68.5%),
+    linear-gradient(118deg,transparent 0 54%,rgba(215,228,255,.48) 54.12%,transparent 54.42%);
+  filter:blur(.85px) drop-shadow(0 0 16px rgba(164,193,255,.72));
+}
+.effect-layer[data-effect="lightning"]::after {
+  background:
+    radial-gradient(ellipse at 52% 42%,rgba(174,197,255,.22),transparent 68%),
+    linear-gradient(180deg,rgba(210,224,255,.055),transparent 60%);
+  filter:blur(36px);
+}
+
+.effect-layer[data-effect="snow"]::before {
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.92) 0 1px,transparent 2.5px),
+    radial-gradient(circle,rgba(222,233,255,.78) 0 1.5px,transparent 3px),
+    radial-gradient(circle,rgba(255,255,255,.72) 0 2px,transparent 4px);
+  background-size:67px 91px,149px 173px,239px 211px;
+  filter:blur(.35px) drop-shadow(0 0 3px rgba(205,224,255,.42));
+}
+.effect-layer[data-effect="snow"]::after {
+  background:
+    radial-gradient(circle,rgba(255,255,255,.5) 0 2.5px,transparent 5px),
+    linear-gradient(180deg,rgba(177,199,230,.025),transparent 52%,rgba(177,199,230,.055));
+  background-size:311px 277px,100% 100%;
+  filter:blur(1.4px);
+}
+
+.effect-layer[data-effect="cinematic"]::before {
+  background:
+    radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.58) 100%),
+    linear-gradient(180deg,rgba(0,0,0,.12),transparent 26%,transparent 74%,rgba(0,0,0,.18));
+  animation:effect-cinema-breathe var(--effect-duration,9s) ease-in-out infinite alternate;
+}
+.effect-layer[data-effect="cinematic"]::after {
+  background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(39,0,12,.15) 100%);
+}

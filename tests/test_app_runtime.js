@@ -57,9 +57,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   elements.overlay.dataset.scene = 'gaming';
 
   const selectors = {
-    '.brand': new MockElement('GHIEL'),
+    '.brand': new MockElement(''),
     '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
-    '.game-window-label': new MockElement('THE MAIN ATTRACTION'),
+    '.game-window-label': new MockElement(''),
     '.stage': new MockElement(),
     '.status-panel': new MockElement(),
     '.camera-column': new MockElement(),
@@ -344,9 +344,12 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment();
-  assert.equal(env.selectors['.brand'].textContent, 'GHIEL');
+  assert.equal(env.selectors['.brand'].textContent, '');
+  assert.equal(env.selectors['.game-window-label'].textContent, '');
   assert.equal(env.selectors['.brand'].textContentWrites, 0,
-               'the default brand markup must remain untouched when no URL override is supplied');
+               'an unset optional brand remains blank when no URL override is supplied');
+  assert.equal(env.selectors['.game-window-label'].textContentWrites, 0,
+               'an unset optional center label remains blank when no URL override is supplied');
 }
 
 {
@@ -378,6 +381,16 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.scheduledHorrorAlert.hidden,false);
   assert.ok(env.timers.some(timer => timer.delay === 7000),
             'the second event uses its own configured seven-second duration');
+}
+
+{
+  const env = createEnvironment('?brand=%20&gameLabel=');
+  assert.equal(env.selectors['.brand'].textContent, '');
+  assert.equal(env.selectors['.brand'].hidden, true,
+               'whitespace-only brand overrides hide the brand element');
+  assert.equal(env.selectors['.game-window-label'].textContent, '');
+  assert.equal(env.selectors['.game-window-label'].hidden, true,
+               'empty center-label overrides hide the label element');
 }
 
 console.log('Overlay app runtime smoke tests passed.');
