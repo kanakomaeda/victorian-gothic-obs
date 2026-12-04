@@ -557,7 +557,7 @@
             vec2 p=vUv*vec2(3.2,1.25)*uScale;
             p.x += uTime*.012*(1.0+uScale*.12);
             p.y += sin(uTime*.09+p.x*2.0)*.035;
-            float n=fbm(p+fbm(p*1.7));
+            float n=fbm(p+vec2(fbm(p*1.7)));
             float edge=smoothstep(0.0,.22,vUv.y)*smoothstep(0.0,.18,1.0-vUv.y);
             float cloud=smoothstep(.37,.79,n)*edge;
             float alpha=cloud*uOpacity*(.10+.18*uScale);
