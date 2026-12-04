@@ -27,4 +27,13 @@ assert.match(appJs, /get\('preview'\)\s*!==\s*'1'/);
 for (const html of [gamingHtml, broadcastHtml]) {
   assert.match(html, /@supabase\/supabase-js@2\.120\.0/);
 }
-console.log('Supabase control-panel and OBS realtime source checks passed.');
+
+const effectCss = read('styles.css');
+for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
+  assert.match(effectCss, new RegExp('data-effect="\\\\?' + preset.replace('-', '\\\\-') + '"'));
+}
+assert.match(gamingHtml, /styles\\.css\\?v=20261205-effects/);
+assert.match(broadcastHtml, /styles\\.css\\?v=20261205-effects/);
+assert.match(effectCss, /data-effect="cinematic"\\] \\{\\s*mix-blend-mode:normal/);
+
+console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
