@@ -48,7 +48,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'overlay', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
-    'youtubeEventAlert', 'youtubeEventKicker', 'youtubeEventName', 'youtubeEventThanks',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
     'effectLayer'
   ];
@@ -56,7 +55,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
   )]));
   elements.overlay.dataset.scene = 'gaming';
-  elements.youtubeEventAlert.hidden = true;
 
   const selectors = {
     '.brand': new MockElement('GHIEL'),
@@ -93,13 +91,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     addListener(callback) { motionListeners.push(callback); }
   };
   const parentWindow = {};
-  const spoken = [];
-  class MockUtterance { constructor(text) { this.text = text; } }
-  const speechSynthesis = {
-    cancel() {},
-    speak(utterance) { spoken.push(utterance); },
-    getVoices() { return [{ name: 'Microsoft Nanami Online', lang: 'ja-JP' }]; }
-  };
   const document = {
     baseURI: 'file:///C:/Victorian-Gothic-OBS/index.html',
     title: '',
@@ -116,7 +107,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const window = {
     location: { search, origin: 'null' },
     parent: parentWindow,
-    speechSynthesis,
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
     clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
     setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; },
@@ -128,11 +118,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   };
   const context = {
     document, window, URL, URLSearchParams, Image: ImageClass,
-    SpeechSynthesisUtterance: MockUtterance,
     Math, Date: MockDate, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, parentWindow, spoken, setNow(value) { now = value; } };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, parentWindow, setNow(value) { now = value; } };
 }
 
 {
@@ -351,23 +340,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 {
   const env = createEnvironment('?effect=lightning&effectIntensity=0');
   assert.equal(env.elements.effectLayer.hidden, true, 'zero intensity must disable the effect layer');
-}
-
-{
-  const env = createEnvironment('?japaneseVoice=off');
-  const receive = env.listeners.find(listener => listener.name === 'message').callback;
-  receive({ source: env.parentWindow, data: { victorianGothicTestAlert: 'subscriber' } });
-  assert.equal(env.elements.youtubeEventAlert.hidden, false,
-               'the local subscriber test can still preview its visual alert');
-  assert.equal(env.spoken.length, 0, 'Japanese speech can be disabled');
-}
-
-{
-  const env = createEnvironment();
-  const receive = env.listeners.find(listener => listener.name === 'message').callback;
-  receive({ source: env.parentWindow, data: { victorianGothicTestAlert: 'subscriber' } });
-  assert.equal(env.elements.youtubeEventName.textContent, 'Kanako');
-  assert.ok(env.spoken.at(-1).text.includes('Kanakoさん'));
 }
 
 {

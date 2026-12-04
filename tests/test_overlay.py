@@ -171,13 +171,13 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("tickerTrack.replaceChildren()", app)
         self.assertIn("segment.textContent = value", app)
 
-    def test_chat_panel_has_no_direct_youtube_worker_connection(self):
+    def test_removed_youtube_worker_has_no_overlay_connection(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         panel = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("youtubeApiBase", app)
-        self.assertIn("youtubeViewerToken", app)
-        self.assertIn("new WebSocket(socketUrl)", app)
-        self.assertIn("audioBridge", app)
+        self.assertNotIn("youtubeApiBase", app)
+        self.assertNotIn("youtubeViewerToken", app)
+        self.assertNotIn("new WebSocket(socketUrl)", app)
+        self.assertNotIn("audioBridge", app)
         self.assertNotIn("chatPanel", panel)
         self.assertNotIn("combinedChat", panel)
         self.assertNotIn("socialstream.ninja", app)
@@ -380,29 +380,18 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 225px", reserved_stage)
 
 
-    def test_japanese_alert_markup_and_manual_runtime_hooks_include_obs_bridge(self):
+    def test_removed_youtube_voice_alerts_are_absent(self):
         for filename in ("index.html", "broadcast.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
-            for element_id in (
-                "youtubeEventAlert", "youtubeEventKicker", "youtubeEventName", "youtubeEventThanks"
-            ):
-                self.assertIn(f'id="{element_id}"', source)
-            self.assertNotIn('id="youtubeStats"', source)
-            self.assertNotIn('id="youtubeSubscriberCount"', source)
-            self.assertNotIn('id="youtubeLikeCount"', source)
+            self.assertNotIn('id="youtubeEventAlert"', source)
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        for feature in (
-            "SpeechSynthesisUtterance", "ja-JP", "チャンネル登録ありがとうございます！",
-            "いいねをありがとうございます！", "victorianGothicTestAlert"
-        ):
-            self.assertIn(feature, app)
-        for bridge_marker in ("youtubeApiBase", "youtubeViewerToken", "new WebSocket(socketUrl)", "data.type !== 'test-alert'"):
-            self.assertIn(bridge_marker, app)
-        self.assertNotIn("data.type === 'stats'", app)
+        for marker in ("SpeechSynthesisUtterance", "youtubeApiBase",
+                       "youtubeViewerToken", "victorianGothicTestAlert"):
+            self.assertNotIn(marker, app)
+
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn(".youtube-event-alert", css)
-        self.assertNotIn(".youtube-stats", css)
+        self.assertNotIn(".youtube-event-alert", css)
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
     def test_overlay_effect_presets_are_available_and_safely_configured(self):
@@ -452,18 +441,15 @@ class OverlayFoundationTests(unittest.TestCase):
         panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         self.assertIn('id="previewFrame"', panel)
         self.assertIn('id="generatedUrl"', panel)
-        self.assertIn('id="testSubscriber"', panel)
-        self.assertIn('id="testLike"', panel)
-        for setting in ("scene", "brand", "effect",
-                        "subscriberThanks", "likeThanks", "voicePitch", "voiceRate"):
-            self.assertIn(setting, panel_js)
+        self.assertIn('id="save"', panel)
+        for removed in ("YouTube Alerts & Japanese Voice", "youtubeWorkerUrl",
+                        "youtubeAdminToken", "youtubeViewerToken", "testSubscriber",
+                        "testLike", "voicePitch", "voiceRate"):
+            self.assertNotIn(removed, panel)
+            self.assertNotIn(removed, panel_js)
         self.assertIn("URLSearchParams", panel_js)
         self.assertIn("localStorage", panel_js)
-        self.assertIn('id="youtubeWorkerUrl"', panel)
-        self.assertIn('id="youtubeAdminToken"', panel)
-        self.assertIn('id="youtubeViewerToken"', panel)
-        self.assertIn("/api/test-alert", panel_js)
-        self.assertIn("audioBridge", panel_js)
+        self.assertNotIn("/api/test-alert", panel_js)
 
 
 if __name__ == "__main__":

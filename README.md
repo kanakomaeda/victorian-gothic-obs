@@ -43,20 +43,8 @@ Effects are drawn behind the scene panels, chat, camera frame, and alerts so imp
 
 ## Overlay Control Panel
 
-Open `control-panel.html` from the same folder as the overlay. The panel provides a visual preview and controls for Gaming/Broadcast scene selection, labels, camera/chat/ticker visibility, visual effects, YouTube API connection settings, YouTube subscriber/like alerts, Japanese popup and spoken messages, speech pitch/rate, and alert duration. Settings can be saved in that browser and the panel generates an OBS Browser Source URL for the selected scene.
+Open `control-panel.html` from the same folder as the overlay. The panel provides a visual preview and controls for Gaming/Broadcast scene selection, labels, camera/ticker visibility, and visual effects. Settings can be saved in that browser and the panel generates an OBS Browser Source URL for the selected scene.
 
-
-Use the Test Subscriber Alert and Test Like Alert buttons to preview the visual popup. Actual YouTube chat and channel statistics require the Cloudflare Worker and YouTube account authorization. YouTube exposes aggregate like totals and public subscriber counts, but does not provide a feed of individual subscriber names. Browser speech uses the Japanese voice installed and exposed by the host computer, so exact voice gender or a seductive timbre cannot be guaranteed by browser speech synthesis.
-
-## YouTube live stats and Japanese alerts
-
-The overlay can show the YouTube channel subscriber total and the live video's like total. When the like total increases, it displays a centered Japanese thank-you popup with a generic like count; YouTube does not provide the identity of individual viewers who press Like, so the overlay never invents a liker name. New public subscribers can trigger a centered popup with the subscriber's name.
-
-The default Japanese messages are:
-- New subscriber: `チャンネル登録ありがとうございます！`
-- New likes: `いいねをありがとうございます！`
-
-The browser speech engine speaks the Japanese thank-you line using an installed `ja-JP` voice. It prefers known Japanese female-sounding voice names (such as Nanami, Haruka, Kyoko, Mizuki, or Sayaka) and raises the pitch for a cute style. The actual voice depends on the Japanese voices installed and exposed by Windows/Chrome/Edge/OBS Chromium; an exact voice cannot be guaranteed if the system does not provide one.
 
 ## Browser Source URLs (when hosted)
 
