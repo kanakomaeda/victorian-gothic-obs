@@ -18,6 +18,8 @@ assert.match(panelJs, /signInWithOtp/);
 assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
+assert.match(read('styles.css'), /Layered, low-contrast fog banks/);
+assert.match(read('styles.css'), /effect-mist-sweep/);
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
 assert.match(appJs, /from\('overlay_settings'\)/);

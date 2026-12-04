@@ -284,15 +284,26 @@ body {
   content:""; position:absolute; inset:-12%; pointer-events:none;
 }
 .effect-layer[data-effect="mist"]::before {
+  /* Layered, low-contrast fog banks create depth instead of flat grey blobs. */
+  inset:-22% -18%;
   background:
-    radial-gradient(ellipse at 15% 72%,rgba(160,166,178,.34),transparent 34%),
-    radial-gradient(ellipse at 78% 62%,rgba(115,126,143,.28),transparent 38%),
-    radial-gradient(ellipse at 50% 95%,rgba(190,180,190,.22),transparent 42%);
-  filter:blur(28px); animation:effect-mist-drift var(--effect-duration,32s) ease-in-out infinite alternate;
+    radial-gradient(ellipse 34% 17% at 12% 78%,rgba(190,198,207,.19),transparent 76%),
+    radial-gradient(ellipse 42% 20% at 42% 88%,rgba(157,169,183,.16),transparent 78%),
+    radial-gradient(ellipse 36% 18% at 83% 73%,rgba(198,202,211,.17),transparent 76%),
+    radial-gradient(ellipse 58% 24% at 62% 102%,rgba(116,128,146,.16),transparent 78%),
+    radial-gradient(ellipse 70% 18% at 48% 62%,rgba(151,160,174,.09),transparent 80%);
+  filter:blur(22px);
+  transform:translate3d(-2%,1%,0) scale(1.04);
+  animation:effect-mist-drift var(--effect-duration,42s) ease-in-out infinite alternate;
 }
 .effect-layer[data-effect="mist"]::after {
-  background:linear-gradient(90deg,transparent,rgba(170,174,185,.14),transparent);
-  filter:blur(30px); animation:effect-mist-sweep var(--effect-secondary-duration,24s) linear infinite;
+  inset:-8% -28%;
+  background:
+    linear-gradient(176deg,transparent 38%,rgba(190,198,208,.055) 49%,transparent 61%),
+    radial-gradient(ellipse 62% 13% at 52% 76%,rgba(210,214,222,.12),transparent 76%),
+    radial-gradient(ellipse 48% 10% at 20% 92%,rgba(160,171,185,.10),transparent 78%);
+  filter:blur(18px);
+  animation:effect-mist-sweep var(--effect-secondary-duration,34s) ease-in-out infinite alternate;
 }
 .effect-layer[data-effect="embers"]::before {
   background-image:
@@ -362,8 +373,8 @@ body {
   background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.58) 100%);
   animation:effect-cinema-breathe var(--effect-duration,9s) ease-in-out infinite alternate;
 }
-@keyframes effect-mist-drift { from{transform:translate3d(-4%,2%,0) scale(1)} to{transform:translate3d(5%,-3%,0) scale(1.14)} }
-@keyframes effect-mist-sweep { from{transform:translateX(-45%)} to{transform:translateX(45%)} }
+@keyframes effect-mist-drift { from{transform:translate3d(-3%,1%,0) scale(1.02)} to{transform:translate3d(4%,-2%,0) scale(1.08)} }
+@keyframes effect-mist-sweep { from{transform:translate3d(-5%,1%,0) scale(1)} to{transform:translate3d(5%,-1%,0) scale(1.04)} }
 @keyframes effect-embers-rise { from{background-position:12px 1080px,70px 1190px,35px 1140px} to{background-position:12px -220px,70px -180px,35px -250px} }
 @keyframes effect-blood-fall { from{transform:translateY(-5%)} to{transform:translateY(8%)} }
 @keyframes effect-moon-breathe { from{opacity:.45;transform:scale(.96)} to{opacity:1;transform:scale(1.05)} }
