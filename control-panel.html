@@ -41,6 +41,11 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <label for="likeSpeech">Like spoken message</label><textarea id="likeSpeech">いいね、ありがとうございます。もっと楽しんでいってくださいね。</textarea>
 <div class="grid2"><div><label for="voicePitch">Voice pitch (0.5–2.0)</label><input id="voicePitch" type="number" min=".5" max="2" step=".05" value="1.12"></div><div><label for="voiceRate">Voice speed (0.5–1.5)</label><input id="voiceRate" type="number" min=".5" max="1.5" step=".05" value=".9"></div></div>
 <p class="hint">The panel selects an available Japanese voice, preferring known feminine voice names. Voice gender and seductive tone cannot be guaranteed by browser speech synthesis; test on the same Windows/OBS computer.</p>
+<h3>OBS Audio Bridge</h3>
+<label for="youtubeWorkerUrl">Cloudflare Worker URL</label><input id="youtubeWorkerUrl" type="url" value="https://victorian-gothic-youtube.victorian-gothic.workers.dev">
+<label for="youtubeAdminToken">Worker Admin Token (private; not saved)</label><input id="youtubeAdminToken" type="password" autocomplete="off" placeholder="Enter the private ADMIN_TOKEN">
+<label for="youtubeViewerToken">OBS Viewer Token</label><input id="youtubeViewerToken" type="password" autocomplete="off" placeholder="Enter the read-only VIEWER_TOKEN">
+<p class="hint">The Admin Token sends test alerts from this panel. The Viewer Token is added to the OBS Browser Source URL so the overlay can receive Japanese voice alerts. Keep the generated URL private.</p>
 <div class="actions"><button id="testSubscriber" class="secondary">Test Subscriber Alert</button><button id="testLike" class="secondary">Test Like Alert</button><button id="save">Save Settings</button></div>
 <h3>OBS Browser Source URL</h3><div id="generatedUrl" class="url">Configure settings to generate URL.</div>
 <div class="actions"><button id="copy">Copy OBS URL</button><button id="reset" class="secondary">Reset Defaults</button></div>
