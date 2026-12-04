@@ -171,13 +171,13 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("tickerTrack.replaceChildren()", app)
         self.assertIn("segment.textContent = value", app)
 
-    def test_chat_panel_has_no_direct_youtube_worker_connection(self):
+    def test_removed_youtube_worker_has_no_overlay_connection(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         panel = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("youtubeApiBase", app)
-        self.assertIn("youtubeViewerToken", app)
-        self.assertIn("new WebSocket(socketUrl)", app)
-        self.assertIn("audioBridge", app)
+        self.assertNotIn("youtubeApiBase", app)
+        self.assertNotIn("youtubeViewerToken", app)
+        self.assertNotIn("new WebSocket(socketUrl)", app)
+        self.assertNotIn("audioBridge", app)
         self.assertNotIn("chatPanel", panel)
         self.assertNotIn("combinedChat", panel)
         self.assertNotIn("socialstream.ninja", app)
