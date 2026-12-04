@@ -234,6 +234,12 @@
   const youtubeEventName = document.getElementById('youtubeEventName');
   const youtubeEventThanks = document.getElementById('youtubeEventThanks');
   const japaneseVoiceEnabled = params.get('japaneseVoice') !== 'off';
+  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
+  const youtubeViewerToken = params.get('youtubeViewerToken') || '';
+  const youtubeBridgeEnabled = params.get('audioBridge') !== 'off' &&
+    japaneseVoiceEnabled &&
+    /^https:\/\//.test(youtubeApiBase) &&
+    /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
   const subscriberThanks = (params.get('subscriberThanks') || 'チャンネル登録ありがとうございます！').slice(0, 180);
   const likeThanks = (params.get('likeThanks') || 'いいねをありがとうございます！').slice(0, 180);
   const subscriberSpeech = (params.get('subscriberSpeech') || '').slice(0, 180);
@@ -286,6 +292,43 @@
     const speechText = (configuredSpeech || spokenMessage).replace(/\{name\}/g, name || '');
     speakJapanese(speechText);
   };
+
+
+  // A separate OBS Browser Source cannot receive the Control Panel preview's
+  // postMessage events. Use the authenticated Worker WebSocket as a shared relay.
+  let youtubeBridgeSocket = null;
+  let youtubeBridgeReconnectTimer = null;
+  const connectYoutubeBridge = () => {
+    if (!youtubeBridgeEnabled || youtubeBridgeSocket &&
+        [WebSocket.OPEN, WebSocket.CONNECTING].includes(youtubeBridgeSocket.readyState)) return;
+    const socketUrl = youtubeApiBase.replace(/^https:/, 'wss:') +
+      '/ws?token=' + encodeURIComponent(youtubeViewerToken);
+    try {
+      youtubeBridgeSocket = new WebSocket(socketUrl);
+      youtubeBridgeSocket.addEventListener('message', event => {
+        let data;
+        try { data = JSON.parse(event.data); } catch (_) { return; }
+        if (data.type !== 'test-alert') return;
+        if (data.kind === 'subscriber') {
+          showYoutubeEventAlert('subscriber', 'Kanako', 'Kanakoさん、チャンネル登録ありがとうございます！');
+        } else if (data.kind === 'like') {
+          showYoutubeEventAlert('like', '', 'いいねをありがとうございます！', '+1  ·  1 LIKES');
+        }
+      });
+      youtubeBridgeSocket.addEventListener('close', () => {
+        youtubeBridgeSocket = null;
+        if (youtubeBridgeEnabled) {
+          youtubeBridgeReconnectTimer = window.setTimeout(connectYoutubeBridge, 5000);
+        }
+      });
+      youtubeBridgeSocket.addEventListener('error', () => {
+        try { youtubeBridgeSocket.close(); } catch (_) {}
+      });
+    } catch (_) {
+      youtubeBridgeReconnectTimer = window.setTimeout(connectYoutubeBridge, 8000);
+    }
+  };
+  if (youtubeBridgeEnabled) connectYoutubeBridge();
 
   window.addEventListener('message', event => {
     if (event.source === window.parent && event.data &&
