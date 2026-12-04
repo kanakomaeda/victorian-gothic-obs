@@ -424,124 +424,249 @@
   });
 
 
-  // Perspective particle renderer: simulated depth comes from parallax, scale,
-  // atmospheric blur, light falloff and different particle velocities.
-  if (effectLayer && ['mist','embers','blood-rain','moonlight','lightning','snow'].includes(overlayEffect) &&
-      effectIntensity > 0 && effectOpacity > 0) {
+
+  // True 3D atmospheric renderer powered by Three.js/WebGL.
+  // Loaded dynamically so the rest of the overlay still works if WebGL is unavailable.
+  if (effectLayer && overlayEffect !== 'none' && effectIntensity > 0 && effectOpacity > 0) {
     effectLayer.classList.add('depth-engine');
-    const canvas = document.createElement('canvas');
-    canvas.className = 'depth-effect-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    effectLayer.appendChild(canvas);
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (ctx) {
-      const W = 1920, H = 1080;
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const resize = () => {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resize();
-      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const count = Math.round((overlayEffect === 'mist' ? 24 : overlayEffect === 'snow' ? 150 : overlayEffect === 'blood-rain' ? 115 : 90) * (0.55 + effectIntensity / 200));
-      const random = (min,max) => min + Math.random() * (max-min);
-      const particles = Array.from({length:count}, () => ({
-        x:random(0,W), y:random(0,H), z:random(.12,1), drift:random(-.45,.45),
-        phase:random(0,Math.PI*2), size:random(.7,2.4), speed:random(.45,1.35)
-      }));
-      let frame=0, last=0, lightningUntil=0, nextLightning=performance.now()+random(4500,10000);
-      const drawBolt=(x,y,reach,branch=0)=>{
-        let px=x, py=y;
-        ctx.beginPath(); ctx.moveTo(px,py);
-        const segments=branch?5:13;
-        for(let i=0;i<segments;i++){
-          px+=random(-reach*.09,reach*.09); py+=reach/segments;
-          ctx.lineTo(px,py);
-        }
-        ctx.strokeStyle=branch?'rgba(188,211,255,.55)':'rgba(220,232,255,.94)';
-        ctx.lineWidth=branch?1.2:2.2; ctx.shadowColor='#9ebdff'; ctx.shadowBlur=branch?9:22; ctx.stroke();
-        ctx.shadowBlur=0;
-        if(!branch && Math.random()<.85) drawBolt(px,py,reach*.42,1);
-      };
-      const render=(now)=>{
-        if(reduced) return;
-        const delta=Math.min(2,(now-last)/16.67||1); last=now;
-        ctx.clearRect(0,0,W,H);
-        const alpha=effectOpacity*(.35+effectIntensity/150);
-        if(overlayEffect==='mist'){
-          for(let i=0;i<particles.length;i++){
-            const p=particles[i], depth=.35+p.z*.85;
-            p.x+=p.drift*delta*effectSpeed*depth;
-            p.y-=p.speed*.12*delta*effectSpeed*depth;
-            if(p.x>W+260)p.x=-260;if(p.x<-260)p.x=W+260;
-            if(p.y<-180)p.y=H+180;
-            const radius=(95+p.z*190);
-            const fog=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,radius);
-            fog.addColorStop(0,'rgba(188,201,220,'+(alpha*.11*depth)+')');
-            fog.addColorStop(.48,'rgba(153,171,197,'+(alpha*.055*depth)+')');
-            fog.addColorStop(1,'rgba(130,148,174,0)');
-            ctx.fillStyle=fog;ctx.filter='blur('+(12+p.z*20)+'px)';
-            ctx.beginPath();ctx.ellipse(p.x,p.y,radius*1.7,radius*.42,p.phase*.08,0,Math.PI*2);ctx.fill();
+    effectLayer.hidden = false;
+    const startThreeRenderer = async () => {
+      try {
+        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+        if (!effectLayer.isConnected) return;
+        const renderer = new THREE.WebGLRenderer({
+          alpha: true, antialias: true, powerPreference: 'high-performance',
+          premultipliedAlpha: false
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(effectLayer.clientWidth || 1920, effectLayer.clientHeight || 1080, false);
+        renderer.setClearColor(0x000000, 0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.domElement.className = 'webgl-effect-canvas';
+        renderer.domElement.setAttribute('aria-hidden', 'true');
+        effectLayer.appendChild(renderer.domElement);
+
+        const scene3D = new THREE.Scene();
+        const camera3D = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 120);
+        camera3D.position.set(0, 0, 27);
+        const ambient = new THREE.AmbientLight(0x6f6278, 0.45);
+        scene3D.add(ambient);
+        const moonLight = new THREE.DirectionalLight(0x9baedc, overlayEffect === 'moonlight' ? 1.8 : 0.28);
+        moonLight.position.set(8, 12, 10);
+        scene3D.add(moonLight);
+        const emberLight = new THREE.PointLight(0xff5428, overlayEffect === 'embers' ? 2.2 : 0.15, 32);
+        emberLight.position.set(-7, -3, 5);
+        scene3D.add(emberLight);
+
+        const random = (a,b) => a + Math.random() * (b-a);
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const intensity = effectIntensity / 100;
+        const opacity = effectOpacity;
+        const speed = effectSpeed;
+        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 360 : 190) * (0.5 + intensity));
+        const world = { width: 48, height: 27, depth: 34 };
+
+        // Custom point shader gives each real 3D particle a soft, lit volume.
+        const particleVertex = `
+          attribute float aSize;
+          attribute float aAlpha;
+          varying float vAlpha;
+          void main() {
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = clamp(aSize * (34.0 / max(1.0, -mv.z)), 1.0, 58.0);
+            vAlpha = aAlpha;
           }
-          ctx.filter='none';
-        } else if(overlayEffect==='embers' || overlayEffect==='snow' || overlayEffect==='blood-rain'){
-          for(const p of particles){
-            const depth=.18+p.z*.95, size=p.size*(.45+p.z*1.7);
-            p.phase+=.018*delta*effectSpeed;
-            p.x+=(p.drift+(overlayEffect==='snow'?Math.sin(p.phase)*.35:Math.sin(p.phase)*.12))*delta*effectSpeed*depth;
-            p.y+=(overlayEffect==='embers'?-p.speed*1.45:overlayEffect==='snow'?p.speed*.9:p.speed*4.5)*delta*effectSpeed*depth;
-            if(p.y<-12)p.y=H+12;if(p.y>H+20)p.y=-10;
-            if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-10;
-            if(overlayEffect==='embers'){
-              const flicker=.45+Math.abs(Math.sin(p.phase*2))*.55;
-              const glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,size*5);
-              glow.addColorStop(0,'rgba(255,242,201,'+(alpha*.9*flicker)+')');
-              glow.addColorStop(.22,'rgba(255,126,48,'+(alpha*.62*flicker)+')');
-              glow.addColorStop(1,'rgba(190,26,16,0)');
-              ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,size*5,0,Math.PI*2);ctx.fill();
-              ctx.fillStyle='rgba(255,214,159,'+(alpha*flicker)+')';ctx.beginPath();ctx.arc(p.x,p.y,size*.7,0,Math.PI*2);ctx.fill();
-            } else if(overlayEffect==='snow'){
-              ctx.fillStyle='rgba(230,239,255,'+(alpha*(.35+p.z*.55))+')';
-              ctx.shadowColor='#d8e7ff';ctx.shadowBlur=2+p.z*7;
-              ctx.beginPath();ctx.arc(p.x,p.y,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-            } else {
-              const len=8+p.z*28;
-              const streak=ctx.createLinearGradient(p.x,p.y-len,p.x+2,p.y+len);
-              streak.addColorStop(0,'rgba(110,0,22,0)');
-              streak.addColorStop(.55,'rgba(198,20,51,'+(alpha*.52*p.z)+')');
-              streak.addColorStop(1,'rgba(55,0,12,0)');
-              ctx.strokeStyle=streak;ctx.lineWidth=.5+p.z*1.5;
-              ctx.beginPath();ctx.moveTo(p.x,p.y-len);ctx.lineTo(p.x+2,p.y+len);ctx.stroke();
+        `;
+        const particleFragment = `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          uniform float uRain;
+          varying float vAlpha;
+          void main() {
+            vec2 p = gl_PointCoord - vec2(0.5);
+            float d = length(vec2(p.x * (uRain > 0.5 ? 0.22 : 1.0), p.y));
+            float core = 1.0 - smoothstep(uRain > 0.5 ? 0.12 : 0.08, uRain > 0.5 ? 0.5 : 0.5, d);
+            float glow = exp(-d * (uRain > 0.5 ? 8.0 : 5.5));
+            float alpha = (core * 0.72 + glow * 0.34) * vAlpha * uOpacity;
+            if (alpha < 0.012) discard;
+            gl_FragColor = vec4(uColor * (0.72 + glow * 0.9), alpha);
+          }
+        `;
+        const particlePositions = new Float32Array(particleCount * 3);
+        const particleSizes = new Float32Array(particleCount);
+        const particleAlphas = new Float32Array(particleCount);
+        const particleData = [];
+        for (let i=0;i<particleCount;i++) {
+          const z = random(-18, 12);
+          particlePositions[i*3] = random(-world.width/2, world.width/2);
+          particlePositions[i*3+1] = random(-world.height/2, world.height/2);
+          particlePositions[i*3+2] = z;
+          particleSizes[i] = random(0.08,0.32) * (1.2 + (z+18)/30);
+          particleAlphas[i] = random(0.28,0.92);
+          particleData.push({ drift:random(-0.35,0.35), fall:random(0.45,1.5), phase:random(0,6.28), z });
+        }
+        const particleGeometry = new THREE.BufferGeometry();
+        particleGeometry.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
+        particleGeometry.setAttribute('aSize',new THREE.BufferAttribute(particleSizes,1));
+        particleGeometry.setAttribute('aAlpha',new THREE.BufferAttribute(particleAlphas,1));
+        const particleColor = overlayEffect === 'embers' ? new THREE.Color(0xff9a52)
+          : overlayEffect === 'snow' ? new THREE.Color(0xdce8ff)
+          : overlayEffect === 'blood-rain' ? new THREE.Color(0xa80e31)
+          : overlayEffect === 'glitch' ? new THREE.Color(0x9d75ff)
+          : new THREE.Color(0xb9c7df);
+        const particleMaterial = new THREE.ShaderMaterial({
+          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0} },
+          vertexShader:particleVertex, fragmentShader:particleFragment,
+          transparent:true, depthWrite:false, blending:overlayEffect === 'blood-rain' ? THREE.NormalBlending : THREE.AdditiveBlending
+        });
+        const particles = new THREE.Points(particleGeometry,particleMaterial);
+        particles.frustumCulled = false;
+        scene3D.add(particles);
+
+        // Layered animated 3D fog volumes using a procedural shader on planes at different depths.
+        const fogVertex = `
+          varying vec2 vUv;
+          varying vec3 vWorld;
+          void main() {
+            vUv = uv;
+            vec4 worldPos = modelMatrix * vec4(position,1.0);
+            vWorld = worldPos.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `;
+        const fogFragment = `
+          uniform float uTime;
+          uniform float uOpacity;
+          uniform float uScale;
+          uniform vec3 uTint;
+          varying vec2 vUv;
+          varying vec3 vWorld;
+          float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+          float noise(vec2 p){
+            vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+            return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+                       mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+          }
+          float fbm(vec2 p){
+            float v=0.0,a=.55;
+            for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}
+            return v;
+          }
+          void main(){
+            vec2 p=vUv*vec2(3.2,1.25)*uScale;
+            p.x += uTime*.012*(1.0+uScale*.12);
+            p.y += sin(uTime*.09+p.x*2.0)*.035;
+            float n=fbm(p+fbm(p*1.7));
+            float edge=smoothstep(0.0,.22,vUv.y)*smoothstep(0.0,.18,1.0-vUv.y);
+            float cloud=smoothstep(.37,.79,n)*edge;
+            float alpha=cloud*uOpacity*(.10+.18*uScale);
+            gl_FragColor=vec4(uTint,alpha);
+          }
+        `;
+        const fogMeshes=[];
+        if (overlayEffect === 'mist' || overlayEffect === 'moonlight' || overlayEffect === 'cinematic') {
+          for(let i=0;i<5;i++){
+            const material=new THREE.ShaderMaterial({
+              uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity},uScale:{value:0.65+i*.22},uTint:{value:new THREE.Color(i%2?0x9da8ba:0xc0c9d9)}},
+              vertexShader:fogVertex,fragmentShader:fogFragment,transparent:true,depthWrite:false,side:THREE.DoubleSide
+            });
+            const mesh=new THREE.Mesh(new THREE.PlaneGeometry(54,30),material);
+            mesh.position.set(random(-3,3),random(-5,2),-13+i*4);
+            mesh.rotation.z=random(-.06,.06);
+            scene3D.add(mesh);fogMeshes.push(mesh);
+          }
+        }
+
+        // 3D moon orb, physically placed light and soft halo.
+        if (overlayEffect === 'moonlight') {
+          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.35,32,24),
+            new THREE.MeshStandardMaterial({color:0xdce6ff,emissive:0x718ac4,emissiveIntensity:1.15,roughness:.72,metalness:0}));
+          moon.position.set(15,9,-7);scene3D.add(moon);
+          const halo=new THREE.PointLight(0x9eb9ff,3.4,45);halo.position.copy(moon.position);scene3D.add(halo);
+          const cone=new THREE.Mesh(new THREE.ConeGeometry(7,24,48,1,true),
+            new THREE.MeshBasicMaterial({color:0x9eb9ed,transparent:true,opacity:.055*opacity,depthWrite:false,side:THREE.DoubleSide}));
+          cone.position.set(11,-2,-9);cone.rotation.z=-.28;scene3D.add(cone);
+        }
+
+        // Arcane runes use real 3D torus geometry and animated rotation.
+        const runeGroup=new THREE.Group();
+        if (overlayEffect === 'arcane-runes') {
+          for(let i=0;i<3;i++){
+            const ring=new THREE.Mesh(new THREE.TorusGeometry(5+i*1.15,.025,8,160),
+              new THREE.MeshBasicMaterial({color:i===1?0xc58ce8:0x8f5ab9,transparent:true,opacity:.5-i*.1,blending:THREE.AdditiveBlending}));
+            ring.rotation.x=.45+i*.18;ring.rotation.y=.3-i*.14;runeGroup.add(ring);
+          }
+          runeGroup.position.set(0,0,-5);scene3D.add(runeGroup);
+        }
+
+        let lightningNext=performance.now()+random(4200,9000), lightningOff=0;
+        const lightningLight=new THREE.PointLight(0xc4d7ff,0,70);
+        lightningLight.position.set(random(-8,8),10,4);scene3D.add(lightningLight);
+        let bolt=null;
+        const makeBolt=()=>{
+          if(bolt){scene3D.remove(bolt);bolt.geometry.dispose();bolt.material.dispose();}
+          const points=[];let x=random(-12,12),y=13,z=random(-5,5);points.push(new THREE.Vector3(x,y,z));
+          for(let i=0;i<15;i++){x+=random(-1.8,1.8);y-=random(1.1,1.8);points.push(new THREE.Vector3(x,y,z+random(-.2,.2)));}
+          const geometry=new THREE.BufferGeometry().setFromPoints(points);
+          const material=new THREE.LineBasicMaterial({color:0xd9e6ff,transparent:true,opacity:.96});
+          bolt=new THREE.Line(geometry,material);scene3D.add(bolt);
+        };
+
+        let previous=performance.now(),animationId=0,disposed=false;
+        const resize=()=>{
+          if(disposed)return;
+          const w=Math.max(1,effectLayer.clientWidth||1920),h=Math.max(1,effectLayer.clientHeight||1080);
+          renderer.setSize(w,h,false);camera3D.aspect=w/h;camera3D.updateProjectionMatrix();
+        };
+        const onResize=()=>resize();
+        window.addEventListener('resize',onResize,{passive:true});
+        const render=(now)=>{
+          if(disposed)return;
+          const dt=Math.min(.05,(now-previous)/1000||.016);previous=now;
+          const t=now*.001;
+          if(!reducedMotion){
+            for(let i=0;i<particleCount;i++){
+              const p=particleData[i],k=i*3;
+              p.phase+=dt*speed;
+              particlePositions[k]+=p.drift*dt*speed*(.35+p.z/22);
+              if(overlayEffect==='embers')particlePositions[k+1]+=p.fall*dt*speed*(.7+p.z/24);
+              else if(overlayEffect==='blood-rain')particlePositions[k+1]-=p.fall*dt*speed*4.2;
+              else particlePositions[k+1]-=p.fall*dt*speed*(overlayEffect==='snow'?.65:.15);
+              if(overlayEffect==='snow')particlePositions[k]+=Math.sin(p.phase)*dt*.42;
+              if(particlePositions[k+1]>world.height/2+1)particlePositions[k+1]=-world.height/2-1;
+              if(particlePositions[k+1]<-world.height/2-1)particlePositions[k+1]=world.height/2+1;
+              if(particlePositions[k]>world.width/2)particlePositions[k]=-world.width/2;
+              if(particlePositions[k]<-world.width/2)particlePositions[k]=world.width/2;
             }
+            particleGeometry.attributes.position.needsUpdate=true;
+            fogMeshes.forEach((mesh,i)=>{mesh.material.uniforms.uTime.value=t*(.55+i*.08);mesh.position.x=Math.sin(t*.08+i*1.7)*1.6;});
+            runeGroup.rotation.z+=dt*.08*speed;runeGroup.rotation.y+=dt*.025*speed;
+            if(overlayEffect==='lightning'){
+              if(now>lightningNext){makeBolt();lightningLight.position.x=random(-10,10);lightningLight.intensity=3.8*opacity;lightningOff=now+150;lightningNext=now+random(5000,11000);}
+              if(lightningOff && now>lightningOff){lightningLight.intensity=0;if(bolt){scene3D.remove(bolt);bolt.geometry.dispose();bolt.material.dispose();bolt=null;}lightningOff=0;}
+            }
+            if(overlayEffect==='embers')emberLight.intensity=1.3+Math.sin(t*5)*.55;
           }
-        } else if(overlayEffect==='moonlight'){
-          const beam=ctx.createRadialGradient(1570,70,15,1570,70,920);
-          beam.addColorStop(0,'rgba(197,216,255,'+(alpha*.22)+')');
-          beam.addColorStop(.32,'rgba(151,180,236,'+(alpha*.10)+')');
-          beam.addColorStop(1,'rgba(90,120,190,0)');
-          ctx.fillStyle=beam;ctx.fillRect(0,0,W,H);
-          for(let i=0;i<4;i++){
-            ctx.save();ctx.translate(1570,70);ctx.rotate((i-1.5)*.12);
-            const ray=ctx.createLinearGradient(0,0,0,1050);
-            ray.addColorStop(0,'rgba(218,230,255,'+(alpha*.08)+')');ray.addColorStop(1,'rgba(170,198,255,0)');
-            ctx.fillStyle=ray;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.lineTo(270,1050);ctx.lineTo(-230,1050);ctx.closePath();ctx.fill();ctx.restore();
-          }
-        } else if(overlayEffect==='lightning'){
-          if(now>nextLightning){lightningUntil=now+180;nextLightning=now+random(5000,12000);}
-          if(now<lightningUntil){
-            const fade=Math.max(0,(lightningUntil-now)/180);
-            ctx.fillStyle='rgba(178,202,255,'+(alpha*.11*fade)+')';ctx.fillRect(0,0,W,H);
-            ctx.save();ctx.globalAlpha=fade;drawBolt(random(250,1650),-10,random(520,850));ctx.restore();
-          }
-        }
-        frame=requestAnimationFrame(render);
-      };
-      if(!reduced) frame=requestAnimationFrame(render);
-      window.addEventListener('resize',resize,{passive:true});
-      window.addEventListener('pagehide',()=>cancelAnimationFrame(frame),{once:true});
-    }
+          renderer.render(scene3D,camera3D);
+          animationId=requestAnimationFrame(render);
+        };
+        resize();
+        if(!reducedMotion)animationId=requestAnimationFrame(render);else renderer.render(scene3D,camera3D);
+        window.addEventListener('pagehide',()=>{
+          disposed=true;cancelAnimationFrame(animationId);window.removeEventListener('resize',onResize);
+          particleGeometry.dispose();particleMaterial.dispose();
+          fogMeshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});
+          renderer.dispose();
+        },{once:true});
+        effectLayer.dataset.renderer='threejs-webgl';
+      } catch(error) {
+        console.error('[Victorian Gothic] Three.js/WebGL renderer unavailable; retaining CSS fallback.',error);
+        effectLayer.dataset.renderer='fallback';
+        effectLayer.classList.remove('depth-engine');
+      }
+    };
+    startThreeRenderer();
   }
 
   document.title = root.dataset.scene === 'gaming'
