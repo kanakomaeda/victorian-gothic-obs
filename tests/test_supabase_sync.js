@@ -32,8 +32,8 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.match(gamingHtml, /styles\\.css\\?v=20261205-effects/);
-assert.match(broadcastHtml, /styles\\.css\\?v=20261205-effects/);
-assert.match(effectCss, /data-effect="cinematic"\\] \\{\\s*mix-blend-mode:normal/);
+assert.ok(gamingHtml.includes('styles.css?v=20261205-effects'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-effects'));
+assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
 console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
