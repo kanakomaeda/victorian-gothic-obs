@@ -1,5 +1,70 @@
 (() => {
   'use strict';
+  // Supabase-backed shared settings. The public overlay only reads; only the
+  // designated owner can write through the authenticated Control Panel.
+  if (window.supabase && typeof window.supabase.createClient === 'function' &&
+      new URLSearchParams(window.location.search).get('preview') !== '1') {
+    const syncClient = window.supabase.createClient(
+      'https://sszhcggkfiofktjpncyy.supabase.co',
+      'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt',
+      { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+    );
+    let newestSettingsTimestamp = 0;
+    const applySharedSettings = row => {
+      if (!row || !row.settings || typeof row.settings !== 'object') return;
+      const timestamp = Date.parse(row.updated_at || '') || 0;
+      if (timestamp && timestamp < newestSettingsTimestamp) return;
+      if (timestamp) newestSettingsTimestamp = timestamp;
+      const settings = row.settings;
+      const target = new URL(window.location.href);
+      const query = target.searchParams;
+      const set = (key, value) => {
+        if (value === undefined || value === null || value === '') query.delete(key);
+        else query.set(key, String(value));
+      };
+      const scene = settings.scene === 'broadcast' ? 'broadcast' : 'gaming';
+      target.pathname = new URL(scene === 'broadcast' ? 'broadcast.html' : 'index.html', target).pathname;
+      set('scene', scene);
+      set('brand', settings.brand || 'GHIEL');
+      set('gameLabel', settings.gameLabel || 'THE MAIN ATTRACTION');
+      set('tickerLabel', settings.tickerLabel || 'THE GOTHIC GAZETTE');
+      set('ticker', settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0, 1000) || null));
+      set('cameraLabel', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1');
+      set('camera', settings.camera === false ? 'off' : null);
+      set('status', settings.status === false ? 'off' : null);
+      set('cameraWidth', settings.cameraWidth ?? 330);
+      set('cameraHeight', settings.cameraHeight ?? 270);
+      set('effect', settings.effect || 'none');
+      set('effectIntensity', settings.effectIntensity ?? 65);
+      set('effectOpacity', settings.effectOpacity ?? 70);
+      set('effectSpeed', settings.effectSpeed ?? 100);
+      const nextUrl = target.toString();
+      if (nextUrl !== window.location.href) window.location.replace(nextUrl);
+    };
+    syncClient.from('overlay_settings')
+      .select('settings, updated_at')
+      .eq('id', 'main')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) console.warn('[Victorian Gothic] Could not load shared settings:', error.message);
+        else if (data) applySharedSettings(data);
+      });
+    syncClient.channel('victorian-gothic-overlay-settings')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'overlay_settings',
+        filter: 'id=eq.main'
+      }, payload => {
+        if (payload.new) applySharedSettings(payload.new);
+      })
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('[Victorian Gothic] Realtime connection status:', status);
+        }
+      });
+  }
+
   const params = new URLSearchParams(window.location.search);
   const root = document.getElementById('overlay');
   const scene = params.get('scene') || root.dataset.scene || 'gaming';

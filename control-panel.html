@@ -16,12 +16,22 @@ label{display:block;color:#d8c2cc;font-size:12px;margin:10px 0 5px}input,select,
 button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121f);color:white;padding:10px 14px;border-radius:7px;font-weight:600;cursor:pointer}button.secondary{background:#21151c;border-color:#573044}button:active{transform:translateY(1px)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.url{word-break:break-all;color:#e6bdca;background:#0b080a;padding:10px;border-radius:7px;font:12px Consolas,monospace;margin-top:10px}
 .preview-viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #704052;border-radius:8px;background:transparent}.preview-viewport iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;border-radius:0;background:transparent;transform-origin:top left}.hint{font-size:12px;color:var(--muted)}.status{font-size:12px;color:#d9b8c5;min-height:18px;margin-top:8px}
 @media(max-width:900px){main{grid-template-columns:1fr}.settings{max-height:none}.preview{position:static}} 
+
+.auth-gate{margin:0 0 18px;padding:14px;border:1px solid #8b3a55;border-radius:9px;background:#160d12}.auth-gate h2{margin-bottom:6px}.auth-gate p{margin:6px 0;color:var(--muted);font-size:12px}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.auth-email{font:12px Consolas,monospace;color:#f0d5df;background:#0d090c;border:1px solid #593044;border-radius:7px;padding:9px;overflow-wrap:anywhere}.auth-state{min-height:18px;color:#e6bdca;font-size:12px;margin-top:8px}.auth-gate button:disabled{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
 <header><div><h1>VICTORIAN GOTHIC</h1><p>Overlay Control Panel · Configure, preview and copy your OBS Browser Source URL</p></div><div class="header-actions"><p id="saveStatusTop" class="status-banner" role="status" aria-live="polite">Changes are saved only when you click Save Settings.</p><button id="saveTop">Save Settings</button></div></header>
 <main>
 <section class="settings">
+<div class="auth-gate" id="authGate">
+<h2>Secure Control Panel Access</h2>
+<p>Only the designated administrator can save settings to the shared OBS overlay.</p>
+<div class="auth-email">kanak0.ma3da@gmail.com</div>
+<div class="auth-actions"><button id="loginButton" type="button">Email Me a Secure Login Link</button><button id="logoutButton" type="button" class="secondary" hidden>Sign Out</button></div>
+<p id="authStatus" class="auth-state" role="status" aria-live="polite">Sign in to sync Control Panel changes with OBS in real time. Preview remains available without signing in.</p>
+</div>
+
 <h2>Overlay Settings</h2>
 <h3>Scene & Layout</h3>
 <label for="scene">Scene</label><select id="scene"><option value="gaming">Gaming</option><option value="broadcast">Broadcast</option></select>
@@ -39,6 +49,7 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 </section>
 <section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. Browser speech audio may require a click on a test button.</p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="./control-panel.js"></script>
 </body>
 </html>
