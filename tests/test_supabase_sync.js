@@ -36,7 +36,7 @@ assert.ok(gamingHtml.includes('styles.css?v=20261205-threejs-webgl'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-threejs-webgl'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-threejs-webgl'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-threejs-webgl'));
-assert.ok(panelHtml.includes('control-panel.js?v=20261205-threejs-webgl'));
+assert.ok(panelHtml.includes('control-panel.js?v=20261205-empty-labels'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
 
