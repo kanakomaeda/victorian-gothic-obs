@@ -423,6 +423,127 @@
     }
   });
 
+
+  // Perspective particle renderer: simulated depth comes from parallax, scale,
+  // atmospheric blur, light falloff and different particle velocities.
+  if (effectLayer && ['mist','embers','blood-rain','moonlight','lightning','snow'].includes(overlayEffect) &&
+      effectIntensity > 0 && effectOpacity > 0) {
+    effectLayer.classList.add('depth-engine');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'depth-effect-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    effectLayer.appendChild(canvas);
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (ctx) {
+      const W = 1920, H = 1080;
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const count = Math.round((overlayEffect === 'mist' ? 24 : overlayEffect === 'snow' ? 150 : overlayEffect === 'blood-rain' ? 115 : 90) * (0.55 + effectIntensity / 200));
+      const random = (min,max) => min + Math.random() * (max-min);
+      const particles = Array.from({length:count}, () => ({
+        x:random(0,W), y:random(0,H), z:random(.12,1), drift:random(-.45,.45),
+        phase:random(0,Math.PI*2), size:random(.7,2.4), speed:random(.45,1.35)
+      }));
+      let frame=0, last=0, lightningUntil=0, nextLightning=performance.now()+random(4500,10000);
+      const drawBolt=(x,y,reach,branch=0)=>{
+        let px=x, py=y;
+        ctx.beginPath(); ctx.moveTo(px,py);
+        const segments=branch?5:13;
+        for(let i=0;i<segments;i++){
+          px+=random(-reach*.09,reach*.09); py+=reach/segments;
+          ctx.lineTo(px,py);
+        }
+        ctx.strokeStyle=branch?'rgba(188,211,255,.55)':'rgba(220,232,255,.94)';
+        ctx.lineWidth=branch?1.2:2.2; ctx.shadowColor='#9ebdff'; ctx.shadowBlur=branch?9:22; ctx.stroke();
+        ctx.shadowBlur=0;
+        if(!branch && Math.random()<.85) drawBolt(px,py,reach*.42,1);
+      };
+      const render=(now)=>{
+        if(reduced) return;
+        const delta=Math.min(2,(now-last)/16.67||1); last=now;
+        ctx.clearRect(0,0,W,H);
+        const alpha=effectOpacity*(.35+effectIntensity/150);
+        if(overlayEffect==='mist'){
+          for(let i=0;i<particles.length;i++){
+            const p=particles[i], depth=.35+p.z*.85;
+            p.x+=p.drift*delta*effectSpeed*depth;
+            p.y-=p.speed*.12*delta*effectSpeed*depth;
+            if(p.x>W+260)p.x=-260;if(p.x<-260)p.x=W+260;
+            if(p.y<-180)p.y=H+180;
+            const radius=(95+p.z*190);
+            const fog=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,radius);
+            fog.addColorStop(0,'rgba(188,201,220,'+(alpha*.11*depth)+')');
+            fog.addColorStop(.48,'rgba(153,171,197,'+(alpha*.055*depth)+')');
+            fog.addColorStop(1,'rgba(130,148,174,0)');
+            ctx.fillStyle=fog;ctx.filter='blur('+(12+p.z*20)+'px)';
+            ctx.beginPath();ctx.ellipse(p.x,p.y,radius*1.7,radius*.42,p.phase*.08,0,Math.PI*2);ctx.fill();
+          }
+          ctx.filter='none';
+        } else if(overlayEffect==='embers' || overlayEffect==='snow' || overlayEffect==='blood-rain'){
+          for(const p of particles){
+            const depth=.18+p.z*.95, size=p.size*(.45+p.z*1.7);
+            p.phase+=.018*delta*effectSpeed;
+            p.x+=(p.drift+(overlayEffect==='snow'?Math.sin(p.phase)*.35:Math.sin(p.phase)*.12))*delta*effectSpeed*depth;
+            p.y+=(overlayEffect==='embers'?-p.speed*1.45:overlayEffect==='snow'?p.speed*.9:p.speed*4.5)*delta*effectSpeed*depth;
+            if(p.y<-12)p.y=H+12;if(p.y>H+20)p.y=-10;
+            if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-10;
+            if(overlayEffect==='embers'){
+              const flicker=.45+Math.abs(Math.sin(p.phase*2))*.55;
+              const glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,size*5);
+              glow.addColorStop(0,'rgba(255,242,201,'+(alpha*.9*flicker)+')');
+              glow.addColorStop(.22,'rgba(255,126,48,'+(alpha*.62*flicker)+')');
+              glow.addColorStop(1,'rgba(190,26,16,0)');
+              ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,size*5,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='rgba(255,214,159,'+(alpha*flicker)+')';ctx.beginPath();ctx.arc(p.x,p.y,size*.7,0,Math.PI*2);ctx.fill();
+            } else if(overlayEffect==='snow'){
+              ctx.fillStyle='rgba(230,239,255,'+(alpha*(.35+p.z*.55))+')';
+              ctx.shadowColor='#d8e7ff';ctx.shadowBlur=2+p.z*7;
+              ctx.beginPath();ctx.arc(p.x,p.y,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+            } else {
+              const len=8+p.z*28;
+              const streak=ctx.createLinearGradient(p.x,p.y-len,p.x+2,p.y+len);
+              streak.addColorStop(0,'rgba(110,0,22,0)');
+              streak.addColorStop(.55,'rgba(198,20,51,'+(alpha*.52*p.z)+')');
+              streak.addColorStop(1,'rgba(55,0,12,0)');
+              ctx.strokeStyle=streak;ctx.lineWidth=.5+p.z*1.5;
+              ctx.beginPath();ctx.moveTo(p.x,p.y-len);ctx.lineTo(p.x+2,p.y+len);ctx.stroke();
+            }
+          }
+        } else if(overlayEffect==='moonlight'){
+          const beam=ctx.createRadialGradient(1570,70,15,1570,70,920);
+          beam.addColorStop(0,'rgba(197,216,255,'+(alpha*.22)+')');
+          beam.addColorStop(.32,'rgba(151,180,236,'+(alpha*.10)+')');
+          beam.addColorStop(1,'rgba(90,120,190,0)');
+          ctx.fillStyle=beam;ctx.fillRect(0,0,W,H);
+          for(let i=0;i<4;i++){
+            ctx.save();ctx.translate(1570,70);ctx.rotate((i-1.5)*.12);
+            const ray=ctx.createLinearGradient(0,0,0,1050);
+            ray.addColorStop(0,'rgba(218,230,255,'+(alpha*.08)+')');ray.addColorStop(1,'rgba(170,198,255,0)');
+            ctx.fillStyle=ray;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.lineTo(270,1050);ctx.lineTo(-230,1050);ctx.closePath();ctx.fill();ctx.restore();
+          }
+        } else if(overlayEffect==='lightning'){
+          if(now>nextLightning){lightningUntil=now+180;nextLightning=now+random(5000,12000);}
+          if(now<lightningUntil){
+            const fade=Math.max(0,(lightningUntil-now)/180);
+            ctx.fillStyle='rgba(178,202,255,'+(alpha*.11*fade)+')';ctx.fillRect(0,0,W,H);
+            ctx.save();ctx.globalAlpha=fade;drawBolt(random(250,1650),-10,random(520,850));ctx.restore();
+          }
+        }
+        frame=requestAnimationFrame(render);
+      };
+      if(!reduced) frame=requestAnimationFrame(render);
+      window.addEventListener('resize',resize,{passive:true});
+      window.addEventListener('pagehide',()=>cancelAnimationFrame(frame),{once:true});
+    }
+  }
+
   document.title = root.dataset.scene === 'gaming'
     ? 'Victorian Gothic — Gaming Scene'
     : 'Victorian Gothic — Broadcast Studio';
