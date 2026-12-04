@@ -605,6 +605,8 @@ body {
 
 /* DEPTH PARTICLE ENGINE — perspective layers for atmospheric effects. */
 .effect-layer.depth-engine {
+  opacity: 1 !important;
+  mix-blend-mode: normal;
   overflow: hidden;
   isolation: isolate;
   contain: strict;
