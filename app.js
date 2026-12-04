@@ -234,11 +234,11 @@
   const youtubeEventName = document.getElementById('youtubeEventName');
   const youtubeEventThanks = document.getElementById('youtubeEventThanks');
   const japaneseVoiceEnabled = params.get('japaneseVoice') !== 'off';
-  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\\/$/, '');
+  const youtubeApiBase = (params.get('youtubeApiBase') || '').replace(/\/$/, '');
   const youtubeViewerToken = params.get('youtubeViewerToken') || '';
   const youtubeBridgeEnabled = params.get('audioBridge') !== 'off' &&
     japaneseVoiceEnabled &&
-    /^https:\\/\\//.test(youtubeApiBase) &&
+    /^https:\/\//.test(youtubeApiBase) &&
     /^[a-f0-9]{32,128}$/i.test(youtubeViewerToken);
   const subscriberThanks = (params.get('subscriberThanks') || 'チャンネル登録ありがとうございます！').slice(0, 180);
   const likeThanks = (params.get('likeThanks') || 'いいねをありがとうございます！').slice(0, 180);
