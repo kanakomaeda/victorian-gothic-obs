@@ -18,7 +18,7 @@ assert.match(panelHtml, /id="tickerPixelsPerSecond" type="range" min="10" max="1
 assert.match(panelJs, /tickerPixelsPerSecond:60/);
 assert.match(panelJs, /p\.set\('tickerPixelsPerSecond', d\.tickerPixelsPerSecond\)/);
 assert.match(panelJs, /tickerSpeedOut/);
-assert.match(appJs, /set\('tickerPixelsPerSecond', settings\.tickerPixelsPerSecond \?\? 60\)/);
+assert.ok(appJs.includes('tickerPixelsPerSecond:settings.tickerPixelsPerSecond ?? 60'));
 assert.match(newsJs, /boundedNumber\('tickerPixelsPerSecond', 60, 10, 120\)/);
 assert.match(panelJs, /kanak0\.ma3da@gmail\.com/);
 assert.match(panelJs, /signInWithOtp/);
