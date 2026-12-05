@@ -501,7 +501,7 @@
               float rainWidth = mix(0.035, 0.095, smoothstep(-0.5, 0.5, p.y));
               float rainBody = 1.0 - smoothstep(rainWidth, rainWidth + 0.055, abs(p.x));
               float rainLength = smoothstep(-0.5, -0.43, p.y) * (1.0 - smoothstep(0.34, 0.5, p.y));
-              float rainHead = exp(-pow(p.y - 0.29, 2.0) * 34.0) * (1.0 - smoothstep(0.06, 0.18, abs(p.x)));
+              float rainHead = exp(-((p.y - 0.29) * (p.y - 0.29)) * 34.0) * (1.0 - smoothstep(0.06, 0.18, abs(p.x)));
               float rainShape = max(rainBody * rainLength, rainHead * 0.9);
               vec3 deepRed = vec3(0.19, 0.002, 0.025);
               vec3 bloodRed = vec3(0.72, 0.018, 0.09);
