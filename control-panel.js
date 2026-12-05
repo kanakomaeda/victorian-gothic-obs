@@ -79,6 +79,7 @@ function update() {
   $('generatedUrl').textContent = url;
   const preview = new URL(url);
   preview.searchParams.set('preview', '1');
+  preview.searchParams.set('mediaPlaylist', JSON.stringify(d.mediaPlaylist || []));
   $('previewFrame').src = preview.href;
   fitPreview();
   return url;
