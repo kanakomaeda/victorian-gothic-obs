@@ -20,6 +20,7 @@ function read() {
     const el = $(id);
     data[id] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? Number(el.value) : el.value;
   });
+  data.mediaPlaylist = mediaPlaylist.slice();
   return data;
 }
 function apply(data) {
@@ -29,6 +30,8 @@ function apply(data) {
     if (el.type === 'checkbox') el.checked = !!data[id];
     else el.value = data[id];
   });
+  if (Array.isArray(data.mediaPlaylist)) mediaPlaylist = data.mediaPlaylist.filter(item => item && typeof item.url === 'string').slice(0, 50);
+  renderMediaPlaylist();
 }
 function paramsFor(d) {
   const p = new URLSearchParams();
