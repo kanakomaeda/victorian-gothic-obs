@@ -33,6 +33,7 @@ The Control Panel supports:
 - Custom Gazette message (up to 1,000 characters) or automatic official VAMPIR Global headlines.
 - Gazette scroll speed from **10 to 120 px/sec**, default **60 px/sec**, shared by automatic RSS and custom messages.
 - Visual effect preset, intensity, opacity, and animation speed.
+- Optional Japanese voice test routed through the existing Supabase sync to the selected OBS Browser Source, using built-in browser speech synthesis (no separate voice service). A Japanese voice must be exposed by the OBS browser runtime. This is a voice-path test only; automatic YouTube subscriber events are not connected.
 - Live preview, generated OBS URL, local browser backup, secure sign-in, and Supabase cloud sync.
 
 The automatic Gazette feed prioritizes Clan War / War of Occupation, then Skirmish, then other verified VAMPIR Global notices. RSS results are cached and refreshed every five minutes by default. Only verified official VAMPIR Global links are shown; if publisher metadata cannot be verified, an item is intentionally rejected.
