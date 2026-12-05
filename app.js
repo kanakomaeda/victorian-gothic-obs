@@ -126,6 +126,18 @@
     }
   };
   setLabel('.brand', 'brand', 32);
+  // Four-second Top Brand intro: bats and layered smoke cross the wordmark,
+  // then the brand scales down into its resting position.
+  const topBrand = document.querySelector('.brand');
+  const brandIntro = document.querySelector('.brand-intro');
+  if (topBrand && brandIntro && !topBrand.hidden && topBrand.textContent.trim()) {
+    root.classList.add('brand-intro-running');
+    window.setTimeout(() => {
+      root.classList.remove('brand-intro-running');
+      root.classList.add('brand-reveal');
+    }, 4000);
+    window.setTimeout(() => root.classList.remove('brand-reveal'), 5100);
+  }
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
   const statusPanel = document.querySelector('.status-panel');
