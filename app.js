@@ -11,7 +11,6 @@
       { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
     );
     let newestSettingsTimestamp = 0;
-    let newestSettingsTimestamp = 0;
     const applySharedSettings = row => {
       if (!row || !row.settings || typeof row.settings !== 'object') return;
       const timestamp = Date.parse(row.updated_at || '') || 0;
