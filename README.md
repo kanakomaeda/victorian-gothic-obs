@@ -57,7 +57,7 @@ The Control Panel generates the normal OBS URL. These parameters are available f
 - **newsRefreshMinutes=5** — automatic RSS refresh interval, clamped to 1–60 minutes.
 - **effect=mist|embers|blood-rain|moonlight|arcane-runes|lightning|glitch|snow|cinematic** — select an effect.
 - **effectIntensity=65**, **effectOpacity=70**, and **effectSpeed=100** — effect controls.
-- **breaking=1&headline=YOUR%20HEADLINE** — show a Breaking News banner; **breakingSeconds=15** sets its duration, and **breakingSeconds=0** keeps it visible until reload.
+- **breaking=1&headline=YOUR%20HEADLINE** — show a Breaking News banner; the headline parameter alone does not trigger it. **breakingSeconds=15** sets its duration, and **breakingSeconds=0** keeps it visible until reload.
 - **alert=TEXT** — show a general alert; optional **alertType=info|success|warning** and **alertSeconds=10** (3–60 seconds).
 - **images=assets/images/one.png,assets/images/two.jpg** — use local image flashes.
 - **flashes=off** — disable automatic image flashes.
