@@ -5,8 +5,8 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
-const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
+const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','japaneseVoice'];
+const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,japaneseVoice:true};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
@@ -203,6 +203,49 @@ ids.forEach(id => $(id).addEventListener('input', () => {
   update();
   if (activeUser) scheduleCloudSave();
 }));
+async function sendJapaneseVoiceTest() {
+  if (!client || !activeUser) {
+    setSaveStatus('Sign in first to send a Japanese voice test to OBS.');
+    return;
+  }
+  if (!$('japaneseVoice').checked) {
+    setSaveStatus('Enable Japanese voice before sending the test.');
+    return;
+  }
+  const message = String($('voiceTestText').value || '').trim().slice(0, 300);
+  if (!message) {
+    setSaveStatus('Enter a Japanese test message first.');
+    return;
+  }
+  const button = $('testJapaneseVoice');
+  button.disabled = true;
+  if (cloudWriteTimer) {
+    window.clearTimeout(cloudWriteTimer);
+    cloudWriteTimer = null;
+  }
+  const command = {
+    id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10),
+    targetScene: $('scene').value === 'broadcast' ? 'broadcast' : 'gaming',
+    text: message
+  };
+  const settings = { ...read(), voiceTest: command };
+  cloudWriteQueue = cloudWriteQueue.catch(() => {}).then(async () => {
+    const { error } = await client.from('overlay_settings').upsert(
+      { id: 'main', settings },
+      { onConflict: 'id' }
+    );
+    if (error) throw error;
+  });
+  try {
+    await cloudWriteQueue;
+    setSaveStatus('Japanese voice test command sent to the ' + command.targetScene + ' OBS Browser Source. Check the OBS audio meter.');
+  } catch (error) {
+    setSaveStatus('Japanese voice test could not be sent: ' + (error.message || 'Please sign in again.'));
+  } finally {
+    button.disabled = false;
+  }
+}
+$('testJapaneseVoice').addEventListener('click', sendJapaneseVoiceTest);
 $('save').addEventListener('click', save);
 $('saveTop').addEventListener('click', save);
 $('loginButton').addEventListener('click', requestLogin);
