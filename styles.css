@@ -330,15 +330,25 @@ body {
 }
 .effect-layer[data-effect="moonlight"]::before {
   background:
-    radial-gradient(ellipse 30% 25% at 78% 13%,rgba(202,219,255,.46),transparent 72%),
-    linear-gradient(112deg,transparent 34%,rgba(179,201,244,.20) 47%,rgba(220,230,255,.10) 50%,transparent 65%),
-    linear-gradient(104deg,transparent 58%,rgba(151,177,225,.12) 66%,transparent 75%);
-  filter:blur(15px);
+    radial-gradient(ellipse 18% 18% at 79% 13%,rgba(222,232,255,.52),transparent 72%),
+    radial-gradient(ellipse 34% 28% at 78% 16%,rgba(142,169,224,.22),transparent 78%),
+    linear-gradient(112deg,transparent 35%,rgba(180,202,246,.11) 43%,rgba(224,234,255,.19) 47%,rgba(188,207,246,.10) 51%,transparent 62%),
+    linear-gradient(106deg,transparent 54%,rgba(151,177,225,.075) 61%,rgba(207,220,255,.13) 65%,transparent 73%),
+    linear-gradient(118deg,transparent 67%,rgba(175,194,235,.07) 73%,transparent 81%);
+  filter:blur(18px);
   animation:effect-moon-breathe var(--effect-duration,12s) ease-in-out infinite alternate;
 }
 .effect-layer[data-effect="moonlight"]::after {
-  background:radial-gradient(ellipse 40% 18% at 78% 16%,rgba(204,220,255,.16),transparent 78%);
-  filter:blur(30px);
+  background:
+    radial-gradient(ellipse 46% 24% at 78% 17%,rgba(207,222,255,.18),transparent 78%),
+    radial-gradient(ellipse 58% 22% at 68% 62%,rgba(151,174,218,.075),transparent 82%),
+    linear-gradient(180deg,transparent 12%,rgba(187,205,240,.035) 56%,transparent 88%);
+  filter:blur(34px);
+  animation:effect-moon-haze 18s ease-in-out infinite alternate;
+}
+@keyframes effect-moon-haze {
+  from { transform:translate3d(-1.2%,0,0) scale(1); opacity:.78; }
+  to { transform:translate3d(1.4%,1.5%,0) scale(1.06); opacity:1; }
 }
 .effect-layer[data-effect="arcane-runes"]::before {
   inset:14% 24%; border:1px solid rgba(193,132,220,.52); border-radius:50%;
