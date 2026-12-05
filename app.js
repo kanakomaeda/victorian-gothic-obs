@@ -29,6 +29,7 @@
       set('gameLabel', settings.gameLabel || '');
       set('tickerLabel', settings.tickerLabel || 'THE GOTHIC GAZETTE');
       set('ticker', settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0, 1000) || null));
+      set('tickerPixelsPerSecond', settings.tickerPixelsPerSecond ?? 60);
       set('cameraLabel', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1');
       set('camera', settings.camera === false ? 'off' : null);
       set('status', settings.status === false ? 'off' : null);
