@@ -58,6 +58,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
   const selectors = {
     '.brand': new MockElement(''),
+    '.brand-intro': new MockElement(''),
     '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
     '.game-window-label': new MockElement(''),
     '.stage': new MockElement(),
@@ -394,3 +395,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 console.log('Overlay app runtime smoke tests passed.');
+
+{
+  const env = createEnvironment('?brand=GHIEL');
+  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), true,
+               'the Top Brand intro starts when a brand is configured');
+  assert.ok(env.timers.some(timer => timer.delay === 4000),
+            'bats and smoke run for exactly four seconds before the wordmark reveal');
+}
