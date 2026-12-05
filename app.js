@@ -177,17 +177,20 @@
       element.hidden = !label;
     }
   };
-  const brandValue = (params.get('brand') || '').trim().slice(0,32);
+  const brandParam = params.get('brand');
+  const brandValue = (brandParam || '').trim().slice(0,32);
   const brandContainer = document.querySelector('.brand');
   const brandText = document.querySelector('.brand-text');
   const brandLogo = document.querySelector('.brand-logo');
   const useGhielLogo = brandValue.toUpperCase() === 'GHIEL';
-  if (brandContainer) brandContainer.hidden = !brandValue;
-  if (brandText) {
-    brandText.textContent = brandValue;
-    brandText.hidden = !brandValue || useGhielLogo;
+  if (brandParam !== null) {
+    if (brandContainer) brandContainer.hidden = !brandValue;
+    if (brandText) {
+      brandText.textContent = brandValue;
+      brandText.hidden = !brandValue || useGhielLogo;
+    }
+    if (brandLogo) brandLogo.hidden = !useGhielLogo;
   }
-  if (brandLogo) brandLogo.hidden = !useGhielLogo;
   let brandIntroTimer = 0;
   const playBrandIntro = (overlayRoot, enabled) => {
     if (!overlayRoot) return;
