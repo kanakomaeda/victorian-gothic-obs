@@ -94,3 +94,11 @@ assert.ok(appJs.includes('moonBeams.push(beam);'), 'Moonlight should layer multi
 assert.ok(appJs.includes('const moonDustCount=90;'), 'Moonlight should include depth particles.');
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
 assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');
+
+assert.ok(gamingHtml.includes('brand-intro-bats'));
+assert.ok(broadcastHtml.includes('brand-intro-bats'));
+assert.ok(appJs.includes("root.classList.add('brand-intro-running')"));
+assert.ok(appJs.includes("}, 4000);"));
+assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
