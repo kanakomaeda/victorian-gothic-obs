@@ -41,8 +41,8 @@ for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','l
 }
 assert.ok(gamingHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-photorealistic-moon'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-photorealistic-moon'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-photorealistic-moon'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-photorealistic-moon'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -88,12 +88,13 @@ assert.ok(appJs.includes('float roundedHead = exp(-pow((y - 0.105) * 11.0, 2.0))
 assert.ok(!effectCss.includes('rgba(246,35,70,.72)'), 'Remove the old bright red CSS line effect.');
 assert.ok(!effectCss.includes('rgba(194,24,53,.16)'), 'Remove the old repeated red streak overlay.');
 
-assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should render layered volumetric beams.');
+assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should track its reflection and dust layers.');
 assert.ok(appJs.includes('new THREE.ShaderMaterial({'), 'Moonlight should use a volumetric shader material.');
-assert.ok(appJs.includes('moonBeams.push(beam);'), 'Moonlight should layer multiple light shafts.');
-assert.ok(appJs.includes('const moonDustCount=90;'), 'Moonlight should include depth particles.');
+assert.ok(appJs.includes('moonBeams.push(reflection)'), 'Moonlight should include the broken water reflection.');
+assert.ok(!appJs.includes('const beamSpecs='), 'Moonlight should not add artificial cone-shaped light shafts.');
+assert.ok(appJs.includes('const moonDustCount=34;'), 'Moonlight should include subtle depth particles.');
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
-assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');
+assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should use a soft radial glow.');
 
 assert.ok(gamingHtml.includes('brand-intro-bats'));
 assert.ok(broadcastHtml.includes('brand-intro-bats'));
