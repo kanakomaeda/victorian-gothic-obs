@@ -41,8 +41,8 @@ for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','l
 }
 assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-zoom-in-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-zoom-in-v1'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-zoom-animation-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-zoom-animation-v1'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-zoom-animation-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-zoom-animation-v1'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -102,6 +102,8 @@ assert.ok(gamingHtml.includes('brand-intro-bats'));
 assert.ok(broadcastHtml.includes('brand-intro-bats'));
 assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
 assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-running')"));
+assert.ok(appJs.includes("overlayRoot.classList.add('brand-reveal')"));
+assert.ok(!appJs.includes('element.animate('), 'GHIEL reveal must use the CSS class path consistently in OBS.');
 assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
 assert.ok(appJs.includes("}, 4000);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
