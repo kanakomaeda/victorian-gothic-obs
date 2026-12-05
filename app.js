@@ -463,7 +463,7 @@
         const intensity = effectIntensity / 100;
         const opacity = effectOpacity;
         const speed = effectSpeed;
-        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 460 : 190) * (0.5 + intensity));
+        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 180 : 190) * (0.5 + intensity));
         const world = { width: 48, height: 27, depth: 34 };
 
         // Custom point shader gives each real 3D particle a soft, lit volume.
@@ -526,7 +526,7 @@
           particlePositions[i*3] = random(-world.width/2, world.width/2);
           particlePositions[i*3+1] = random(-world.height/2, world.height/2);
           particlePositions[i*3+2] = z;
-          particleSizes[i] = (overlayEffect === 'embers' ? random(1.65,3.15) : random(0.08,0.32)) * (1.2 + (z+18)/30);
+          particleSizes[i] = (overlayEffect === 'embers' ? random(0.18,0.42) : random(0.08,0.32)) * (1.2 + (z+18)/30);
           particleAlphas[i] = random(0.48,1.0);
           particlePhases[i] = random(0,6.28);
           particleData.push({ drift:random(-0.35,0.35), fall:random(0.45,1.5), phase:random(0,6.28), trailLength:random(0.22,0.85), z });
@@ -542,7 +542,7 @@
           : overlayEffect === 'glitch' ? new THREE.Color(0x9d75ff)
           : new THREE.Color(0xb9c7df);
         const particleMaterial = new THREE.ShaderMaterial({
-          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'embers' ? 500 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0}, uEmber:{value:overlayEffect === 'embers' ? 1 : 0} },
+          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'embers' ? 42 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0}, uEmber:{value:0} },
           vertexShader:particleVertex, fragmentShader:particleFragment,
           transparent:true, depthWrite:false, blending:overlayEffect === 'blood-rain' ? THREE.NormalBlending : THREE.AdditiveBlending
         });
@@ -550,11 +550,83 @@
         particles.frustumCulled = false;
         scene3D.add(particles);
 
+        // Embers are rendered as tapered, animated flame meshes rather than enlarged point sprites.
+        let flameInstances = null;
+        let flameMaterial = null;
+        let flameCount = 0;
+        if (overlayEffect === 'embers') {
+          flameCount = Math.min(110, particleCount);
+          const flameGeometry = new THREE.PlaneGeometry(1, 1, 1, 1);
+          flameMaterial = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uOpacity: { value: opacity } },
+            vertexShader: `
+              varying vec2 vUv;
+              varying float vSeed;
+              void main() {
+                vUv = uv;
+                vec4 instancePosition = instanceMatrix[3];
+                vSeed = fract(sin(dot(instancePosition.xy, vec2(12.9898,78.233))) * 43758.5453);
+                vec4 worldPosition = modelMatrix * instanceMatrix * vec4(position, 1.0);
+                gl_Position = projectionMatrix * viewMatrix * worldPosition;
+              }
+            `,
+            fragmentShader: `
+              uniform float uTime;
+              uniform float uOpacity;
+              varying vec2 vUv;
+              varying float vSeed;
+              float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+              float noise(vec2 p) {
+                vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+                return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),
+                           mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);
+              }
+              void main() {
+                float y = clamp(vUv.y, 0.0, 1.0);
+                float sway = sin(uTime * (2.1 + vSeed * 2.8) + y * 7.0 + vSeed * 6.2831) * 0.075 * y;
+                float turbulence = (noise(vec2(vUv.y * 8.0 - uTime * 1.8, vSeed * 13.0)) - 0.5) * 0.075 * y;
+                float center = 0.5 + sway + turbulence;
+                float width = mix(0.27, 0.004, pow(y, 0.92));
+                float side = abs(vUv.x - center);
+                float body = 1.0 - smoothstep(width * 0.72, width + 0.025, side);
+                float baseRound = smoothstep(0.0, 0.13, y);
+                float tip = 1.0 - smoothstep(0.82, 1.0, y) * smoothstep(width * 0.15, width * 1.8, side);
+                float silhouette = body * baseRound * tip;
+                float coreWidth = width * 0.34;
+                float core = (1.0 - smoothstep(coreWidth * 0.55, coreWidth + 0.012, side)) * (1.0 - smoothstep(0.38, 0.96, y));
+                float flicker = 0.84 + 0.16 * sin(uTime * 8.0 + vSeed * 19.0);
+                vec3 color = mix(vec3(0.48,0.018,0.002), vec3(1.0,0.20,0.012), smoothstep(0.18,0.78,y));
+                color = mix(color, vec3(1.0,0.53,0.055), 1.0 - smoothstep(0.0,0.55,y));
+                color = mix(color, vec3(1.0,0.94,0.64), clamp(core * 1.3,0.0,1.0));
+                float glow = exp(-side * 13.0 / max(width,0.025)) * 0.16;
+                float alpha = (silhouette * 0.96 + glow) * uOpacity * flicker;
+                if (alpha < 0.012) discard;
+                gl_FragColor = vec4(color, alpha);
+              }
+            `,
+            transparent: true, depthWrite: false, side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending
+          });
+          flameInstances = new THREE.InstancedMesh(flameGeometry, flameMaterial, flameCount);
+          flameInstances.frustumCulled = false;
+          const dummy = new THREE.Object3D();
+          for (let i=0; i<flameCount; i++) {
+            const k=i*3, p=particleData[i];
+            dummy.position.set(particlePositions[k], particlePositions[k+1], particlePositions[k+2]+0.08);
+            dummy.rotation.set(0,0,random(-0.13,0.13));
+            dummy.scale.set(random(0.48,0.88), random(0.95,1.8), 1);
+            dummy.updateMatrix();
+            flameInstances.setMatrixAt(i,dummy.matrix);
+          }
+          flameInstances.instanceMatrix.needsUpdate = true;
+          scene3D.add(flameInstances);
+        }
+
         // Fine glowing tails make embers read as drifting sparks rather than dots.
         let emberTrailGeometry = null;
         let emberTrailPositions = null;
         let emberTrails = null;
-        if (overlayEffect === 'embers') {
+        if (overlayEffect === 'embers' && false) {
           emberTrailPositions = new Float32Array(particleCount * 6);
           emberTrailGeometry = new THREE.BufferGeometry();
           emberTrailGeometry.setAttribute('position', new THREE.BufferAttribute(emberTrailPositions, 3));
@@ -683,6 +755,21 @@
               if(particlePositions[k]<-world.width/2)particlePositions[k]=world.width/2;
             }
             particleGeometry.attributes.position.needsUpdate=true;
+            if (flameInstances && flameMaterial) {
+              flameMaterial.uniforms.uTime.value = t;
+              const dummy = new THREE.Object3D();
+              for (let i=0; i<flameCount; i++) {
+                const k=i*3, p=particleData[i];
+                const seed = p.phase;
+                dummy.position.set(particlePositions[k],particlePositions[k+1],particlePositions[k+2]+0.08);
+                dummy.rotation.set(0,0,Math.sin(t*1.7+seed)*0.10);
+                dummy.scale.set(0.48+(Math.sin(seed*3.1)*0.5+0.5)*0.42,
+                  1.0+(Math.sin(seed*5.7)*0.5+0.5)*0.85,1);
+                dummy.updateMatrix();
+                flameInstances.setMatrixAt(i,dummy.matrix);
+              }
+              flameInstances.instanceMatrix.needsUpdate = true;
+            }
             if (emberTrailGeometry && emberTrailPositions) {
               for (let i=0;i<particleCount;i++) {
                 const k=i*3, q=i*6, p=particleData[i];
@@ -711,6 +798,7 @@
         window.addEventListener('pagehide',()=>{
           disposed=true;cancelAnimationFrame(animationId);window.removeEventListener('resize',onResize);
           particleGeometry.dispose();particleMaterial.dispose();
+          if(flameInstances){flameInstances.geometry.dispose();flameMaterial.dispose();}
           if(emberTrailGeometry){emberTrailGeometry.dispose();emberTrails.material.dispose();}
           fogMeshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});
           renderer.dispose();
