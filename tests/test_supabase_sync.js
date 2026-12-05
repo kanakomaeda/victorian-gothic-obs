@@ -152,3 +152,21 @@ assert.ok(gamingHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-
 
 
 ;
+
+assert.match(panelHtml, /id="mediaFiles"/);
+assert.match(panelHtml, /id="mediaLink"/);
+assert.match(panelHtml, /id="mediaPlaylist"/);
+assert.match(panelJs, /overlay-media/);
+assert.match(panelJs, /MAX_VIDEO_BYTES = 50 \* 1024 \* 1024/);
+assert.match(panelJs, /mediaPlaylist\.push/);
+assert.match(panelJs, /moveMedia/);
+assert.match(panelJs, /removeMedia/);
+for (const html of [gamingHtml, broadcastHtml]) {
+  assert.match(html, /id="mediaPlayerPanel"/);
+  assert.match(html, /id="mediaPlayerVideo"/);
+}
+assert.match(appJs, /setMediaPlaylist\(settings\.mediaPlaylist\)/);
+assert.match(appJs, /addEventListener\('ended'/);
+assert.match(appJs, /video\.muted = true/);
+assert.match(effectCss, /\.media-player video/);
+console.log('Media upload/link playlist, autoplay loop, and overlay integration checks passed.');
