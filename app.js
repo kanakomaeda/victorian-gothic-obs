@@ -94,7 +94,7 @@
       });
       if (target.toString() !== window.location.href) window.history.replaceState(null,'',target.toString());
     };
-    let lastRealtimeBrand = null;
+    let lastRealtimeBrand = new URLSearchParams(window.location.search).get('brand') || '';
     syncClient.from('overlay_settings')
       .select('settings, updated_at')
       .eq('id', 'main')
@@ -192,7 +192,8 @@
   const playBrandIntro = (overlayRoot, enabled) => {
     if (!overlayRoot) return;
     window.clearTimeout(brandIntroTimer);
-    overlayRoot.classList.remove('brand-intro-running','brand-reveal');
+    overlayRoot.classList.remove('brand-intro-running');
+    overlayRoot.classList.remove('brand-reveal');
     if (!enabled || !document.querySelector('.brand-intro')) return;
     void overlayRoot.offsetWidth;
     overlayRoot.classList.add('brand-intro-running');
