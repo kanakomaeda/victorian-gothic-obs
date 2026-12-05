@@ -92,13 +92,17 @@ assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should track its ref
 assert.ok(appJs.includes('new THREE.ShaderMaterial({'), 'Moonlight should use a volumetric shader material.');
 assert.ok(appJs.includes('moonBeams.push(reflection)'), 'Moonlight should include the broken water reflection.');
 assert.ok(!appJs.includes('const beamSpecs='), 'Moonlight should not add artificial cone-shaped light shafts.');
-assert.ok(appJs.includes('const moonDustCount=34;'), 'Moonlight should include subtle depth particles.');
+assert.ok(appJs.includes('new THREE.PlaneGeometry(4.8,7.8,1,1)'), 'Moonlight reflection should be narrow and vertically aligned below the moon.');
+assert.ok(appJs.includes('reflection.position.set(13.6,-2.35,-7.4)'), 'Moonlight reflection should sit below the moon.');
+assert.ok(!appJs.includes('const moonDustCount='), 'Moonlight should avoid decorative floating dust.');
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
 assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should use a soft radial glow.');
 
 assert.ok(gamingHtml.includes('brand-intro-bats'));
 assert.ok(broadcastHtml.includes('brand-intro-bats'));
 assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
+assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-running')"));
+assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
 assert.ok(appJs.includes("}, 4000);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
