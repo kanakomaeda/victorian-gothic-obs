@@ -402,27 +402,26 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 225px", reserved_stage)
 
 
-    def test_youtube_event_source_stays_removed_but_japanese_voice_test_exists(self):
+    def test_youtube_event_source_and_japanese_voice_are_removed(self):
         for filename in ("index.html", "broadcast.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn('id="youtubeEventAlert"', source)
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        for marker in ("youtubeApiBase", "youtubeViewerToken", "victorianGothicTestAlert"):
-            self.assertNotIn(marker, app)
-        for marker in ("SpeechSynthesisUtterance", "ja-JP", "voiceTest",
+        for marker in ("youtubeApiBase", "youtubeViewerToken", "victorianGothicTestAlert",
+                       "SpeechSynthesisUtterance", "ja-JP", "voiceTest",
                        "targetScene", "speechSynthesis", "handleJapaneseVoiceTest"):
-            self.assertIn(marker, app)
+            self.assertNotIn(marker, app)
 
         panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
         panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
-        for marker in ('id="japaneseVoice"', 'id="voiceTestText"', 'id="testJapaneseVoice"'):
-            self.assertIn(marker, panel)
-        self.assertIn("function speakJapaneseVoiceTest(message)", panel_js)
-        self.assertIn("synth.speak(utterance)", panel_js)
-        self.assertIn("ja-JP", panel_js)
-        self.assertIn("Desktop Audio", panel_js)
-        self.assertIn("OBS Interact and Social Stream Ninja are not required.", panel)
+        for marker in ('id="japaneseVoice"', 'id="voiceTestText"', 'id="testJapaneseVoice"',
+                       "Japanese Voice", "Japanese voice"):
+            self.assertNotIn(marker, panel)
+            self.assertNotIn(marker, panel_js)
+        for marker in ("speakJapaneseVoiceTest", "SpeechSynthesisUtterance",
+                       "speechSynthesis", "voiceTest", "ja-JP", "Desktop Audio"):
+            self.assertNotIn(marker, panel_js)
         self.assertNotIn("voiceTest: command", panel_js)
         self.assertNotIn("/api/test-alert", panel_js)
 
