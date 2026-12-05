@@ -88,12 +88,13 @@ assert.ok(appJs.includes('float roundedHead = exp(-pow((y - 0.105) * 11.0, 2.0))
 assert.ok(!effectCss.includes('rgba(246,35,70,.72)'), 'Remove the old bright red CSS line effect.');
 assert.ok(!effectCss.includes('rgba(194,24,53,.16)'), 'Remove the old repeated red streak overlay.');
 
-assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should render layered volumetric beams.');
+assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should track its reflection and dust layers.');
 assert.ok(appJs.includes('new THREE.ShaderMaterial({'), 'Moonlight should use a volumetric shader material.');
-assert.ok(appJs.includes('moonBeams.push(beam);'), 'Moonlight should layer multiple light shafts.');
-assert.ok(appJs.includes('const moonDustCount=90;'), 'Moonlight should include depth particles.');
+assert.ok(appJs.includes('moonBeams.push(reflection)'), 'Moonlight should include the broken water reflection.');
+assert.ok(!appJs.includes('const beamSpecs='), 'Moonlight should not add artificial cone-shaped light shafts.');
+assert.ok(appJs.includes('const moonDustCount=34;'), 'Moonlight should include subtle depth particles.');
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
-assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');
+assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should use a soft radial glow.');
 
 assert.ok(gamingHtml.includes('brand-intro-bats'));
 assert.ok(broadcastHtml.includes('brand-intro-bats'));
