@@ -1,0 +1,32 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class GhielPhotorealisticBatIntroTests(unittest.TestCase):
+    def test_photographic_bat_asset_is_animated_gif(self):
+        asset = ROOT / "assets" / "images" / "ghiel-bat-flight.gif"
+        self.assertTrue(asset.exists())
+        data = asset.read_bytes()
+        self.assertTrue(data.startswith((b"GIF87a", b"GIF89a")))
+        self.assertGreater(len(data), 1000)
+
+    def test_both_scenes_load_bat_layer_before_overlay_runtime(self):
+        for page in ("index.html", "broadcast.html"):
+            html = (ROOT / page).read_text(encoding="utf-8")
+            self.assertIn('src="./ghiel-bats.js?v=20261205-photorealistic-bats"', html)
+            self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
+
+    def test_bat_layer_replaces_webgl_and_starts_with_smoke_intro(self):
+        script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
+        self.assertIn("oldCanvas.remove()", script)
+        self.assertIn("ghiel-bat-flight.gif", script)
+        self.assertIn("brand-intro-running", script)
+        self.assertIn("new MutationObserver(syncIntro)", script)
+        self.assertIn("brand-photo-bat", script)
+        self.assertIn("3.85s", script)
+
+
+if __name__ == "__main__":
+    unittest.main()
