@@ -34,20 +34,20 @@
         return;
       }
       refreshJapaneseVoices();
-      if (!availableJapaneseVoices.length) {
-        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'no-japanese-voice';
-        console.warn('[Victorian Gothic] No Japanese voice is exposed to the OBS Browser Source.');
-        return;
-      }
       const preferredVoice = availableJapaneseVoices.find(voice =>
         /nanami|haruka|kyoko|mizuki|sayaka|female|女性/i.test(voice.name || '')
-      ) || availableJapaneseVoices[0];
+      ) || availableJapaneseVoices[0] || null;
       const utterance = new SpeechSynthesisUtterance(String(message).slice(0, 300));
       utterance.lang = 'ja-JP';
       utterance.pitch = 1.12;
       utterance.rate = 0.9;
-      utterance.voice = preferredVoice;
-      utterance.onstart = () => { if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'speaking'; };
+      // Do not silently abort when OBS exposes no Japanese voice in getVoices().
+      // Let Chromium/Windows try its default speech voice with the Japanese locale.
+      if (preferredVoice) utterance.voice = preferredVoice;
+      else console.warn('[Victorian Gothic] No Japanese voice is listed by OBS; trying the system default voice with ja-JP.');
+      utterance.onstart = () => {
+        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = preferredVoice ? 'speaking' : 'speaking-system-fallback';
+      };
       utterance.onend = () => { if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'complete'; };
       utterance.onerror = event => {
         if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'error';

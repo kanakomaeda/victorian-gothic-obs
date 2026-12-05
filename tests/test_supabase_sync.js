@@ -43,6 +43,9 @@ assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-interact-v2'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-interact-v2'));
+assert.ok(appJs.includes("if (preferredVoice) utterance.voice = preferredVoice;"), 'Japanese speech must still attempt playback when OBS exposes no explicit Japanese voice.');
+assert.ok(appJs.includes("utterance.lang = 'ja-JP';"), 'System fallback must retain the Japanese speech locale.');
+assert.ok(appJs.includes("speaking-system-fallback"), 'The overlay must distinguish system-default voice playback.');
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-japanese-voice-interact-v2'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
