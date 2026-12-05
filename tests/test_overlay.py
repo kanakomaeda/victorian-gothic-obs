@@ -402,15 +402,25 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 225px", reserved_stage)
 
 
-    def test_removed_youtube_voice_alerts_are_absent(self):
+    def test_youtube_event_source_stays_removed_but_obs_native_japanese_voice_test_exists(self):
         for filename in ("index.html", "broadcast.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn('id="youtubeEventAlert"', source)
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        for marker in ("SpeechSynthesisUtterance", "youtubeApiBase",
-                       "youtubeViewerToken", "victorianGothicTestAlert"):
+        for marker in ("youtubeApiBase", "youtubeViewerToken", "victorianGothicTestAlert"):
             self.assertNotIn(marker, app)
+        for marker in ("SpeechSynthesisUtterance", "ja-JP", "voiceTest",
+                       "targetScene", "speechSynthesis", "handleJapaneseVoiceTest"):
+            self.assertIn(marker, app)
+
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        for marker in ('id="japaneseVoice"', 'id="voiceTestText"', 'id="testJapaneseVoice"'):
+            self.assertIn(marker, panel)
+        self.assertIn("voiceTest: command", panel_js)
+        self.assertIn("targetScene", panel_js)
+        self.assertNotIn("/api/test-alert", panel_js)
 
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertNotIn(".youtube-event-alert", css)
@@ -464,11 +474,12 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('id="previewFrame"', panel)
         self.assertIn('id="generatedUrl"', panel)
         self.assertIn('id="save"', panel)
-        for removed in ("YouTube Alerts & Japanese Voice", "youtubeWorkerUrl",
-                        "youtubeAdminToken", "youtubeViewerToken", "testSubscriber",
-                        "testLike", "voicePitch", "voiceRate"):
+        for removed in ("youtubeWorkerUrl", "youtubeAdminToken", "youtubeViewerToken",
+                        "testSubscriber", "testLike", "voicePitch", "voiceRate"):
             self.assertNotIn(removed, panel)
             self.assertNotIn(removed, panel_js)
+        self.assertIn('id="testJapaneseVoice"', panel)
+        self.assertIn("sendJapaneseVoiceTest", panel_js)
         self.assertIn("URLSearchParams", panel_js)
         self.assertIn("localStorage", panel_js)
         self.assertNotIn("/api/test-alert", panel_js)
