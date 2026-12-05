@@ -656,7 +656,10 @@ body {
 
 
 /* GHIEL logo and cinematic four-second intro. */
-.top-ornament { top: 8px; width: 940px; min-height: 96px; gap: 22px; }
+.top-ornament { top: 8px; width: 940px; min-height: 112px; gap: 22px; }
+.brand[hidden],.brand-logo[hidden],.brand-text[hidden]{display:none!important;}
+.breaking-news { top: 132px; }
+.stage { top: 202px; }
 .brand { display:flex; align-items:center; justify-content:center; min-width:0; }
 .brand-logo { display:block; width:min(420px,42vw); max-height:112px; object-fit:contain; filter:drop-shadow(0 0 7px rgba(175,12,38,.55)); }
 .brand-text { font-size:21px; letter-spacing:7px; white-space:nowrap; }
