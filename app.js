@@ -474,13 +474,14 @@
           void main() {
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = clamp(aSize * (34.0 / max(1.0, -mv.z)), 1.0, 58.0);
+            gl_PointSize = clamp(aSize * uPointScale / max(1.0, -mv.z), 1.0, 58.0);
             vAlpha = aAlpha;
           }
         `;
         const particleFragment = `
           uniform vec3 uColor;
           uniform float uOpacity;
+          uniform float uPointScale;
           uniform float uRain;
           varying float vAlpha;
           void main() {
@@ -502,7 +503,7 @@
           particlePositions[i*3] = random(-world.width/2, world.width/2);
           particlePositions[i*3+1] = random(-world.height/2, world.height/2);
           particlePositions[i*3+2] = z;
-          particleSizes[i] = random(0.08,0.32) * (1.2 + (z+18)/30);
+          particleSizes[i] = (overlayEffect === 'embers' ? random(0.42,1.05) : random(0.08,0.32)) * (1.2 + (z+18)/30);
           particleAlphas[i] = random(0.28,0.92);
           particleData.push({ drift:random(-0.35,0.35), fall:random(0.45,1.5), phase:random(0,6.28), z });
         }
@@ -516,7 +517,7 @@
           : overlayEffect === 'glitch' ? new THREE.Color(0x9d75ff)
           : new THREE.Color(0xb9c7df);
         const particleMaterial = new THREE.ShaderMaterial({
-          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0} },
+          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'embers' ? 180 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0} },
           vertexShader:particleVertex, fragmentShader:particleFragment,
           transparent:true, depthWrite:false, blending:overlayEffect === 'blood-rain' ? THREE.NormalBlending : THREE.AdditiveBlending
         });
