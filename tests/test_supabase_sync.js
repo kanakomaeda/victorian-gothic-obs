@@ -41,8 +41,8 @@ for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','l
 }
 assert.ok(gamingHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-photorealistic-moon'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-photorealistic-moon'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-photorealistic-moon'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-photorealistic-moon'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
