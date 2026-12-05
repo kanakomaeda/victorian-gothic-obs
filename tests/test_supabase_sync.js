@@ -56,8 +56,8 @@ assert.ok(effectCss.includes('mix-blend-mode: screen !important;'),
 
 console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
 
-assert.match(appJs, /uPointScale:\{value:overlayEffect === 'embers' \? 420 : 34\}/);
-assert.match(appJs, /overlayEffect === 'embers' \? random\(1\.15,2\.65\)/);
+assert.match(appJs, /uPointScale:\{value:overlayEffect === 'embers' \? 500 : 34\}/);
+assert.match(appJs, /overlayEffect === 'embers' \? random\(1\.65,3\.15\)/);
 assert.match(appJs, /gl_PointSize = clamp\(aSize \* uPointScale \/ max\(1\.0, -mv\.z\), 2\.0, 108\.0\)/);
 assert.ok(effectCss.includes('drop-shadow(0 0 18px rgba(255,130,58,.72))'));
 
