@@ -62,7 +62,10 @@ assert.match(appJs, /gl_PointSize = clamp\(aSize \* uPointScale \/ max\(1\.0, -m
 assert.ok(effectCss.includes('drop-shadow(0 0 18px rgba(255,130,58,.72))'));
 
 assert.match(appJs, /uniform float uEmber;/);
-assert.ok(appJs.includes('flameInstances = new THREE.InstancedMesh(flameGeometry, flameMaterial, flameCount);'));\nassert.ok(appJs.includes('float width = mix(0.27, 0.004, pow(y, 0.92));'));\nassert.ok(appJs.includes('float flicker = 0.84 + 0.16 * sin(uTime * 8.0 + vSeed * 19.0);'));\nassert.ok(appJs.includes('flameInstances.instanceMatrix.needsUpdate = true;'));
+assert.ok(appJs.includes('flameInstances = new THREE.InstancedMesh(flameGeometry, flameMaterial, flameCount);'));
+assert.ok(appJs.includes('float width = mix(0.27, 0.004, pow(y, 0.92));'));
+assert.ok(appJs.includes('float flicker = 0.84 + 0.16 * sin(uTime * 8.0 + vSeed * 19.0);'));
+assert.ok(appJs.includes('flameInstances.instanceMatrix.needsUpdate = true;'));
 assert.match(appJs, /new THREE\.LineSegments/);
 assert.match(appJs, /emberTrailGeometry\.attributes\.position\.needsUpdate=true/);
 assert.match(appJs, /trailLength:random\(0\.22,0\.85\)/);
