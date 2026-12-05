@@ -511,9 +511,9 @@ class OverlayFoundationTests(unittest.TestCase):
             "ldem_3_8bit.jpg",
             "const reflectionFragment=",
             "float waveCoord=y*82.0+drift",
-            "float broken=smoothstep(.53,.9,grain)",
-            "new THREE.PlaneGeometry(8.8,7.2,1,1)",
-            "reflection.position.set(15,-5.65,-6.4)",
+            "float broken=smoothstep(.68,.94,grain)",
+            "new THREE.PlaneGeometry(4.8,7.8,1,1)",
+            "reflection.position.set(13.6,-2.35,-7.4)",
             "moonBeams.push(reflection)",
         ):
             self.assertIn(marker, app)
