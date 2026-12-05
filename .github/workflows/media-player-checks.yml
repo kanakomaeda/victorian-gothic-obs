@@ -23,5 +23,7 @@ jobs:
         run: |
           node --check app.js
           node --check control-panel.js
-      - name: Run overlay regression checks
-        run: node tests/test_supabase_sync.js
+      - name: Run control-panel and overlay regression checks
+        run: |
+          node tests/test_supabase_sync.js
+          node tests/test_app_runtime.js
