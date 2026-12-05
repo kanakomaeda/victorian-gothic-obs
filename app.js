@@ -1001,11 +1001,11 @@
           const lunarRim=new THREE.PointLight(0x829bc8,.18,12);lunarRim.position.set(13.8,9.5,-5);scene3D.add(lunarRim);
 
           // Broken, irregular water glints; no additive laser-like streaks.
-          const reflectionVertex=\x60
+          const reflectionVertex=`
             varying vec2 vUv;
             void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
-          \x60;
-          const reflectionFragment=\x60
+          `;
+          const reflectionFragment=`
             uniform float uTime;
             uniform float uOpacity;
             varying vec2 vUv;
@@ -1031,7 +1031,7 @@
               vec3 color=mix(darkSilver,moonSilver,clamp(.35+grain*.55,0.0,1.0));
               gl_FragColor=vec4(color,alpha);
             }
-          \x60;
+          `;
           const reflectionMaterial=new THREE.ShaderMaterial({
             uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity*.72}},
             vertexShader:reflectionVertex,fragmentShader:reflectionFragment,
