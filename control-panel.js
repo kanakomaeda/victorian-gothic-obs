@@ -6,6 +6,8 @@ const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
 const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+let mediaPlaylist = [];
 const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
@@ -191,6 +193,143 @@ async function requestLogin() {
   }
   setAuthStatus('Login link sent. Open the email for ' + OWNER_EMAIL + ' and click the link on this computer.');
 }
+
+function mediaStatus(message) {
+  setSaveStatus(message);
+}
+function renderMediaPlaylist() {
+  const host = $('mediaPlaylist');
+  if (!host) return;
+  host.replaceChildren();
+  if (!mediaPlaylist.length) {
+    const empty = document.createElement('p');
+    empty.className = 'hint';
+    empty.textContent = 'No videos added yet.';
+    host.append(empty);
+    return;
+  }
+  mediaPlaylist.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'media-item';
+    const title = document.createElement('div');
+    title.className = 'media-item-title';
+    title.textContent = (index + 1) + '. ' + (item.title || 'Untitled video') + ' · ' + (item.type === 'upload' ? 'Uploaded' : 'Link');
+    const actions = document.createElement('div');
+    actions.className = 'media-item-actions';
+    const makeButton = (label, action, disabled = false) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = label;
+      button.disabled = disabled || !activeUser;
+      button.addEventListener('click', action);
+      return button;
+    };
+    actions.append(makeButton('↑', () => moveMedia(index, -1), index === 0));
+    actions.append(makeButton('↓', () => moveMedia(index, 1), index === mediaPlaylist.length - 1));
+    actions.append(makeButton('Remove', () => removeMedia(index)));
+    row.append(title, actions);
+    host.append(row);
+  });
+}
+function moveMedia(index, delta) {
+  const next = index + delta;
+  if (next < 0 || next >= mediaPlaylist.length) return;
+  [mediaPlaylist[index], mediaPlaylist[next]] = [mediaPlaylist[next], mediaPlaylist[index]];
+  renderMediaPlaylist();
+  update();
+  save();
+}
+async function removeMedia(index) {
+  const item = mediaPlaylist[index];
+  if (!item || !activeUser) return;
+  if (item.storagePath) {
+    const { error } = await client.storage.from('overlay-media').remove([item.storagePath]);
+    if (error) {
+      mediaStatus('Could not delete uploaded video: ' + error.message);
+      return;
+    }
+  }
+  mediaPlaylist.splice(index, 1);
+  renderMediaPlaylist();
+  update();
+  await saveCloudNow();
+  mediaStatus('Video removed from the playlist.');
+}
+function safeMediaTitle(value, fallback) {
+  return String(value || fallback || 'Untitled video').trim().slice(0, 100);
+}
+async function uploadMediaFiles(fileList) {
+  if (!activeUser) {
+    mediaStatus('Sign in first to upload videos.');
+    return;
+  }
+  const files = Array.from(fileList || []);
+  for (const file of files) {
+    if (!['video/mp4','video/webm','video/ogg'].includes(file.type)) {
+      mediaStatus('Unsupported video format: ' + file.name + '. Use MP4, WebM, or OGG.');
+      continue;
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      mediaStatus(file.name + ' is over the 50 MB upload limit.');
+      continue;
+    }
+    const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') : 'mp4';
+    const storagePath = 'playlist/' + crypto.randomUUID() + '.' + extension;
+    mediaStatus('Uploading ' + file.name + '…');
+    const { error } = await client.storage.from('overlay-media').upload(storagePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type
+    });
+    if (error) {
+      mediaStatus('Upload failed for ' + file.name + ': ' + error.message);
+      continue;
+    }
+    const { data } = client.storage.from('overlay-media').getPublicUrl(storagePath);
+    mediaPlaylist.push({
+      id: crypto.randomUUID(),
+      type: 'upload',
+      title: safeMediaTitle(file.name.replace(/\.[^.]+$/, ''), file.name),
+      url: data.publicUrl,
+      storagePath
+    });
+    renderMediaPlaylist();
+    update();
+    await saveCloudNow();
+    mediaStatus('Uploaded and added: ' + file.name);
+  }
+  $('mediaFiles').value = '';
+}
+function addMediaLink() {
+  if (!activeUser) {
+    mediaStatus('Sign in first to add video links.');
+    return;
+  }
+  const raw = $('mediaLink').value.trim();
+  let url;
+  try { url = new URL(raw); } catch (_) {
+    mediaStatus('Enter a valid direct video URL.');
+    return;
+  }
+  if (!['http:','https:'].includes(url.protocol)) {
+    mediaStatus('Only HTTP or HTTPS video links are supported.');
+    return;
+  }
+  const fallback = decodeURIComponent(url.pathname.split('/').pop() || 'Linked video');
+  mediaPlaylist.push({
+    id: crypto.randomUUID(),
+    type: 'link',
+    title: safeMediaTitle(fallback.replace(/\.[^.]+$/, ''), 'Linked video'),
+    url: url.href
+  });
+  $('mediaLink').value = '';
+  renderMediaPlaylist();
+  update();
+  save();
+  mediaStatus('Video link added to the playlist.');
+}
+
 function restore() {
   try {
     const data = JSON.parse(localStorage.getItem('victorianGothicControlPanel') || 'null');
@@ -203,6 +342,10 @@ ids.forEach(id => $(id).addEventListener('input', () => {
   update();
   if (activeUser) scheduleCloudSave();
 }));
+$('chooseMediaFiles').addEventListener('click', () => $('mediaFiles').click());
+$('mediaFiles').addEventListener('change', event => uploadMediaFiles(event.target.files));
+$('addMediaLink').addEventListener('click', addMediaLink);
+$('mediaLink').addEventListener('keydown', event => { if (event.key === 'Enter') addMediaLink(); });
 $('save').addEventListener('click', save);
 $('saveTop').addEventListener('click', save);
 $('loginButton').addEventListener('click', requestLogin);
