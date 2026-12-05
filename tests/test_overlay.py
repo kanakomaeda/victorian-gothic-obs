@@ -198,7 +198,7 @@ class OverlayFoundationTests(unittest.TestCase):
     def test_readme_documents_breaking_news_trigger_correctly(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("breaking=1&headline=YOUR%20HEADLINE", readme)
-        self.assertIn("`headline` alone does not trigger it", readme)
+        self.assertIn("headline parameter alone does not trigger it", readme)
 
     def test_rss_headlines_decode_common_entities_as_plain_text(self):
         news = (ROOT / "news.js").read_text(encoding="utf-8")
