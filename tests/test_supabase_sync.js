@@ -39,10 +39,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-smoke-seven-second-loop-v1'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-smoke-seven-second-loop-v1'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-dead-code-cleanup-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-dead-code-cleanup-v1'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-dead-code-cleanup-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-dead-code-cleanup-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -114,7 +114,7 @@ assert.ok(effectCss.includes('.brand-loop-running .brand-intro-smoke {'));
 assert.ok(effectCss.includes('display:none !important;'));
 assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
 assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
-assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
+assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
 
 assert.ok(gamingHtml.includes('assets/images/ghiel-logo.png'));
 assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
@@ -133,3 +133,8 @@ assert.ok((gamingHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
 assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
 assert.ok(gamingHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
 assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
+
+assert.ok(!appJs.includes('initGhielBats'), 'The unused legacy GHIEL WebGL renderer must stay removed.');
+assert.ok(!gamingHtml.includes('brand-bats-webgl') && !broadcastHtml.includes('brand-bats-webgl'), 'The obsolete GHIEL WebGL canvas must stay removed from both scenes.');
+assert.ok(!effectCss.includes('brand-bats-webgl') && !effectCss.includes('ghiel-bats-cloud'), 'Unused GHIEL canvas and bat keyframe CSS must stay removed.');
+assert.ok(gamingHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1') && broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1'));
