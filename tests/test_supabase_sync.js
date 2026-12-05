@@ -39,8 +39,8 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-loop-moonlight'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-loop-moonlight'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-zoom-in-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-zoom-in-v1'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-natural-moon-ghiel-loop'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-natural-moon-ghiel-loop'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
@@ -105,7 +105,8 @@ assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-runnin
 assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
 assert.ok(appJs.includes("}, 4000);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
-assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
+assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
+assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
 
