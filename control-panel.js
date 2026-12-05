@@ -291,6 +291,10 @@ async function uploadMediaFiles(fileList) {
       continue;
     }
     const { data } = client.storage.from('overlay-media').getPublicUrl(storagePath);
+    if (mediaPlaylist.length >= 50) {
+      mediaStatus('The playlist limit is 50 videos. Remove one before adding another.');
+      break;
+    }
     mediaPlaylist.push({
       id: crypto.randomUUID(),
       type: 'upload',
@@ -320,7 +324,12 @@ function addMediaLink() {
     mediaStatus('Only HTTP or HTTPS video links are supported.');
     return;
   }
-  const fallback = decodeURIComponent(url.pathname.split('/').pop() || 'Linked video');
+  if (mediaPlaylist.length >= 50) {
+    mediaStatus('The playlist limit is 50 videos.');
+    return;
+  }
+  let fallback = 'Linked video';
+  try { fallback = decodeURIComponent(url.pathname.split('/').pop() || 'Linked video'); } catch (_) {}
   mediaPlaylist.push({
     id: crypto.randomUUID(),
     type: 'link',
