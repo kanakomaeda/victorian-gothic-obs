@@ -306,12 +306,12 @@ body {
 }
 .effect-layer[data-effect="embers"]::before {
   background-image:
-    radial-gradient(circle,rgba(255,190,112,.98) 0 2px,rgba(255,117,49,.55) 2.5px,transparent 5px),
-    radial-gradient(circle,rgba(210,55,38,.92) 0 2px,rgba(255,110,56,.35) 2.5px,transparent 5px),
-    radial-gradient(circle,rgba(255,225,170,.95) 0 1.5px,transparent 4px);
+    radial-gradient(circle,rgba(255,220,154,1) 0 3px,rgba(255,117,49,.82) 4px,transparent 9px),
+    radial-gradient(circle,rgba(255,104,65,.98) 0 2.5px,rgba(255,70,35,.72) 4px,transparent 8px),
+    radial-gradient(circle,rgba(255,238,194,1) 0 2px,transparent 7px);
   background-size:97px 143px,157px 197px,71px 109px;
   background-position:12px 20px,70px 110px,35px 60px;
-  filter:drop-shadow(0 0 7px rgba(255,92,38,.95));
+  filter:drop-shadow(0 0 10px rgba(255,92,38,1)) drop-shadow(0 0 18px rgba(255,130,58,.72));
   animation:effect-embers-rise var(--effect-duration,16s) linear infinite;
 }
 .effect-layer[data-effect="embers"]::after {
