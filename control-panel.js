@@ -203,11 +203,39 @@ ids.forEach(id => $(id).addEventListener('input', () => {
   update();
   if (activeUser) scheduleCloudSave();
 }));
-async function sendJapaneseVoiceTest() {
-  if (!client || !activeUser) {
-    setSaveStatus('Sign in first to send a Japanese voice test to OBS.');
-    return;
+function speakJapaneseVoiceTest(message) {
+  const synth = window.speechSynthesis;
+  if (!synth || typeof SpeechSynthesisUtterance !== 'function') {
+    setSaveStatus('Japanese speech synthesis is unavailable in this browser.');
+    return false;
   }
+  const utterance = new SpeechSynthesisUtterance(String(message).slice(0, 300));
+  utterance.lang = 'ja-JP';
+  utterance.pitch = 1.12;
+  utterance.rate = 0.9;
+  const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+  const japaneseVoices = voices.filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
+  const preferredVoice = japaneseVoices.find(voice =>
+    /nanami|haruka|kyoko|mizuki|sayaka|female|女性/i.test(voice.name || '')
+  ) || japaneseVoices[0] || null;
+  if (preferredVoice) utterance.voice = preferredVoice;
+  utterance.onstart = () => setSaveStatus('Japanese voice is playing from the Control Panel. OBS should capture it through Desktop Audio.');
+  utterance.onend = () => setSaveStatus('Japanese voice test finished. Check the Desktop Audio meter or an OBS recording.');
+  utterance.onerror = event => setSaveStatus('Japanese voice playback failed: ' + (event.error || 'unknown browser speech error'));
+  try {
+    synth.cancel();
+    if (typeof synth.resume === 'function') synth.resume();
+    // This function is called directly by the test button's click handler.
+    // Keeping speak() in the user gesture avoids the OBS Browser Source
+    // Interact requirement for asynchronous SpeechSynthesis playback.
+    synth.speak(utterance);
+    return true;
+  } catch (error) {
+    setSaveStatus('Could not start Japanese voice: ' + (error.message || 'browser speech error'));
+    return false;
+  }
+}
+function sendJapaneseVoiceTest() {
   if (!$('japaneseVoice').checked) {
     setSaveStatus('Enable Japanese voice before sending the test.');
     return;
@@ -217,32 +245,8 @@ async function sendJapaneseVoiceTest() {
     setSaveStatus('Enter a Japanese test message first.');
     return;
   }
-  const button = $('testJapaneseVoice');
-  button.disabled = true;
-  if (cloudWriteTimer) {
-    window.clearTimeout(cloudWriteTimer);
-    cloudWriteTimer = null;
-  }
-  const command = {
-    id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10),
-    targetScene: $('scene').value === 'broadcast' ? 'broadcast' : 'gaming',
-    text: message
-  };
-  const settings = { ...read(), voiceTest: command };
-  cloudWriteQueue = cloudWriteQueue.catch(() => {}).then(async () => {
-    const { error } = await client.from('overlay_settings').upsert(
-      { id: 'main', settings },
-      { onConflict: 'id' }
-    );
-    if (error) throw error;
-  });
-  try {
-    await cloudWriteQueue;
-    setSaveStatus('Test sent. Now click once inside the ' + command.targetScene + ' OBS Browser Source Interact window to play the Japanese voice.');
-  } catch (error) {
-    setSaveStatus('Japanese voice test could not be sent: ' + (error.message || 'Please sign in again.'));
-  } finally {
-    button.disabled = false;
+  if (speakJapaneseVoiceTest(message)) {
+    setSaveStatus('Japanese voice test started from the Control Panel. Keep this browser open; OBS captures it through Desktop Audio.');
   }
 }
 $('testJapaneseVoice').addEventListener('click', sendJapaneseVoiceTest);

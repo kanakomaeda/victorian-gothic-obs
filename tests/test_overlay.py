@@ -402,7 +402,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 225px", reserved_stage)
 
 
-    def test_youtube_event_source_stays_removed_but_obs_native_japanese_voice_test_exists(self):
+    def test_youtube_event_source_stays_removed_but_japanese_voice_test_exists(self):
         for filename in ("index.html", "broadcast.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn('id="youtubeEventAlert"', source)
@@ -418,8 +418,12 @@ class OverlayFoundationTests(unittest.TestCase):
         panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         for marker in ('id="japaneseVoice"', 'id="voiceTestText"', 'id="testJapaneseVoice"'):
             self.assertIn(marker, panel)
-        self.assertIn("voiceTest: command", panel_js)
-        self.assertIn("targetScene", panel_js)
+        self.assertIn("function speakJapaneseVoiceTest(message)", panel_js)
+        self.assertIn("synth.speak(utterance)", panel_js)
+        self.assertIn("ja-JP", panel_js)
+        self.assertIn("Desktop Audio", panel_js)
+        self.assertIn("OBS Interact and Social Stream Ninja are not required.", panel)
+        self.assertNotIn("voiceTest: command", panel_js)
         self.assertNotIn("/api/test-alert", panel_js)
 
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
