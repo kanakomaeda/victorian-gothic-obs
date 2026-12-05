@@ -598,7 +598,7 @@
                 float roundedHead = exp(-pow((y - 0.105) * 11.0, 2.0)) *
                   (1.0 - smoothstep(0.10, 0.25, side));
                 float silhouette = max(body * ends, roundedHead * 0.72);
-                float edgeShade = smoothstep(width + 0.025, width - 0.035, side);
+                float edgeShade = 1.0 - smoothstep(width - 0.035, width + 0.025, side);
                 vec3 deepCrimson = vec3(0.105, 0.003, 0.018);
                 vec3 mutedBlood = vec3(0.39, 0.012, 0.052);
                 vec3 color = mix(deepCrimson, mutedBlood, 0.32 + 0.28 * (1.0 - y) + vSeed * 0.12);
