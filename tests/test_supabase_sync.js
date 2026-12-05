@@ -39,8 +39,8 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-seven-second-full-loop-v1'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-seven-second-full-loop-v1'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-smoke-seven-second-loop-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-smoke-seven-second-loop-v1'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));

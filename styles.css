@@ -734,20 +734,35 @@ body {
    the operating system requests reduced motion; other page motion remains respected. */
 
 
-/* After the one-time smoke intro, keep the bat layer visible and animated
-   while removing the smoke layer completely. */
+/* Keep the smoke layer visible and synchronized with the full seven-second loop. */
 .brand-loop-running .brand-intro { opacity:1; visibility:visible; }
 .brand-loop-running .brand-intro-bats { opacity:1; animation:none; }
 .brand-loop-running .brand-intro-smoke {
-  display:none !important;
-  visibility:hidden !important;
-  animation:none !important;
+  display:block !important;
+  visibility:visible !important;
+  animation:ghiel-smoke-atmosphere 7s ease-in-out infinite !important;
+}
+.brand-loop-running .brand-intro-smoke i {
+  animation:ghiel-smoke-billow 7s cubic-bezier(.18,.62,.28,1) infinite !important;
+}
+.brand-loop-running .brand-intro-smoke i::before {
+  animation:ghiel-smoke-curl 7s ease-in-out infinite !important;
+}
+.brand-loop-running .brand-intro-smoke i::after {
+  animation:ghiel-smoke-curl 7s ease-in-out reverse infinite !important;
+}
+.brand-loop-running .brand-intro-smoke i:nth-child(1),
+.brand-loop-running .brand-intro-smoke i:nth-child(2),
+.brand-loop-running .brand-intro-smoke i:nth-child(3) {
+  animation:ghiel-smoke-billow 7s cubic-bezier(.18,.62,.28,1) infinite !important;
 }
 @media(prefers-reduced-motion:reduce) {
-  .brand-loop-running .brand-intro,.brand-loop-running .brand-intro-bats {
+  .brand-loop-running .brand-intro,.brand-loop-running .brand-intro-bats,
+  .brand-loop-running .brand-intro-smoke,.brand-loop-running .brand-intro-smoke i,
+  .brand-loop-running .brand-intro-smoke i::before,
+  .brand-loop-running .brand-intro-smoke i::after {
     animation:none !important;
   }
-  .brand-loop-running .brand-intro-smoke { display:none !important; }
 }
 
 .effect-layer[data-effect="moonlight"] .webgl-effect-canvas { mix-blend-mode:normal !important; opacity:.72 !important; }
