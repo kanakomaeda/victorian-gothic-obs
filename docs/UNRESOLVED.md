@@ -18,7 +18,7 @@ Items remain unresolved until the required evidence exists. Passing source check
 | Visual effects | Fog preview, Floating Embers appearance, and Blood Rain have been user-confirmed. Moonlight revision now uses a smaller, softer NASA-textured moon, a narrow low-opacity broken-glint reflection, and no floating dust or hard light beams. Automated source checks are pending; visual/runtime verification in OBS is still required. Other presets have source-level coverage. | Verify moon detail, subtle reflection alignment/motion, and GPU performance in OBS; then review the remaining presets and CSS fallback. |
 | Documentation and release state | README and this tracker are aligned with the current deployed overlay and Control Panel. | Keep the tracker current as additional user runtime checks are completed. |
 
-- GHIEL brand intro now transitions into a continuous bats-and-smoke loop after the initial four-second reveal. The logo reveal uses a CSS class rather than the Web Animations API to improve OBS Browser Source compatibility; runtime confirmation is still required.\n\n## Fixed project constraints
+- GHIEL brand intro uses a four-second bats-and-smoke lead-in before the CSS zoom-in reveal, then transitions into a continuous bats-and-smoke loop. The reduced-motion override that exposed GHIEL immediately has been removed from this specific sequence; OBS runtime confirmation is still required.\n\n## Fixed project constraints
 
 - OBS Browser Source overlay only.
 - Windows OBS Studio target.
