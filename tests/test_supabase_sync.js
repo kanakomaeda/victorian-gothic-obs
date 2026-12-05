@@ -49,5 +49,9 @@ assert.doesNotMatch(appJs, /getContext\('2d'/);
 assert.ok(gamingHtml.includes('app.js?v=20261205-threejs-webgl'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-threejs-webgl'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
+assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
+  'The original CSS preset effects must remain visible beneath the WebGL canvas.');
+assert.ok(effectCss.includes('mix-blend-mode: screen !important;'),
+  'WebGL and CSS effects must retain the overlay screen blend.');
 
 console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');

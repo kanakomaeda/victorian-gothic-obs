@@ -660,9 +660,11 @@
           renderer.dispose();
         },{once:true});
         effectLayer.dataset.renderer='threejs-webgl';
+        effectLayer.dataset.rendererStatus='ready';
       } catch(error) {
         console.error('[Victorian Gothic] Three.js/WebGL renderer unavailable; retaining CSS fallback.',error);
         effectLayer.dataset.renderer='fallback';
+        effectLayer.dataset.rendererStatus='css-fallback';
         effectLayer.classList.remove('depth-engine');
       }
     };
