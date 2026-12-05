@@ -39,6 +39,12 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .camera-frame { flex: 0 0 var(--camera-height); min-width: 0; min-height: 0; height: var(--camera-height); padding: 9px; background: transparent; box-shadow: 0 0 0 1px rgba(177,161,166,.22), inset 0 0 0 1px rgba(177,161,166,.12); }
 .camera-inner { width: 100%; height: 100%; border: 1px solid rgba(177,161,166,.45); background: transparent; display: flex; align-items: flex-end; justify-content: center; }
 .camera-label { display: block; width: calc(100% - 16px); max-width: calc(100% - 16px); margin: 0 8px 8px; padding: 5px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(12,9,12,.78); font-size: 9px; letter-spacing: 2px; color: #b8aeb0; text-align: center; }
+
+.media-player { flex: 0 0 auto; min-width: 0; min-height: 0; height: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; background: rgba(8,6,8,.84); }
+.media-player[hidden] { display: none !important; }
+.media-player video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 190px; object-fit: contain; background: #050405; border: 1px solid rgba(177,161,166,.42); }
+.media-player-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: #c9b8bd; font: 10px/1.4 var(--serif); letter-spacing: 1.6px; text-transform: uppercase; }
+
 .status-panel { flex: 0 0 48px; min-width: 0; height: 48px; overflow: hidden; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 11px; letter-spacing: 2px; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); animation: pulse 1.8s infinite; }
 .status-divider { color: var(--gold); }.status-panel time { color: #c4b7bb; font-size: 12px; }
