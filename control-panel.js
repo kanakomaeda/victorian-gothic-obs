@@ -112,6 +112,7 @@ function updateAuthUI() {
     setAuthStatus('Sign in to sync Control Panel changes with OBS in real time. Preview remains available without signing in.');
     setSaveStatus('Preview only — sign in to sync settings with OBS.');
   }
+  renderMediaPlaylist();
 }
 function saveLocal() {
   try {
