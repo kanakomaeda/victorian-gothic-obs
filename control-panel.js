@@ -270,6 +270,10 @@ async function uploadMediaFiles(fileList) {
   }
   const files = Array.from(fileList || []);
   for (const file of files) {
+    if (mediaPlaylist.length >= 50) {
+      mediaStatus('The playlist limit is 50 videos. Remove one before adding another.');
+      break;
+    }
     if (!['video/mp4','video/webm','video/ogg'].includes(file.type)) {
       mediaStatus('Unsupported video format: ' + file.name + '. Use MP4, WebM, or OGG.');
       continue;
@@ -291,10 +295,6 @@ async function uploadMediaFiles(fileList) {
       continue;
     }
     const { data } = client.storage.from('overlay-media').getPublicUrl(storagePath);
-    if (mediaPlaylist.length >= 50) {
-      mediaStatus('The playlist limit is 50 videos. Remove one before adding another.');
-      break;
-    }
     mediaPlaylist.push({
       id: crypto.randomUUID(),
       type: 'upload',
