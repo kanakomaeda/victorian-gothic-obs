@@ -15,7 +15,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
     def test_both_scenes_load_bat_layer_before_overlay_runtime(self):
         for page in ("index.html", "broadcast.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
-            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-loop-v1"', html)
+            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-seven-second-full-loop-v1"', html)
             self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
 
     def test_bat_layer_replaces_webgl_and_starts_with_smoke_intro(self):
