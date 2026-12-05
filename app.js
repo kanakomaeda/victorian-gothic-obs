@@ -11,84 +11,6 @@
       { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
     );
     let newestSettingsTimestamp = 0;
-    let lastJapaneseVoiceTestId = null;
-    let pendingJapaneseVoiceTest = null;
-    const overlayRootForVoice = document.getElementById('overlay');
-    const speechSynth = window.speechSynthesis;
-    let availableJapaneseVoices = [];
-    const refreshJapaneseVoices = () => {
-      if (!speechSynth || typeof speechSynth.getVoices !== 'function') return;
-      availableJapaneseVoices = speechSynth.getVoices()
-        .filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
-    };
-    refreshJapaneseVoices();
-    if (speechSynth && typeof speechSynth.addEventListener === 'function') {
-      speechSynth.addEventListener('voiceschanged', refreshJapaneseVoices);
-    }
-    const playJapaneseVoiceTest = message => {
-      const overlayRoot = document.getElementById('overlay');
-      const synth = window.speechSynthesis;
-      if (!synth || typeof SpeechSynthesisUtterance !== 'function') {
-        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'unsupported';
-        console.warn('[Victorian Gothic] Japanese speech synthesis is unavailable in this OBS Browser Source.');
-        return;
-      }
-      refreshJapaneseVoices();
-      const preferredVoice = availableJapaneseVoices.find(voice =>
-        /nanami|haruka|kyoko|mizuki|sayaka|female|女性/i.test(voice.name || '')
-      ) || availableJapaneseVoices[0] || null;
-      const utterance = new SpeechSynthesisUtterance(String(message).slice(0, 300));
-      utterance.lang = 'ja-JP';
-      utterance.pitch = 1.12;
-      utterance.rate = 0.9;
-      // Do not silently abort when OBS exposes no Japanese voice in getVoices().
-      // Let Chromium/Windows try its default speech voice with the Japanese locale.
-      if (preferredVoice) utterance.voice = preferredVoice;
-      else console.warn('[Victorian Gothic] No Japanese voice is listed by OBS; trying the system default voice with ja-JP.');
-      utterance.onstart = () => {
-        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = preferredVoice ? 'speaking' : 'speaking-system-fallback';
-      };
-      utterance.onend = () => { if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'complete'; };
-      utterance.onerror = event => {
-        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'error';
-        console.warn('[Victorian Gothic] Japanese voice playback failed in OBS Browser Source:', event.error || 'unknown error');
-      };
-      try {
-        synth.cancel();
-        if (typeof synth.resume === 'function') synth.resume();
-        synth.speak(utterance);
-        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'queued';
-      } catch (error) {
-        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'error';
-        console.warn('[Victorian Gothic] Could not start Japanese voice in OBS Browser Source:', error);
-      }
-    };
-    // SpeechSynthesis is commonly blocked when invoked from an asynchronous
-    // Realtime callback. Queue the remote test, then speak directly from a
-    // genuine OBS Interact pointer gesture to satisfy browser user activation.
-    if (overlayRootForVoice) {
-      overlayRootForVoice.addEventListener('pointerdown', () => {
-        if (!pendingJapaneseVoiceTest) return;
-        const message = pendingJapaneseVoiceTest;
-        pendingJapaneseVoiceTest = null;
-        playJapaneseVoiceTest(message);
-      }, true);
-    }
-    const handleJapaneseVoiceTest = row => {
-      const settings = row && row.settings;
-      const command = settings && settings.voiceTest;
-      if (!command || !command.id || String(command.id) === lastJapaneseVoiceTestId) return;
-      lastJapaneseVoiceTestId = String(command.id);
-      if (settings.japaneseVoice === false) return;
-      const targetScene = command.targetScene === 'broadcast' ? 'broadcast' : 'gaming';
-      if (targetScene !== overlayPageScene) return;
-      const message = String(command.text || '').trim();
-      if (message) {
-        pendingJapaneseVoiceTest = message;
-        if (overlayRootForVoice) overlayRootForVoice.dataset.japaneseVoiceStatus = 'awaiting-interaction';
-        console.info('[Victorian Gothic] Japanese voice test is ready. Click inside OBS Browser Source Interact to play it.');
-      }
-    };
     const applySharedSettings = row => {
       if (!row || !row.settings || typeof row.settings !== 'object') return;
       const timestamp = Date.parse(row.updated_at || '') || 0;
@@ -202,8 +124,6 @@
       .then(({ data, error }) => {
         if (error) console.warn('[Victorian Gothic] Could not load shared settings:', error.message);
         else if (data) {
-          const initialVoiceTest = data.settings && data.settings.voiceTest;
-          if (initialVoiceTest && initialVoiceTest.id) lastJapaneseVoiceTestId = String(initialVoiceTest.id);
           applySharedSettings(data);
         }
       });
@@ -216,7 +136,6 @@
       }, payload => {
         if (payload.new) {
           applySharedSettings(payload.new);
-          handleJapaneseVoiceTest(payload.new);
         }
       })
       .subscribe((status, error) => {

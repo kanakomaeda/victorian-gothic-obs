@@ -41,12 +41,12 @@ for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','l
 }
 assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-fallback-v3'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-fallback-v3'));
-assert.ok(appJs.includes("if (preferredVoice) utterance.voice = preferredVoice;"), 'Japanese speech must still attempt playback when OBS exposes no explicit Japanese voice.');
-assert.ok(appJs.includes("utterance.lang = 'ja-JP';"), 'System fallback must retain the Japanese speech locale.');
-assert.ok(appJs.includes("speaking-system-fallback"), 'The overlay must distinguish system-default voice playback.');
-assert.ok(panelHtml.includes('control-panel.js?v=20261205-japanese-voice-desktop-audio-v1'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-voice-removed-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-voice-removed-v1'));
+
+
+
+
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
@@ -58,13 +58,18 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-fallback-v3'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-fallback-v3'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-voice-removed-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-voice-removed-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
 assert.ok(effectCss.includes('mix-blend-mode: screen !important;'),
   'WebGL and CSS effects must retain the overlay screen blend.');
+
+
+assert.ok(!panelHtml.includes('Japanese Voice'));
+assert.ok(!panelJs.includes('Japanese Voice'));
+assert.ok(!appJs.includes('SpeechSynthesisUtterance'));
 
 console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
 
@@ -142,8 +147,8 @@ assert.ok(!gamingHtml.includes('brand-bats-webgl') && !broadcastHtml.includes('b
 assert.ok(!effectCss.includes('brand-bats-webgl') && !effectCss.includes('ghiel-bats-cloud'), 'Unused GHIEL canvas and bat keyframe CSS must stay removed.');
 assert.ok(gamingHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1') && broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1'));
 
-assert.match(panelJs, /function speakJapaneseVoiceTest\(message\)/, 'Japanese voice should be played by the Control Panel browser.');
-assert.match(panelJs, /synth\.speak\(utterance\)/, 'Speech synthesis must be started directly from the button click path.');
-assert.match(panelJs, /Desktop Audio/, 'The Control Panel must explain that OBS captures voice through Desktop Audio.');
-assert.ok(!panelJs.includes('Now click once inside the '), 'The voice test must no longer require OBS Interact.');
-assert.ok(panelHtml.includes('OBS Interact and Social Stream Ninja are not required.'));
+
+
+
+
+;

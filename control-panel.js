@@ -5,8 +5,8 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','japaneseVoice'];
-const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,japaneseVoice:true};
+const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
+const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
@@ -203,53 +203,6 @@ ids.forEach(id => $(id).addEventListener('input', () => {
   update();
   if (activeUser) scheduleCloudSave();
 }));
-function speakJapaneseVoiceTest(message) {
-  const synth = window.speechSynthesis;
-  if (!synth || typeof SpeechSynthesisUtterance !== 'function') {
-    setSaveStatus('Japanese speech synthesis is unavailable in this browser.');
-    return false;
-  }
-  const utterance = new SpeechSynthesisUtterance(String(message).slice(0, 300));
-  utterance.lang = 'ja-JP';
-  utterance.pitch = 1.12;
-  utterance.rate = 0.9;
-  const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
-  const japaneseVoices = voices.filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
-  const preferredVoice = japaneseVoices.find(voice =>
-    /nanami|haruka|kyoko|mizuki|sayaka|female|女性/i.test(voice.name || '')
-  ) || japaneseVoices[0] || null;
-  if (preferredVoice) utterance.voice = preferredVoice;
-  utterance.onstart = () => setSaveStatus('Japanese voice is playing from the Control Panel. OBS should capture it through Desktop Audio.');
-  utterance.onend = () => setSaveStatus('Japanese voice test finished. Check the Desktop Audio meter or an OBS recording.');
-  utterance.onerror = event => setSaveStatus('Japanese voice playback failed: ' + (event.error || 'unknown browser speech error'));
-  try {
-    synth.cancel();
-    if (typeof synth.resume === 'function') synth.resume();
-    // This function is called directly by the test button's click handler.
-    // Keeping speak() in the user gesture avoids the OBS Browser Source
-    // Interact requirement for asynchronous SpeechSynthesis playback.
-    synth.speak(utterance);
-    return true;
-  } catch (error) {
-    setSaveStatus('Could not start Japanese voice: ' + (error.message || 'browser speech error'));
-    return false;
-  }
-}
-function sendJapaneseVoiceTest() {
-  if (!$('japaneseVoice').checked) {
-    setSaveStatus('Enable Japanese voice before sending the test.');
-    return;
-  }
-  const message = String($('voiceTestText').value || '').trim().slice(0, 300);
-  if (!message) {
-    setSaveStatus('Enter a Japanese test message first.');
-    return;
-  }
-  if (speakJapaneseVoiceTest(message)) {
-    setSaveStatus('Japanese voice test started from the Control Panel. Keep this browser open; OBS captures it through Desktop Audio.');
-  }
-}
-$('testJapaneseVoice').addEventListener('click', sendJapaneseVoiceTest);
 $('save').addEventListener('click', save);
 $('saveTop').addEventListener('click', save);
 $('loginButton').addEventListener('click', requestLogin);
