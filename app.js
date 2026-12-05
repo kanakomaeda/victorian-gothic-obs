@@ -954,121 +954,103 @@
           }
         }
 
-        // Photorealistic moon: cratered canvas albedo/bump texture, soft lunar glow,
-        // and a broken, rippling reflection beneath it.
+        // Natural Moonlight: NASA LRO lunar color and elevation maps.
+        // A small canvas texture remains as an offline/CORS fallback.
         const moonBeams=[];
         if (overlayEffect === 'moonlight') {
           const moonCanvas=document.createElement('canvas');
-          moonCanvas.width=moonCanvas.height=1024;
+          moonCanvas.width=moonCanvas.height=512;
           const moonCtx=moonCanvas.getContext('2d');
-          const lunarBase=moonCtx.createRadialGradient(390,330,90,512,512,520);
-          lunarBase.addColorStop(0,'#e9edf5');lunarBase.addColorStop(.62,'#aeb9ca');lunarBase.addColorStop(1,'#30394a');
-          moonCtx.fillStyle=lunarBase;moonCtx.fillRect(0,0,1024,1024);
+          const lunarBase=moonCtx.createRadialGradient(190,150,35,256,256,270);
+          lunarBase.addColorStop(0,'#d9dce1');lunarBase.addColorStop(.7,'#9299a5');lunarBase.addColorStop(1,'#343944');
+          moonCtx.fillStyle=lunarBase;moonCtx.fillRect(0,0,512,512);
           let craterSeed=7319;
           const craterRandom=()=>{craterSeed=(craterSeed*16807)%2147483647;return (craterSeed-1)/2147483646;};
-          for(let i=0;i<260;i++){
-            const x=craterRandom()*1024,y=craterRandom()*1024,r=3+Math.pow(craterRandom(),2)*48;
-            const shade=moonCtx.createRadialGradient(x-r*.22,y-r*.28,r*.08,x,y,r);
-            shade.addColorStop(0,'rgba(248,250,255,.42)');shade.addColorStop(.42,'rgba(104,116,137,.18)');
-            shade.addColorStop(.78,'rgba(35,44,60,.30)');shade.addColorStop(1,'rgba(225,232,245,.12)');
+          for(let i=0;i<110;i++){
+            const x=craterRandom()*512,y=craterRandom()*512,r=2+Math.pow(craterRandom(),2)*25;
+            const shade=moonCtx.createRadialGradient(x-r*.2,y-r*.25,r*.08,x,y,r);
+            shade.addColorStop(0,'rgba(235,238,244,.28)');shade.addColorStop(.48,'rgba(105,111,124,.14)');
+            shade.addColorStop(.82,'rgba(28,32,41,.25)');shade.addColorStop(1,'rgba(220,224,232,.08)');
             moonCtx.fillStyle=shade;moonCtx.beginPath();moonCtx.arc(x,y,r,0,Math.PI*2);moonCtx.fill();
-            moonCtx.strokeStyle='rgba(242,246,255,.16)';moonCtx.lineWidth=Math.max(1,r*.045);
-            moonCtx.beginPath();moonCtx.arc(x-r*.08,y-r*.08,r*.82,Math.PI*1.08,Math.PI*1.88);moonCtx.stroke();
           }
-          const lunarTexture=new THREE.CanvasTexture(moonCanvas);
-          lunarTexture.colorSpace=THREE.SRGBColorSpace;
-          lunarTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.48,96,64),
-            new THREE.MeshStandardMaterial({map:lunarTexture,bumpMap:lunarTexture,bumpScale:.075,
-              color:0xdce5f5,emissive:0x53688f,emissiveIntensity:.22,roughness:.96,metalness:0}));
+          const fallbackLunarTexture=new THREE.CanvasTexture(moonCanvas);
+          fallbackLunarTexture.colorSpace=THREE.SRGBColorSpace;
+          const lunarMaterial=new THREE.MeshStandardMaterial({
+            map:fallbackLunarTexture,bumpMap:fallbackLunarTexture,bumpScale:.035,
+            color:0xffffff,emissive:0x000000,emissiveIntensity:0,roughness:1,metalness:0
+          });
+          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.52,128,96),lunarMaterial);
           moon.position.set(15,9,-7);scene3D.add(moon);
-          const halo=new THREE.PointLight(0xa9c1ff,2.1,44);halo.position.copy(moon.position);scene3D.add(halo);
-          const lunarRim=new THREE.PointLight(0x829bc8,.75,18);lunarRim.position.set(13.8,9.5,-5);scene3D.add(lunarRim);
-          const reflectionVertex=`
+
+          // NASA/Goddard/ASU LRO color mosaic and LOLA elevation map.
+          const lunarLoader=new THREE.TextureLoader();
+          lunarLoader.setCrossOrigin('anonymous');
+          lunarLoader.load('https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg',texture=>{
+            texture.colorSpace=THREE.SRGBColorSpace;
+            texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+            lunarMaterial.map=texture;lunarMaterial.needsUpdate=true;
+            fallbackLunarTexture.dispose();
+          },undefined,error=>console.warn('[Victorian Gothic] NASA lunar color map unavailable; using local fallback texture.',error));
+          lunarLoader.load('https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_3_8bit.jpg',texture=>{
+            texture.colorSpace=THREE.NoColorSpace;
+            texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+            lunarMaterial.bumpMap=texture;lunarMaterial.bumpScale=.065;lunarMaterial.needsUpdate=true;
+          },undefined,error=>console.warn('[Victorian Gothic] NASA lunar elevation map unavailable; using color texture relief.',error));
+
+          const halo=new THREE.PointLight(0xa9c1ff,.48,24);halo.position.copy(moon.position);scene3D.add(halo);
+          const lunarRim=new THREE.PointLight(0x829bc8,.18,12);lunarRim.position.set(13.8,9.5,-5);scene3D.add(lunarRim);
+
+          // Broken, irregular water glints; no additive laser-like streaks.
+          const reflectionVertex=\x60
             varying vec2 vUv;
             void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
-          `;
-          const reflectionFragment=`
+          \x60;
+          const reflectionFragment=\x60
             uniform float uTime;
             uniform float uOpacity;
             varying vec2 vUv;
+            float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
             void main(){
+              float x=(vUv.x-.5)*2.0;
               float y=vUv.y;
-              float x=vUv.x-.5;
-              float rippleA=sin(y*118.0+uTime*.72+x*19.0);
-              float rippleB=sin(y*247.0-uTime*.48+x*37.0);
-              float rippleC=sin(y*53.0+uTime*.31+x*11.0);
-              float broken=smoothstep(.12,.48,.5+.5*rippleA)*smoothstep(.08,.42,.5+.5*rippleB);
-              float shimmer=.58+.42*(.5+.5*rippleC);
-              float center=exp(-pow(abs(x)*8.5,1.55));
-              float vertical=smoothstep(0.0,.12,y)*(1.0-smoothstep(.72,1.0,y));
-              float taper=mix(.48,1.0,y);
-              float streak=pow(max(0.0,center*broken),1.35);
-              float alpha=streak*vertical*taper*shimmer*.48*uOpacity;
-              vec3 silver=mix(vec3(.24,.34,.52),vec3(.82,.88,1.0),.55+.45*shimmer);
-              gl_FragColor=vec4(silver,alpha);
+              float drift=sin(x*7.0+uTime*.34)*1.15+sin(x*15.0-uTime*.21)*.42;
+              float waveCoord=y*82.0+drift;
+              float row=floor(waveCoord);
+              float band=1.0-smoothstep(.045,.24,abs(fract(waveCoord)-.5));
+              float cell=floor(vUv.x*46.0+sin(y*11.0+uTime*.18)*1.8);
+              float grain=hash(vec2(cell,row));
+              float broken=smoothstep(.53,.9,grain);
+              float center=exp(-pow(abs(x)*5.0,1.35));
+              float vertical=smoothstep(.01,.16,y)*(1.0-smoothstep(.72,.99,y));
+              float shimmer=.72+.28*sin(uTime*.7+row*.31+cell*.17);
+              float diffuse=exp(-abs(x)*6.8)*.035;
+              float glints=band*broken*.19;
+              float alpha=(diffuse+glints)*center*vertical*shimmer*uOpacity;
+              vec3 darkSilver=vec3(.19,.24,.34);
+              vec3 moonSilver=vec3(.66,.72,.82);
+              vec3 color=mix(darkSilver,moonSilver,clamp(.35+grain*.55,0.0,1.0));
+              gl_FragColor=vec4(color,alpha);
             }
-          `;
+          \x60;
           const reflectionMaterial=new THREE.ShaderMaterial({
-            uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity}},
+            uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity*.72}},
             vertexShader:reflectionVertex,fragmentShader:reflectionFragment,
-            transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending
+            transparent:true,depthWrite:false,side:THREE.DoubleSide
           });
-          const reflection=new THREE.Mesh(new THREE.PlaneGeometry(13.5,8.8,1,1),reflectionMaterial);
-          reflection.position.set(15,-5.9,-6.4);
+          const reflection=new THREE.Mesh(new THREE.PlaneGeometry(8.8,7.2,1,1),reflectionMaterial);
+          reflection.position.set(15,-5.65,-6.4);
           scene3D.add(reflection);moonBeams.push(reflection);
-          const beamVertex=`
-            varying vec2 vUv;
-            void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
-          `;
-          const beamFragment=`
-            uniform float uTime;
-            uniform float uOpacity;
-            uniform float uSeed;
-            varying vec2 vUv;
-            float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
-            void main(){
-              float x=abs(vUv.x-.5)*2.0;
-              float y=clamp(vUv.y,0.0,1.0);
-              float edge=1.0-smoothstep(.12,.98,x);
-              float topFade=smoothstep(.02,.2,y);
-              float bottomFade=1.0-smoothstep(.78,1.0,y);
-              float shafts=.68+.32*sin(vUv.x*37.0+uTime*.28+uSeed);
-              float grain=hash(floor(vUv*vec2(34.0,52.0))+floor(uTime*.35));
-              float haze=.72+.28*grain;
-              float alpha=(.095+.075*shafts)*edge*topFade*bottomFade*haze*uOpacity;
-              vec3 cool=vec3(.48,.61,.86);
-              vec3 silver=vec3(.78,.84,1.0);
-              vec3 light=mix(cool,silver,smoothstep(.15,.92,shafts));
-              gl_FragColor=vec4(light,alpha);
-            }
-          `;
-          const beamSpecs=[
-            {x:10.8,y:-2.4,z:-10,r:5.4,h:27,angle:-.31,alpha:.88},
-            {x:12.8,y:-3.0,z:-13,r:4.1,h:25,angle:-.22,alpha:.62},
-            {x:8.9,y:-4.0,z:-7,r:3.1,h:22,angle:-.39,alpha:.48},
-            {x:14.0,y:-1.0,z:-16,r:2.6,h:21,angle:-.14,alpha:.38}
-          ];
-          beamSpecs.forEach((spec,index)=>{
-            const material=new THREE.ShaderMaterial({
-              uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity*spec.alpha},uSeed:{value:index*13.7}},
-              vertexShader:beamVertex,fragmentShader:beamFragment,
-              transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending
-            });
-            const beam=new THREE.Mesh(new THREE.ConeGeometry(spec.r,spec.h,64,1,true),material);
-            beam.position.set(spec.x,spec.y,spec.z);beam.rotation.z=spec.angle;
-            scene3D.add(beam);moonBeams.push(beam);
-          });
-          const moonDustCount=90;
+
+          const moonDustCount=34;
           const dustGeometry=new THREE.BufferGeometry();
           const dustPositions=new Float32Array(moonDustCount*3);
           for(let i=0;i<moonDustCount;i++){
-            dustPositions[i*3]=random(3,17);
-            dustPositions[i*3+1]=random(-11,8);
+            dustPositions[i*3]=random(10,18);
+            dustPositions[i*3+1]=random(-10,5);
             dustPositions[i*3+2]=random(-5,7);
           }
           dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
-          const dustMaterial=new THREE.PointsMaterial({color:0xcbd8ff,size:.075,transparent:true,opacity:.34*opacity*intensity,depthWrite:false,blending:THREE.AdditiveBlending});
+          const dustMaterial=new THREE.PointsMaterial({color:0xb8c4d8,size:.035,transparent:true,opacity:.12*opacity*intensity,depthWrite:false});
           const moonDust=new THREE.Points(dustGeometry,dustMaterial);
           scene3D.add(moonDust);
           moonDust.userData.basePositions=dustPositions.slice();
