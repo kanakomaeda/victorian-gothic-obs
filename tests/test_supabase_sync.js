@@ -84,4 +84,4 @@ assert.ok(appJs.includes('new THREE.ShaderMaterial({'), 'Moonlight should use a 
 assert.ok(appJs.includes('moonBeams.push(beam);'), 'Moonlight should layer multiple light shafts.');
 assert.ok(appJs.includes('const moonDustCount=90;'), 'Moonlight should include depth particles.');
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
-assert.ok(css.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');
+assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');
