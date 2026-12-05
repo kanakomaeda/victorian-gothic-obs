@@ -499,5 +499,24 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("browser-local save", tracker)
         self.assertNotIn("\\n", panel)
 
+
+    def test_moonlight_uses_cratered_lunar_texture_and_rippling_reflection(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        for marker in (
+            "moonCanvas.width=moonCanvas.height=1024",
+            "for(let i=0;i<260;i++)",
+            "bumpMap:lunarTexture",
+            "new THREE.SphereGeometry(1.48,96,64)",
+            "const reflectionFragment=",
+            "rippleA=sin(y*118.0",
+            "rippleB=sin(y*247.0",
+            "new THREE.PlaneGeometry(13.5,8.8,1,1)",
+            "reflection.position.set(15,-5.9,-6.4)",
+            "moonBeams.push(reflection)",
+        ):
+            self.assertIn(marker, app)
+        self.assertIn("reflectionMaterial", app)
+        self.assertIn("moonBeams.forEach", app)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
