@@ -9,10 +9,17 @@ const panelJs = read('control-panel.js');
 const appJs = read('app.js');
 const gamingHtml = read('index.html');
 const broadcastHtml = read('broadcast.html');
+const newsJs = read('news.js');
 
 assert.match(panelHtml, /@supabase\/supabase-js@2\.120\.0/);
 assert.match(panelHtml, /id="loginButton"/);
 assert.match(panelHtml, /id="logoutButton"/);
+assert.match(panelHtml, /id="tickerPixelsPerSecond" type="range" min="10" max="120" step="5" value="60"/);
+assert.match(panelJs, /tickerPixelsPerSecond:60/);
+assert.match(panelJs, /p\.set\('tickerPixelsPerSecond', d\.tickerPixelsPerSecond\)/);
+assert.match(panelJs, /tickerSpeedOut/);
+assert.match(appJs, /set\('tickerPixelsPerSecond', settings\.tickerPixelsPerSecond \?\? 60\)/);
+assert.match(newsJs, /boundedNumber\('tickerPixelsPerSecond', 60, 10, 120\)/);
 assert.match(panelJs, /kanak0\.ma3da@gmail\.com/);
 assert.match(panelJs, /signInWithOtp/);
 assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
@@ -36,7 +43,9 @@ assert.ok(gamingHtml.includes('styles.css?v=20261205-moonlight-volumetric'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-moonlight-volumetric'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-moonlight-volumetric'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-moonlight-volumetric'));
-assert.ok(panelHtml.includes('control-panel.js?v=20261205-empty-labels'));
+assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
+assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
+assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
 

@@ -35,7 +35,9 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <h2>Overlay Settings</h2>
 <h3>Scene & Layout</h3>
 <label for="scene">Scene</label><select id="scene"><option value="gaming">Gaming</option><option value="broadcast">Broadcast</option></select>
-<div class="grid2"><div><label for="brand">Top Brand</label><input id="brand" value="" maxlength="32" placeholder="Leave blank to hide"></div><div><label for="gameLabel">Center Label</label><input id="gameLabel" value="" maxlength="40" placeholder="Leave blank to hide"></div></div><label for="tickerLabel">Ticker Title</label><input id="tickerLabel" value="THE GOTHIC GAZETTE" maxlength="32">\n<label for="tickerMessage">The Gothic Gazette message</label><textarea id="tickerMessage" maxlength="1000" placeholder="Leave blank to show automatic VAMPIR Global headlines. Enter your own message to replace them."></textarea><p class="hint">Leave this blank for automatic official VAMPIR Global headlines, or enter a custom message to display your own Gazette ticker.</p>
+<div class="grid2"><div><label for="brand">Top Brand</label><input id="brand" value="" maxlength="32" placeholder="Leave blank to hide"></div><div><label for="gameLabel">Center Label</label><input id="gameLabel" value="" maxlength="40" placeholder="Leave blank to hide"></div></div><label for="tickerLabel">Ticker Title</label><input id="tickerLabel" value="THE GOTHIC GAZETTE" maxlength="32">
+<label for="tickerMessage">The Gothic Gazette message</label><textarea id="tickerMessage" maxlength="1000" placeholder="Leave blank to show automatic VAMPIR Global headlines. Enter your own message to replace them."></textarea><p class="hint">Leave this blank for automatic official VAMPIR Global headlines, or enter a custom message to display your own Gazette ticker.</p>
+<label for="tickerPixelsPerSecond">Gazette scroll speed <output id="tickerSpeedOut">60</output> px/sec</label><input id="tickerPixelsPerSecond" type="range" min="10" max="120" step="5" value="60">
 <label for="cameraLabel">Camera Caption</label><input id="cameraLabel" value="LIVE FROM SAPPHIRE 1" maxlength="48">
 <div class="check"><input type="checkbox" id="camera"><label for="camera">Show camera frame</label></div>
 <div class="check"><input type="checkbox" id="ticker"><label for="ticker">Show Gothic Gazette ticker</label></div><div class="check"><input type="checkbox" id="status"><label for="status">Show ON AIR status and elapsed timer</label></div><div class="grid2"><div><label for="cameraWidth">Camera width (px)</label><input id="cameraWidth" type="number" min="220" max="520" value="330"></div><div><label for="cameraHeight">Camera height (px)</label><input id="cameraHeight" type="number" min="120" max="520" value="270"></div></div><h3>Visual Effects</h3>
@@ -50,6 +52,6 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. Browser speech audio may require a click on a test button.</p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./control-panel.js?v=20261205-empty-labels"></script>
+<script src="./control-panel.js?v=20261205-gazette-speed"></script>
 </body>
 </html>

@@ -5,8 +5,8 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
-const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
+const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
+const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
@@ -16,7 +16,7 @@ function read() {
   const data = {};
   ids.forEach(id => {
     const el = $(id);
-    data[id] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+    data[id] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? Number(el.value) : el.value;
   });
   return data;
 }
@@ -35,6 +35,7 @@ function paramsFor(d) {
   p.set('gameLabel', d.gameLabel);
   p.set('tickerLabel', d.tickerLabel);
   if (d.tickerMessage.trim() && d.ticker) p.set('ticker', d.tickerMessage.trim().slice(0, 1000));
+  p.set('tickerPixelsPerSecond', d.tickerPixelsPerSecond);
   p.set('cameraLabel', d.cameraLabel);
   p.set('cameraWidth', d.cameraWidth);
   p.set('cameraHeight', d.cameraHeight);
@@ -68,6 +69,7 @@ function update() {
   $('intensityOut').textContent = d.effectIntensity;
   $('opacityOut').textContent = d.effectOpacity;
   $('speedOut').textContent = d.effectSpeed;
+  $('tickerSpeedOut').textContent = d.tickerPixelsPerSecond;
   const url = overlayUrl(d);
   $('generatedUrl').textContent = url;
   const preview = new URL(url);
