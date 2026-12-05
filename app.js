@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const overlayPageScene = document.getElementById('overlay')?.dataset.scene === 'broadcast' ? 'broadcast' : 'gaming';
   // Supabase-backed shared settings. The public overlay only reads; only the
   // designated owner can write through the authenticated Control Panel.
   if (window.supabase && typeof window.supabase.createClient === 'function' &&
@@ -10,6 +11,64 @@
       { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
     );
     let newestSettingsTimestamp = 0;
+    let lastJapaneseVoiceTestId = null;
+    const playJapaneseVoiceTest = message => {
+      const overlayRoot = document.getElementById('overlay');
+      const synth = window.speechSynthesis;
+      if (!synth || typeof SpeechSynthesisUtterance !== 'function') {
+        if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'unsupported';
+        console.warn('[Victorian Gothic] Japanese speech synthesis is unavailable in this OBS Browser Source.');
+        return;
+      }
+      let attempts = 0;
+      const speakWhenReady = () => {
+        const voices = synth.getVoices();
+        const japaneseVoices = voices.filter(voice => /^ja(?:-|$)/i.test(voice.lang || ''));
+        if (!japaneseVoices.length) {
+          attempts += 1;
+          if (attempts < 8) {
+            window.setTimeout(speakWhenReady, 250);
+            return;
+          }
+          if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'no-japanese-voice';
+          console.warn('[Victorian Gothic] No Japanese voice is exposed to the OBS Browser Source.');
+          return;
+        }
+        const preferredVoice = japaneseVoices.find(voice =>
+          /nanami|haruka|kyoko|mizuki|sayaka|female|女性/i.test(voice.name || '')
+        ) || japaneseVoices[0];
+        const utterance = new SpeechSynthesisUtterance(String(message).slice(0, 300));
+        utterance.lang = 'ja-JP';
+        utterance.pitch = 1.12;
+        utterance.rate = 0.9;
+        utterance.voice = preferredVoice;
+        utterance.onstart = () => { if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'speaking'; };
+        utterance.onend = () => { if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'complete'; };
+        utterance.onerror = event => {
+          if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'error';
+          console.warn('[Victorian Gothic] Japanese voice playback failed in OBS Browser Source:', event.error || 'unknown error');
+        };
+        try {
+          synth.cancel();
+          synth.speak(utterance);
+        } catch (error) {
+          if (overlayRoot) overlayRoot.dataset.japaneseVoiceStatus = 'error';
+          console.warn('[Victorian Gothic] Could not start Japanese voice in OBS Browser Source:', error);
+        }
+      };
+      speakWhenReady();
+    };
+    const handleJapaneseVoiceTest = row => {
+      const settings = row && row.settings;
+      const command = settings && settings.voiceTest;
+      if (!command || !command.id || String(command.id) === lastJapaneseVoiceTestId) return;
+      lastJapaneseVoiceTestId = String(command.id);
+      if (settings.japaneseVoice === false) return;
+      const targetScene = command.targetScene === 'broadcast' ? 'broadcast' : 'gaming';
+      if (targetScene !== overlayPageScene) return;
+      const message = String(command.text || '').trim();
+      if (message) playJapaneseVoiceTest(message);
+    };
     const applySharedSettings = row => {
       if (!row || !row.settings || typeof row.settings !== 'object') return;
       const timestamp = Date.parse(row.updated_at || '') || 0;
@@ -122,7 +181,11 @@
       .maybeSingle()
       .then(({ data, error }) => {
         if (error) console.warn('[Victorian Gothic] Could not load shared settings:', error.message);
-        else if (data) applySharedSettings(data);
+        else if (data) {
+          const initialVoiceTest = data.settings && data.settings.voiceTest;
+          if (initialVoiceTest && initialVoiceTest.id) lastJapaneseVoiceTestId = String(initialVoiceTest.id);
+          applySharedSettings(data);
+        }
       });
     syncClient.channel('victorian-gothic-overlay-settings')
       .on('postgres_changes', {
@@ -131,7 +194,10 @@
         table: 'overlay_settings',
         filter: 'id=eq.main'
       }, payload => {
-        if (payload.new) applySharedSettings(payload.new);
+        if (payload.new) {
+          applySharedSettings(payload.new);
+          handleJapaneseVoiceTest(payload.new);
+        }
       })
       .subscribe((status, error) => {
         const overlayRoot = document.getElementById('overlay');
