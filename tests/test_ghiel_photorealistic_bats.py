@@ -44,7 +44,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn("@keyframes ghiel-brand-zoom-in { 0%{opacity:0;transform:scale(.18)", css)
         self.assertNotIn("ghiel-brand-zoom-out", css)
         self.assertIn(".brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:0", css)
-        self.assertNotRegex(css, r"@media\\(prefers-reduced-motion:reduce\\)\\s*\\{[^}]*brand-intro-running")
+        self.assertNotRegex(css, r"@media\(prefers-reduced-motion:reduce\)\s*\{[^}]*brand-intro-running")
 
 
 if __name__ == "__main__":
