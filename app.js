@@ -212,6 +212,79 @@
     }
     if (brandLogo) brandLogo.hidden = !useGhielLogo;
   }
+
+  // True 3D GHIEL bats: sculpted body, head, ears and extruded wing membranes.
+  let brandIntroStartedAt = 0;
+  const initGhielBats = async () => {
+    const holder = document.querySelector('.brand-intro-bats');
+    const canvas = holder && holder.querySelector('.brand-bats-webgl');
+    if (!holder || !canvas || holder.dataset.webglInit) return;
+    holder.dataset.webglInit = 'loading';
+    try {
+      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+      if (!holder.isConnected) return;
+      const renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+      renderer.setSize(holder.clientWidth || 900,holder.clientHeight || 120,false);
+      renderer.setClearColor(0x000000,0);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38,(holder.clientWidth || 900)/(holder.clientHeight || 120),.1,80);
+      camera.position.set(0,0,17);
+      scene.add(new THREE.AmbientLight(0x8d8495,.82));
+      const key = new THREE.DirectionalLight(0xd7d0df,2.15); key.position.set(-4,7,9); scene.add(key);
+      const rim = new THREE.PointLight(0x9b1738,2.8,30); rim.position.set(0,1,5); scene.add(rim);
+      const shape = new THREE.Shape();
+      shape.moveTo(0,0); shape.quadraticCurveTo(-.18,.62,-.72,.82);
+      shape.quadraticCurveTo(-.68,.48,-1.02,.34); shape.quadraticCurveTo(-1.2,.12,-1.02,-.08);
+      shape.quadraticCurveTo(-.84,-.34,-.66,-.15); shape.quadraticCurveTo(-.48,-.48,-.3,-.22);
+      shape.quadraticCurveTo(-.14,-.5,0,0);
+      const wingGeo = new THREE.ExtrudeGeometry(shape,{depth:.055,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025});
+      const wingMat = new THREE.MeshStandardMaterial({color:0x100b13,roughness:.68,metalness:.12,side:THREE.DoubleSide});
+      const bodyMat = new THREE.MeshStandardMaterial({color:0x21151d,roughness:.58,metalness:.08});
+      const darkMat = new THREE.MeshStandardMaterial({color:0x09070c,roughness:.5});
+      const bats=[];
+      for(let i=0;i<5;i++){
+        const bat=new THREE.Group();
+        const body=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),bodyMat); body.scale.set(.72,1.45,.72); bat.add(body);
+        const chest=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),darkMat); chest.position.set(0,-.18,.025); chest.scale.set(.8,1.05,.8); bat.add(chest);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),bodyMat); head.position.set(0,.27,.02); bat.add(head);
+        const snout=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),darkMat); snout.position.set(0,.19,.14); snout.scale.set(.82,.58,.75); bat.add(snout);
+        bat.userData.wings=[];
+        for(const side of [-1,1]){
+          const ear=new THREE.Mesh(new THREE.ConeGeometry(.075,.28,5),darkMat); ear.position.set(side*.105,.47,.01); ear.rotation.z=side*-.16; bat.add(ear);
+          const pivot=new THREE.Group(); pivot.position.set(side*.13,.08,0);
+          const wing=new THREE.Mesh(wingGeo,wingMat); wing.scale.x=side; wing.position.x=side*.03; pivot.add(wing); bat.add(pivot);
+          bat.userData.wings.push({pivot,side});
+        }
+        const tail=new THREE.Mesh(new THREE.ConeGeometry(.075,.25,5),darkMat); tail.position.set(0,-.39,-.015); tail.rotation.x=Math.PI; bat.add(tail);
+        bat.userData.phase=i*.9; scene.add(bat); bats.push(bat);
+      }
+      let frame=0,disposed=false;
+      const resize=()=>{const w=holder.clientWidth||900,h=holder.clientHeight||120;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+      const onResize=()=>resize(); window.addEventListener('resize',onResize);
+      const animate=now=>{
+        if(disposed)return;
+        frame=requestAnimationFrame(animate);
+        if(!root.classList.contains('brand-intro-running')){renderer.clear();return;}
+        const t=Math.min(1,(now-brandIntroStartedAt)/4000);
+        bats.forEach((bat,i)=>{
+          const p=(t+i*.105)%1,phase=bat.userData.phase;
+          bat.position.set((p-.5)*15,Math.sin(p*Math.PI*2+phase)*.8+(i-2)*.22,-i*.72);
+          bat.rotation.set(Math.sin(p*6+phase)*.12,Math.sin(p*5+phase)*.22,Math.sin(p*7+phase)*.1);
+          bat.scale.setScalar((.72+(i%3)*.18)*(.78+p*.5));
+          const flap=Math.sin((now-brandIntroStartedAt)*.027+phase);
+          bat.userData.wings.forEach(({pivot,side})=>{pivot.rotation.z=side*(.12+flap*.82);pivot.rotation.x=.16+Math.cos((now-brandIntroStartedAt)*.027+phase)*.22;});
+        });
+        renderer.render(scene,camera);
+      };
+      resize(); frame=requestAnimationFrame(animate); holder.dataset.webglInit='ready';
+      window.addEventListener('pagehide',()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener('resize',onResize);wingGeo.dispose();wingMat.dispose();bodyMat.dispose();darkMat.dispose();renderer.dispose();},{once:true});
+    } catch(error) {
+      holder.dataset.webglInit='fallback';
+      console.error('[Victorian Gothic] 3D GHIEL bats unavailable; smoke intro remains active.',error);
+    }
+  };
+  initGhielBats();
   let brandIntroTimer = 0;
   const playBrandIntro = (overlayRoot, enabled) => {
     if (!overlayRoot) return;
@@ -220,6 +293,7 @@
     overlayRoot.classList.remove('brand-reveal');
     if (!enabled || !document.querySelector('.brand-intro')) return;
     void overlayRoot.offsetWidth;
+    brandIntroStartedAt = performance.now();
     overlayRoot.classList.add('brand-intro-running');
     brandIntroTimer = window.setTimeout(() => {
       overlayRoot.classList.remove('brand-intro-running');

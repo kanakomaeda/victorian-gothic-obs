@@ -39,10 +39,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-realistic-smoke'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-realistic-smoke'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-3d-bats'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-3d-bats'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.doesNotMatch(appJs, /getContext\('2d'/);
-assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-3d-bats'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-3d-bats'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
