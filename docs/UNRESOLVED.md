@@ -2,7 +2,7 @@
 
 Updated: 2026-12-05
 
-Items remain unresolved until the required evidence exists. Passing source checks is not proof of a successful OBS runtime test.
+Items remain unresolved until the required evidence exists. The 2026-12-05 source cleanup removes the unused GHIEL WebGL bat renderer and its obsolete canvas/span CSS; it does not change the app version. Passing source checks is not proof of a successful OBS runtime test.
 
 | Item | Current state | What is still needed |
 |---|---|---|
@@ -16,9 +16,10 @@ Items remain unresolved until the required evidence exists. Passing source check
 | Scheduled Event Messages | Supports up to 30 daily events through the scheduledEvents URL parameter; each begins three minutes before its configured local time and may optionally play a synthesized sound. | Verify multiple events, same-minute queueing, daily repeat, reload behavior, visual readability, and audio permission/routing. No scheduled-event editor is currently exposed in the Control Panel. |
 | ON AIR timer | Displays elapsed time since the Browser Source page loads, not OBS stream duration. It resets after a Browser Source reload. | Confirm that this behavior is acceptable; exact OBS Start/Stop synchronization would require a separate OBS signal/integration. |
 | Visual effects | Fog preview, Floating Embers appearance, and Blood Rain have been user-confirmed. Moonlight revision now uses a smaller, softer NASA-textured moon, a narrow low-opacity broken-glint reflection, and no floating dust or hard light beams. Automated source checks are pending; visual/runtime verification in OBS is still required. Other presets have source-level coverage. | Verify moon detail, subtle reflection alignment/motion, and GPU performance in OBS; then review the remaining presets and CSS fallback. |
+| Supabase Auth leaked-password protection | Supabase Auth currently reports leaked-password protection as disabled. | Enable it in Supabase Dashboard → Authentication → Security and verify the setting. The connected Supabase management actions do not expose this Auth security toggle. |
 | Documentation and release state | README and this tracker are aligned with the current deployed overlay and Control Panel. | Keep the tracker current as additional user runtime checks are completed. |
 
-- GHIEL brand intro uses a 4.5-second timer from intro start (allowing the bats/smoke fade-in to become visible first) before the CSS zoom-in reveal; GHIEL is explicitly visibility-hidden during the lead-in, then hides the smoke after its one-time intro while GHIEL, bats, and smoke now repeat together on a synchronized seven-second cycle. The reduced-motion override that exposed GHIEL immediately has been removed from this specific sequence; OBS runtime confirmation is still required.\n\n## Fixed project constraints
+- GHIEL brand intro uses a 4.5-second timer from intro start before the CSS zoom-in reveal. GHIEL, photographic bats, and smoke repeat together on a synchronized seven-second cycle. The user confirmed this behavior working in OBS on 2026-12-05.\n\n## Fixed project constraints
 
 - OBS Browser Source overlay only.
 - Windows OBS Studio target.
