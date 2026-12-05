@@ -54,7 +54,7 @@ assert.match(appJs, /new THREE\.WebGLRenderer/);
 assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
-assert.doesNotMatch(appJs, /getContext\('2d'/);
+assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
 assert.ok(gamingHtml.includes('app.js?v=20261205-photorealistic-moon'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-photorealistic-moon'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
