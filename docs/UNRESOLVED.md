@@ -15,10 +15,10 @@ Items remain unresolved until the required evidence exists. Passing source check
 | Breaking News and general alerts | URL-triggered banners, duration controls, and layout spacing are implemented. | Verify visibility, animation timing, text clipping, and overlap in OBS. |
 | Scheduled Event Messages | Supports up to 30 daily events through the scheduledEvents URL parameter; each begins three minutes before its configured local time and may optionally play a synthesized sound. | Verify multiple events, same-minute queueing, daily repeat, reload behavior, visual readability, and audio permission/routing. No scheduled-event editor is currently exposed in the Control Panel. |
 | ON AIR timer | Displays elapsed time since the Browser Source page loads, not OBS stream duration. It resets after a Browser Source reload. | Confirm that this behavior is acceptable; exact OBS Start/Stop synchronization would require a separate OBS signal/integration. |
-| Visual effects | Fog preview, Floating Embers appearance, and Blood Rain have been user-confirmed. Moonlight now loads NASA LRO color and elevation maps with a broken-glint water reflection; a local texture fallback remains if NASA textures cannot load. Source checks are pending and OBS visual/runtime verification is still required. Other presets have source-level coverage. | Verify realistic moon detail, reflection alignment/motion, and GPU performance in OBS; then review the remaining presets and CSS fallback. |
+| Visual effects | Fog preview, Floating Embers appearance, and Blood Rain have been user-confirmed. Moonlight revision now uses a smaller, softer NASA-textured moon, a narrow low-opacity broken-glint reflection, and no floating dust or hard light beams. Automated source checks are pending; visual/runtime verification in OBS is still required. Other presets have source-level coverage. | Verify moon detail, subtle reflection alignment/motion, and GPU performance in OBS; then review the remaining presets and CSS fallback. |
 | Documentation and release state | README and this tracker are aligned with the current deployed overlay and Control Panel. | Keep the tracker current as additional user runtime checks are completed. |
 
-## Fixed project constraints
+- GHIEL brand intro now transitions into a continuous bats-and-smoke loop after the initial four-second reveal; OBS runtime confirmation is still required.\n\n## Fixed project constraints
 
 - OBS Browser Source overlay only.
 - Windows OBS Studio target.

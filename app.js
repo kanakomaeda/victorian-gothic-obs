@@ -38,7 +38,7 @@
       if (brandLogo) brandLogo.hidden = !isGhielLogo;
       if (brand !== lastRealtimeBrand) {
         lastRealtimeBrand = brand;
-        playBrandIntro(root, Boolean(brand));
+        playBrandIntro(root, Boolean(brand), isGhielLogo);
       }
       setText('.game-window-label', settings.gameLabel, 40);
       setText('.ticker-title', settings.tickerLabel || 'THE GOTHIC GAZETTE', 32);
@@ -286,10 +286,11 @@
   };
   initGhielBats();
   let brandIntroTimer = 0;
-  const playBrandIntro = (overlayRoot, enabled) => {
+  const playBrandIntro = (overlayRoot, enabled, loop = false) => {
     if (!overlayRoot) return;
     window.clearTimeout(brandIntroTimer);
     overlayRoot.classList.remove('brand-intro-running');
+    overlayRoot.classList.remove('brand-loop-running');
     overlayRoot.classList.remove('brand-reveal');
     if (!enabled || !document.querySelector('.brand-intro')) return;
     void overlayRoot.offsetWidth;
@@ -297,11 +298,12 @@
     overlayRoot.classList.add('brand-intro-running');
     brandIntroTimer = window.setTimeout(() => {
       overlayRoot.classList.remove('brand-intro-running');
+      if (loop) overlayRoot.classList.add('brand-loop-running');
       overlayRoot.classList.add('brand-reveal');
       window.setTimeout(() => overlayRoot.classList.remove('brand-reveal'), 950);
     }, 4000);
   };
-  if (brandValue) playBrandIntro(root, true);
+  if (brandValue) playBrandIntro(root, true, useGhielLogo);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
   const statusPanel = document.querySelector('.status-panel');
@@ -941,7 +943,7 @@
           }
         `;
         const fogMeshes=[];
-        if (overlayEffect === 'mist' || overlayEffect === 'moonlight' || overlayEffect === 'cinematic') {
+        if (overlayEffect === 'mist' || overlayEffect === 'cinematic') {
           for(let i=0;i<5;i++){
             const material=new THREE.ShaderMaterial({
               uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity},uScale:{value:0.65+i*.22},uTint:{value:new THREE.Color(i%2?0x9da8ba:0xc0c9d9)}},
@@ -980,7 +982,7 @@
             color:0xffffff,emissive:0x000000,emissiveIntensity:0,roughness:1,metalness:0
           });
           const moon=new THREE.Mesh(new THREE.SphereGeometry(1.52,128,96),lunarMaterial);
-          moon.position.set(15,9,-7);scene3D.add(moon);
+          moon.position.set(13.6,7.6,-8);scene3D.add(moon);
 
           // NASA/Goddard/ASU LRO color mosaic and LOLA elevation map.
           const lunarLoader=new THREE.TextureLoader();
@@ -997,8 +999,7 @@
             lunarMaterial.bumpMap=texture;lunarMaterial.bumpScale=.065;lunarMaterial.needsUpdate=true;
           },undefined,error=>console.warn('[Victorian Gothic] NASA lunar elevation map unavailable; using color texture relief.',error));
 
-          const halo=new THREE.PointLight(0xa9c1ff,.48,24);halo.position.copy(moon.position);scene3D.add(halo);
-          const lunarRim=new THREE.PointLight(0x829bc8,.18,12);lunarRim.position.set(13.8,9.5,-5);scene3D.add(lunarRim);
+          const halo=new THREE.PointLight(0xa9b8d2,.16,17);halo.position.copy(moon.position);scene3D.add(halo);
 
           // Broken, irregular water glints; no additive laser-like streaks.
           const reflectionVertex=`
@@ -1013,51 +1014,31 @@
             void main(){
               float x=(vUv.x-.5)*2.0;
               float y=vUv.y;
-              float drift=sin(x*7.0+uTime*.34)*1.15+sin(x*15.0-uTime*.21)*.42;
-              float waveCoord=y*82.0+drift;
+              float drift=sin(x*4.8+uTime*.22)*.34+sin(x*9.2-uTime*.13)*.12;
+              float waveCoord=y*54.0+drift;
               float row=floor(waveCoord);
-              float band=1.0-smoothstep(.045,.24,abs(fract(waveCoord)-.5));
-              float cell=floor(vUv.x*46.0+sin(y*11.0+uTime*.18)*1.8);
+              float band=1.0-smoothstep(.025,.17,abs(fract(waveCoord)-.5));
+              float cell=floor(vUv.x*34.0+sin(y*7.0+uTime*.12));
               float grain=hash(vec2(cell,row));
-              float broken=smoothstep(.53,.9,grain);
-              float center=exp(-pow(abs(x)*5.0,1.35));
-              float vertical=smoothstep(.01,.16,y)*(1.0-smoothstep(.72,.99,y));
-              float shimmer=.72+.28*sin(uTime*.7+row*.31+cell*.17);
-              float diffuse=exp(-abs(x)*6.8)*.035;
-              float glints=band*broken*.19;
-              float alpha=(diffuse+glints)*center*vertical*shimmer*uOpacity;
-              vec3 darkSilver=vec3(.19,.24,.34);
-              vec3 moonSilver=vec3(.66,.72,.82);
-              vec3 color=mix(darkSilver,moonSilver,clamp(.35+grain*.55,0.0,1.0));
+              float broken=smoothstep(.68,.94,grain);
+              float edgeFade=1.0-smoothstep(.28,.98,abs(x));
+              float vertical=smoothstep(.02,.12,y)*(1.0-smoothstep(.78,.99,y));
+              float shimmer=.88+.12*sin(uTime*.38+row*.17+cell*.11);
+              float glints=band*broken*.105;
+              float alpha=glints*edgeFade*vertical*shimmer*uOpacity;
+              vec3 color=mix(vec3(.28,.32,.39),vec3(.72,.75,.8),grain);
               gl_FragColor=vec4(color,alpha);
             }
           `;
           const reflectionMaterial=new THREE.ShaderMaterial({
-            uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity*.72}},
+            uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity*.42}},
             vertexShader:reflectionVertex,fragmentShader:reflectionFragment,
             transparent:true,depthWrite:false,side:THREE.DoubleSide
           });
-          const reflection=new THREE.Mesh(new THREE.PlaneGeometry(8.8,7.2,1,1),reflectionMaterial);
-          reflection.position.set(15,-5.65,-6.4);
+          const reflection=new THREE.Mesh(new THREE.PlaneGeometry(4.8,7.8,1,1),reflectionMaterial);
+          reflection.position.set(13.6,-2.35,-7.4);
           scene3D.add(reflection);moonBeams.push(reflection);
 
-          const moonDustCount=34;
-          const dustGeometry=new THREE.BufferGeometry();
-          const dustPositions=new Float32Array(moonDustCount*3);
-          for(let i=0;i<moonDustCount;i++){
-            dustPositions[i*3]=random(10,18);
-            dustPositions[i*3+1]=random(-10,5);
-            dustPositions[i*3+2]=random(-5,7);
-          }
-          dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
-          const dustMaterial=new THREE.PointsMaterial({color:0xb8c4d8,size:.035,transparent:true,opacity:.12*opacity*intensity,depthWrite:false});
-          const moonDust=new THREE.Points(dustGeometry,dustMaterial);
-          scene3D.add(moonDust);
-          moonDust.userData.basePositions=dustPositions.slice();
-          moonDust.userData.material=dustMaterial;
-          moonDust.userData.geometry=dustGeometry;
-          moonDust.userData.isMoonDust=true;
-          moonBeams.push(moonDust);
         }
 
         // Arcane runes use real 3D torus geometry and animated rotation.
@@ -1159,7 +1140,7 @@
               emberTrailGeometry.attributes.position.needsUpdate=true;
             }
             fogMeshes.forEach((mesh,i)=>{mesh.material.uniforms.uTime.value=t*(.55+i*.08);mesh.position.x=Math.sin(t*.08+i*1.7)*1.6;});
-            moonBeams.forEach((beam,i)=>{if(beam.material.uniforms&&beam.material.uniforms.uTime){beam.material.uniforms.uTime.value=t*(.18+i*.025);beam.material.uniforms.uOpacity.value=opacity*intensity*(.72+.18*Math.sin(t*.42+i));}else if(beam.userData.isMoonDust){const pos=beam.geometry.attributes.position;const base=beam.userData.basePositions;for(let n=0;n<pos.count;n++){pos.array[n*3]=base[n*3]+Math.sin(t*.22+n)*.12;pos.array[n*3+1]=base[n*3+1]+Math.sin(t*.18+n*1.7)*.18;}pos.needsUpdate=true;}});
+            moonBeams.forEach((beam,i)=>{if(beam.material.uniforms&&beam.material.uniforms.uTime){beam.material.uniforms.uTime.value=t*(.18+i*.025);beam.material.uniforms.uOpacity.value=opacity*intensity*(.42+.035*Math.sin(t*.24+i));}});
             runeGroup.rotation.z+=dt*.08*speed;runeGroup.rotation.y+=dt*.025*speed;
             if(overlayEffect==='lightning'){
               if(now>lightningNext){makeBolt();lightningLight.position.x=random(-10,10);lightningLight.intensity=3.8*opacity;lightningOff=now+150;lightningNext=now+random(5000,11000);}

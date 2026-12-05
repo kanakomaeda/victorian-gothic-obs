@@ -14,9 +14,9 @@ class MoonlightNaturalRenderingTests(unittest.TestCase):
 
     def test_water_reflection_uses_broken_glints_without_additive_blending(self):
         source = (ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("float broken=smoothstep(.53,.9,grain)", source)
-        self.assertIn("float waveCoord=y*82.0+drift", source)
-        self.assertIn("new THREE.PlaneGeometry(8.8,7.2,1,1)", source)
+        self.assertIn("float broken=smoothstep(.68,.94,grain)", source)
+        self.assertIn("float waveCoord=y*54.0+drift", source)
+        self.assertIn("new THREE.PlaneGeometry(4.8,7.8,1,1)", source)
         start = source.index("// Broken, irregular water glints")
         end = source.index("// Arcane runes use real 3D torus geometry", start)
         self.assertNotIn("blending:THREE.AdditiveBlending", source[start:end])

@@ -39,10 +39,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-3d-bats-thick-smoke'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-loop-moonlight'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-loop-moonlight'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-natural-moon-ghiel-loop'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-natural-moon-ghiel-loop'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-nasa-moon-water-v2'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-natural-moon-ghiel-loop'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-natural-moon-ghiel-loop'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -92,13 +92,17 @@ assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should track its ref
 assert.ok(appJs.includes('new THREE.ShaderMaterial({'), 'Moonlight should use a volumetric shader material.');
 assert.ok(appJs.includes('moonBeams.push(reflection)'), 'Moonlight should include the broken water reflection.');
 assert.ok(!appJs.includes('const beamSpecs='), 'Moonlight should not add artificial cone-shaped light shafts.');
-assert.ok(appJs.includes('const moonDustCount=34;'), 'Moonlight should include subtle depth particles.');
-assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
+assert.ok(appJs.includes('new THREE.PlaneGeometry(4.8,7.8,1,1)'), 'Moonlight reflection should be narrow and vertically aligned below the moon.');
+assert.ok(appJs.includes('reflection.position.set(13.6,-2.35,-7.4)'), 'Moonlight reflection should sit below the moon.');
+assert.ok(!appJs.includes('const moonDustCount='), 'Moonlight should avoid decorative floating dust.');
+assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight reflection should animate subtly.');
 assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should use a soft radial glow.');
 
 assert.ok(gamingHtml.includes('brand-intro-bats'));
 assert.ok(broadcastHtml.includes('brand-intro-bats'));
 assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
+assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-running')"));
+assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
 assert.ok(appJs.includes("}, 4000);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));

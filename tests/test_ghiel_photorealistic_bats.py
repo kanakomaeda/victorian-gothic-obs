@@ -15,7 +15,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
     def test_both_scenes_load_bat_layer_before_overlay_runtime(self):
         for page in ("index.html", "broadcast.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
-            self.assertIn('src="./ghiel-bats.js?v=20261205-photorealistic-bats"', html)
+            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-loop-v1"', html)
             self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
 
     def test_bat_layer_replaces_webgl_and_starts_with_smoke_intro(self):
@@ -26,6 +26,18 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn("new MutationObserver(syncIntro)", script)
         self.assertIn("brand-photo-bat", script)
         self.assertIn("3.85s", script)
+
+    def test_ghiel_bats_have_a_continuous_loop_after_the_intro(self):
+        script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("brand-loop-running", script)
+        self.assertIn("animation-play-state: running", script)
+        self.assertIn("animation-iteration-count: infinite", script)
+        self.assertIn("playBrandIntro(root, true, useGhielLogo)", app)
+        self.assertIn("if (loop) overlayRoot.classList.add('brand-loop-running')", app)
+        self.assertIn("brand-loop-running .brand-intro-smoke i { animation:ghiel-smoke-billow 10s ease-in-out infinite; }", css)
+        self.assertIn("brand-loop-running .brand-photo-bat", script)
 
 
 if __name__ == "__main__":
