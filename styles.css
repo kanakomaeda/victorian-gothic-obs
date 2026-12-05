@@ -691,7 +691,7 @@ body {
 .brand-intro-smoke i:nth-child(5){--smoke-x:19%;--smoke-y:18%;--smoke-size:.82;--smoke-delay:.7s;--smoke-turn:-24deg}
 .brand-intro-smoke i:nth-child(6){--smoke-x:0%;--smoke-y:-28%;--smoke-size:.68;--smoke-delay:.9s;--smoke-turn:10deg}
 .brand-intro-running .brand-intro { opacity:1; visibility:visible; }
-.brand-intro-running .brand-intro-bats { animation:ghiel-bats-cloud 4s linear both; }
+.brand-intro-running .brand-intro-bats { animation:ghiel-smoke-atmosphere 4s ease-out both; }
 .brand-intro-running .brand-intro-bats span { animation:ghiel-bat-cross 2.9s var(--delay) cubic-bezier(.2,.65,.3,1) both; }
 .brand-intro-running .brand-intro-smoke { animation:ghiel-smoke-atmosphere 4s ease-out both; }
 .brand-intro-running .brand-intro-smoke i { animation:ghiel-smoke-billow 3.65s 0s cubic-bezier(.18,.62,.28,1) both; }
