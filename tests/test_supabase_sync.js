@@ -74,6 +74,6 @@ assert.ok(effectCss.includes('effect-embers-rise'));
 assert.ok(appJs.includes("overlayEffect === 'blood-rain' ? random(0.72,1.42)"), 'Blood Rain particles should be large enough to render as streaks.');
 assert.ok(appJs.includes("uPointScale:{value:overlayEffect === 'blood-rain' ? 460"), 'Blood Rain should use elongated high-resolution rain sprites.');
 assert.ok(appJs.includes('float rainWidth = mix(0.035, 0.095, smoothstep(-0.5, 0.5, p.y));'), 'Blood Rain shader should taper each streak.');
-assert.ok(appJs.includes('float rainHead = exp(-pow(p.y - 0.29, 2.0) * 34.0)'), 'Blood Rain shader should shape a droplet head.');
+assert.ok(appJs.includes('float rainHead = exp(-((p.y - 0.29) * (p.y - 0.29)) * 34.0)'), 'Blood Rain shader should shape a droplet head.');
 assert.ok(appJs.includes("particlePositions[k+1]-=p.fall*dt*speed*6.0"), 'Blood Rain should fall with a faster natural downward motion.');
 assert.ok(effectCss.includes('rgba(246,35,70,.72)'), 'Blood Rain CSS fallback should use layered crimson streaks.');
