@@ -93,7 +93,7 @@
     effectLayer.style.setProperty('--effect-speed', String(effectSpeed));
     effectLayer.style.setProperty('--effect-opacity', String(effectOpacity));
     const effectDurations = {
-      mist:[32,24], embers:[16,16], 'blood-rain':[3.5,3.5],
+      mist:[32,24], embers:[16,16], 'blood-rain':[2.7,2.7],
       moonlight:[12,12], 'arcane-runes':[48,6], lightning:[7,7],
       glitch:[4,5], snow:[18,18], cinematic:[9,9]
     };
@@ -497,7 +497,19 @@
             float glow = exp(-d * (uRain > 0.5 ? 8.0 : 5.5));
             vec3 color = uColor * (0.72 + glow * 0.9);
             float alpha = (core * 0.72 + glow * 0.34) * vAlpha * uOpacity;
-            if (uEmber > 0.5) {
+            if (uRain > 0.5) {
+              float rainWidth = mix(0.035, 0.095, smoothstep(-0.5, 0.5, p.y));
+              float rainBody = 1.0 - smoothstep(rainWidth, rainWidth + 0.055, abs(p.x));
+              float rainLength = smoothstep(-0.5, -0.43, p.y) * (1.0 - smoothstep(0.34, 0.5, p.y));
+              float rainHead = exp(-pow(p.y - 0.29, 2.0) * 34.0) * (1.0 - smoothstep(0.06, 0.18, abs(p.x)));
+              float rainShape = max(rainBody * rainLength, rainHead * 0.9);
+              vec3 deepRed = vec3(0.19, 0.002, 0.025);
+              vec3 bloodRed = vec3(0.72, 0.018, 0.09);
+              vec3 hotEdge = vec3(1.0, 0.12, 0.22);
+              color = mix(deepRed, bloodRed, smoothstep(-0.5, 0.38, p.y));
+              color = mix(color, hotEdge, clamp(rainHead * 0.65, 0.0, 1.0));
+              alpha = rainShape * vAlpha * uOpacity * 0.88;
+            } else if (uEmber > 0.5) {
               float flameHeight = smoothstep(-0.5, -0.40, p.y) * (1.0 - smoothstep(0.34, 0.5, p.y));
               float height01 = clamp(p.y + 0.5, 0.0, 1.0);
               float flameWidth = mix(0.34, 0.012, pow(height01, 0.78));
@@ -526,7 +538,7 @@
           particlePositions[i*3] = random(-world.width/2, world.width/2);
           particlePositions[i*3+1] = random(-world.height/2, world.height/2);
           particlePositions[i*3+2] = z;
-          particleSizes[i] = (overlayEffect === 'embers' ? random(0.18,0.42) : random(0.08,0.32)) * (1.2 + (z+18)/30);
+          particleSizes[i] = (overlayEffect === 'blood-rain' ? random(0.72,1.42) : overlayEffect === 'embers' ? random(0.18,0.42) : random(0.08,0.32)) * (1.2 + (z+18)/30);
           particleAlphas[i] = random(0.48,1.0);
           particlePhases[i] = random(0,6.28);
           particleData.push({ drift:random(-0.35,0.35), fall:random(0.45,1.5), phase:random(0,6.28), trailLength:random(0.22,0.85), z });
@@ -542,7 +554,7 @@
           : overlayEffect === 'glitch' ? new THREE.Color(0x9d75ff)
           : new THREE.Color(0xb9c7df);
         const particleMaterial = new THREE.ShaderMaterial({
-          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'embers' ? 42 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0}, uEmber:{value:0} },
+          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'blood-rain' ? 460 : overlayEffect === 'embers' ? 42 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0}, uEmber:{value:0} },
           vertexShader:particleVertex, fragmentShader:particleFragment,
           transparent:true, depthWrite:false, blending:overlayEffect === 'blood-rain' ? THREE.NormalBlending : THREE.AdditiveBlending
         });
@@ -746,7 +758,7 @@
               p.phase+=dt*speed;
               particlePositions[k]+=p.drift*dt*speed*(.35+p.z/22);
               if(overlayEffect==='embers')particlePositions[k+1]+=p.fall*dt*speed*(.7+p.z/24);
-              else if(overlayEffect==='blood-rain')particlePositions[k+1]-=p.fall*dt*speed*4.2;
+              else if(overlayEffect==='blood-rain'){particlePositions[k+1]-=p.fall*dt*speed*6.0;particlePositions[k]+=p.drift*dt*speed*0.8;}
               else particlePositions[k+1]-=p.fall*dt*speed*(overlayEffect==='snow'?.65:.15);
               if(overlayEffect==='snow')particlePositions[k]+=Math.sin(p.phase)*dt*.42;
               if(particlePositions[k+1]>world.height/2+1)particlePositions[k+1]=-world.height/2-1;
