@@ -58,6 +58,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
   const selectors = {
     '.brand': new MockElement(''),
+    '.brand-text': new MockElement(''),
+    '.brand-logo': new MockElement(''),
     '.brand-intro': new MockElement(''),
     '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
     '.game-window-label': new MockElement(''),
@@ -345,9 +347,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment();
-  assert.equal(env.selectors['.brand'].textContent, '');
+  assert.equal(env.selectors['.brand-text'].textContent, '');
   assert.equal(env.selectors['.game-window-label'].textContent, '');
-  assert.equal(env.selectors['.brand'].textContentWrites, 0,
+  assert.equal(env.selectors['.brand-text'].textContentWrites, 0,
                'an unset optional brand remains blank when no URL override is supplied');
   assert.equal(env.selectors['.game-window-label'].textContentWrites, 0,
                'an unset optional center label remains blank when no URL override is supplied');
@@ -355,8 +357,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?brand=Custom%20Manor');
-  assert.equal(env.selectors['.brand'].textContent, 'Custom Manor');
-  assert.equal(env.selectors['.brand'].textContentWrites, 1,
+  assert.equal(env.selectors['.brand-text'].textContent, 'Custom Manor');
+  assert.equal(env.selectors['.brand-text'].textContentWrites, 1,
                'a supplied brand override replaces the authored wordmark text once');
 }
 
@@ -386,7 +388,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?brand=%20&gameLabel=');
-  assert.equal(env.selectors['.brand'].textContent, '');
+  assert.equal(env.selectors['.brand-text'].textContent, '');
   assert.equal(env.selectors['.brand'].hidden, true,
                'whitespace-only brand overrides hide the brand element');
   assert.equal(env.selectors['.game-window-label'].textContent, '');
