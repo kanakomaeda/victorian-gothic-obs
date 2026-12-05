@@ -316,7 +316,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(logo.hidden, false, 'GHIEL logo is visible for the GHIEL brand');
   assert.equal(env.selectors['.brand-text'].hidden, true, 'GHIEL uses the logo rather than text fallback');
   assert.equal(env.timers.length, 1, 'GHIEL intro is scheduled once');
-  assert.equal(env.timers[0].delay, 4000, 'GHIEL logo reveal follows the four-second bats and smoke intro');
+  assert.equal(env.timers[0].delay, 4500, 'GHIEL logo reveal follows the four seconds of visible bats and smoke before GHIEL reveal');
   env.timers[0].callback();
   assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), true,
                'GHIEL bats and smoke enter their continuous loop after the intro');
