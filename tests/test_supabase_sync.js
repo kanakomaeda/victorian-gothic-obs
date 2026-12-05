@@ -32,10 +32,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-blood-rain-realistic'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-blood-rain-realistic'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-blood-rain-realistic'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-blood-rain-realistic'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-moonlight-volumetric'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-moonlight-volumetric'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-moonlight-volumetric'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-moonlight-volumetric'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-empty-labels'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
@@ -46,8 +46,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.doesNotMatch(appJs, /getContext\('2d'/);
-assert.ok(gamingHtml.includes('app.js?v=20261205-blood-rain-realistic'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-blood-rain-realistic'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-moonlight-volumetric'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-moonlight-volumetric'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -78,3 +78,10 @@ assert.ok(appJs.includes('drop.y -= drop.fall * dt * speed;'), 'Blood Rain dropl
 assert.ok(appJs.includes('float roundedHead = exp(-pow((y - 0.105) * 11.0, 2.0))'), 'Blood Rain droplets should have a rounded leading edge.');
 assert.ok(!effectCss.includes('rgba(246,35,70,.72)'), 'Remove the old bright red CSS line effect.');
 assert.ok(!effectCss.includes('rgba(194,24,53,.16)'), 'Remove the old repeated red streak overlay.');
+
+assert.ok(appJs.includes('const moonBeams=[];'), 'Moonlight should render layered volumetric beams.');
+assert.ok(appJs.includes('new THREE.ShaderMaterial({'), 'Moonlight should use a volumetric shader material.');
+assert.ok(appJs.includes('moonBeams.push(beam);'), 'Moonlight should layer multiple light shafts.');
+assert.ok(appJs.includes('const moonDustCount=90;'), 'Moonlight should include depth particles.');
+assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
+assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');

@@ -777,15 +777,72 @@
           }
         }
 
-        // 3D moon orb, physically placed light and soft halo.
+        // Volumetric moonlight: layered, shader-lit 3D shafts rather than flat wedges.
+        const moonBeams=[];
         if (overlayEffect === 'moonlight') {
-          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.35,32,24),
-            new THREE.MeshStandardMaterial({color:0xdce6ff,emissive:0x718ac4,emissiveIntensity:1.15,roughness:.72,metalness:0}));
+          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.42,48,32),
+            new THREE.MeshStandardMaterial({color:0xe5ebff,emissive:0x829bd0,emissiveIntensity:1.35,roughness:.82,metalness:0}));
           moon.position.set(15,9,-7);scene3D.add(moon);
-          const halo=new THREE.PointLight(0x9eb9ff,3.4,45);halo.position.copy(moon.position);scene3D.add(halo);
-          const cone=new THREE.Mesh(new THREE.ConeGeometry(7,24,48,1,true),
-            new THREE.MeshBasicMaterial({color:0x9eb9ed,transparent:true,opacity:.055*opacity,depthWrite:false,side:THREE.DoubleSide}));
-          cone.position.set(11,-2,-9);cone.rotation.z=-.28;scene3D.add(cone);
+          const halo=new THREE.PointLight(0xa9c1ff,4.2,52);halo.position.copy(moon.position);scene3D.add(halo);
+          const beamVertex=`
+            varying vec2 vUv;
+            void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
+          `;
+          const beamFragment=`
+            uniform float uTime;
+            uniform float uOpacity;
+            uniform float uSeed;
+            varying vec2 vUv;
+            float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+            void main(){
+              float x=abs(vUv.x-.5)*2.0;
+              float y=clamp(vUv.y,0.0,1.0);
+              float edge=1.0-smoothstep(.12,.98,x);
+              float topFade=smoothstep(.02,.2,y);
+              float bottomFade=1.0-smoothstep(.78,1.0,y);
+              float shafts=.68+.32*sin(vUv.x*37.0+uTime*.28+uSeed);
+              float grain=hash(floor(vUv*vec2(34.0,52.0))+floor(uTime*.35));
+              float haze=.72+.28*grain;
+              float alpha=(.095+.075*shafts)*edge*topFade*bottomFade*haze*uOpacity;
+              vec3 cool=vec3(.48,.61,.86);
+              vec3 silver=vec3(.78,.84,1.0);
+              vec3 light=mix(cool,silver,smoothstep(.15,.92,shafts));
+              gl_FragColor=vec4(light,alpha);
+            }
+          `;
+          const beamSpecs=[
+            {x:10.8,y:-2.4,z:-10,r:5.4,h:27,angle:-.31,alpha:.88},
+            {x:12.8,y:-3.0,z:-13,r:4.1,h:25,angle:-.22,alpha:.62},
+            {x:8.9,y:-4.0,z:-7,r:3.1,h:22,angle:-.39,alpha:.48},
+            {x:14.0,y:-1.0,z:-16,r:2.6,h:21,angle:-.14,alpha:.38}
+          ];
+          beamSpecs.forEach((spec,index)=>{
+            const material=new THREE.ShaderMaterial({
+              uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity*spec.alpha},uSeed:{value:index*13.7}},
+              vertexShader:beamVertex,fragmentShader:beamFragment,
+              transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending
+            });
+            const beam=new THREE.Mesh(new THREE.ConeGeometry(spec.r,spec.h,64,1,true),material);
+            beam.position.set(spec.x,spec.y,spec.z);beam.rotation.z=spec.angle;
+            scene3D.add(beam);moonBeams.push(beam);
+          });
+          const moonDustCount=90;
+          const dustGeometry=new THREE.BufferGeometry();
+          const dustPositions=new Float32Array(moonDustCount*3);
+          for(let i=0;i<moonDustCount;i++){
+            dustPositions[i*3]=random(3,17);
+            dustPositions[i*3+1]=random(-11,8);
+            dustPositions[i*3+2]=random(-5,7);
+          }
+          dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+          const dustMaterial=new THREE.PointsMaterial({color:0xcbd8ff,size:.075,transparent:true,opacity:.34*opacity*intensity,depthWrite:false,blending:THREE.AdditiveBlending});
+          const moonDust=new THREE.Points(dustGeometry,dustMaterial);
+          scene3D.add(moonDust);
+          moonDust.userData.basePositions=dustPositions.slice();
+          moonDust.userData.material=dustMaterial;
+          moonDust.userData.geometry=dustGeometry;
+          moonDust.userData.isMoonDust=true;
+          moonBeams.push(moonDust);
         }
 
         // Arcane runes use real 3D torus geometry and animated rotation.
@@ -887,6 +944,7 @@
               emberTrailGeometry.attributes.position.needsUpdate=true;
             }
             fogMeshes.forEach((mesh,i)=>{mesh.material.uniforms.uTime.value=t*(.55+i*.08);mesh.position.x=Math.sin(t*.08+i*1.7)*1.6;});
+            moonBeams.forEach((beam,i)=>{if(beam.material.uniforms&&beam.material.uniforms.uTime){beam.material.uniforms.uTime.value=t*(.18+i*.025);beam.material.uniforms.uOpacity.value=opacity*intensity*(.72+.18*Math.sin(t*.42+i));}else if(beam.userData.isMoonDust){const pos=beam.geometry.attributes.position;const base=beam.userData.basePositions;for(let n=0;n<pos.count;n++){pos.array[n*3]=base[n*3]+Math.sin(t*.22+n)*.12;pos.array[n*3+1]=base[n*3+1]+Math.sin(t*.18+n*1.7)*.18;}pos.needsUpdate=true;}});
             runeGroup.rotation.z+=dt*.08*speed;runeGroup.rotation.y+=dt*.025*speed;
             if(overlayEffect==='lightning'){
               if(now>lightningNext){makeBolt();lightningLight.position.x=random(-10,10);lightningLight.intensity=3.8*opacity;lightningOff=now+150;lightningNext=now+random(5000,11000);}
@@ -906,6 +964,7 @@
           if(flameInstances){flameInstances.geometry.dispose();flameMaterial.dispose();}
           if(emberTrailGeometry){emberTrailGeometry.dispose();emberTrails.material.dispose();}
           fogMeshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});
+          moonBeams.forEach(m=>{m.geometry.dispose();m.material.dispose();});
           renderer.dispose();
         },{once:true});
         effectLayer.dataset.renderer='threejs-webgl';
