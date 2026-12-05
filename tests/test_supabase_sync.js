@@ -32,10 +32,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-instanced-flames'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-instanced-flames'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-instanced-flames'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-instanced-flames'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-blood-rain-streaks'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-blood-rain-streaks'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-blood-rain-streaks'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-blood-rain-streaks'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-empty-labels'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
@@ -46,8 +46,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.doesNotMatch(appJs, /getContext\('2d'/);
-assert.ok(gamingHtml.includes('app.js?v=20261205-instanced-flames'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-instanced-flames'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-blood-rain-streaks'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-blood-rain-streaks'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -70,3 +70,10 @@ assert.match(appJs, /new THREE\.LineSegments/);
 assert.match(appJs, /emberTrailGeometry\.attributes\.position\.needsUpdate=true/);
 assert.match(appJs, /trailLength:random\(0\.22,0\.85\)/);
 assert.ok(effectCss.includes('effect-embers-rise'));
+
+assert.ok(appJs.includes("overlayEffect === 'blood-rain' ? random(0.72,1.42)"), 'Blood Rain particles should be large enough to render as streaks.');
+assert.ok(appJs.includes("uPointScale:{value:overlayEffect === 'blood-rain' ? 460"), 'Blood Rain should use elongated high-resolution rain sprites.');
+assert.ok(appJs.includes('float rainWidth = mix(0.035, 0.095, smoothstep(-0.5, 0.5, p.y));'), 'Blood Rain shader should taper each streak.');
+assert.ok(appJs.includes('float rainHead = exp(-pow(p.y - 0.29, 2.0) * 34.0)'), 'Blood Rain shader should shape a droplet head.');
+assert.ok(appJs.includes("particlePositions[k+1]-=p.fall*dt*speed*6.0"), 'Blood Rain should fall with a faster natural downward motion.');
+assert.ok(effectCss.includes('rgba(246,35,70,.72)'), 'Blood Rain CSS fallback should use layered crimson streaks.');
