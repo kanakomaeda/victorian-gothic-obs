@@ -1,6 +1,71 @@
 (() => {
   'use strict';
   const overlayPageScene = document.getElementById('overlay')?.dataset.scene === 'broadcast' ? 'broadcast' : 'gaming';
+
+  let activeMediaPlaylist = [];
+  let activeMediaIndex = 0;
+  let activeMediaSignature = '';
+  function startMediaItem(index) {
+    const panel = document.getElementById('mediaPlayerPanel');
+    const video = document.getElementById('mediaPlayerVideo');
+    const caption = document.getElementById('mediaPlayerCaption');
+    if (!panel || !video || !caption || !activeMediaPlaylist.length) return;
+    activeMediaIndex = (index + activeMediaPlaylist.length) % activeMediaPlaylist.length;
+    const item = activeMediaPlaylist[activeMediaIndex];
+    caption.textContent = item.title || 'MEDIA PLAYER';
+    if (video.dataset.mediaId === String(item.id || item.url)) {
+      video.play().catch(() => {});
+      return;
+    }
+    video.pause();
+    video.dataset.mediaId = String(item.id || item.url);
+    video.src = item.url;
+    video.muted = true;
+    video.load();
+    video.play().catch(() => {
+      caption.textContent = (item.title || 'MEDIA PLAYER') + ' · PLAYBACK BLOCKED';
+    });
+  }
+  function setMediaPlaylist(value) {
+    const list = Array.isArray(value) ? value.filter(item => {
+      if (!item || typeof item.url !== 'string') return false;
+      try { const url = new URL(item.url); return url.protocol === 'http:' || url.protocol === 'https:'; }
+      catch (_) { return false; }
+    }).slice(0, 50) : [];
+    const signature = JSON.stringify(list.map(item => [item.id || '', item.url]));
+    const panel = document.getElementById('mediaPlayerPanel');
+    const video = document.getElementById('mediaPlayerVideo');
+    if (!panel || !video || signature === activeMediaSignature) return;
+    activeMediaSignature = signature;
+    activeMediaPlaylist = list;
+    if (!list.length) {
+      panel.hidden = true;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.dataset.mediaId = '';
+      return;
+    }
+    panel.hidden = false;
+    startMediaItem(0);
+  }
+  const mediaVideo = document.getElementById('mediaPlayerVideo');
+  if (mediaVideo) {
+    mediaVideo.addEventListener('ended', () => {
+      if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
+    });
+    mediaVideo.addEventListener('error', () => {
+      const caption = document.getElementById('mediaPlayerCaption');
+      if (caption) caption.textContent = 'VIDEO UNAVAILABLE · CHECK THE FILE OR LINK';
+    });
+  }
+
+  const previewQuery = new URLSearchParams(window.location.search);
+  if (previewQuery.get('preview') === '1') {
+    try { setMediaPlaylist(JSON.parse(previewQuery.get('mediaPlaylist') || '[]')); }
+    catch (_) { setMediaPlaylist([]); }
+  }
+
   // Supabase-backed shared settings. The public overlay only reads; only the
   // designated owner can write through the authenticated Control Panel.
   if (window.supabase && typeof window.supabase.createClient === 'function' &&
@@ -49,6 +114,7 @@
       document.title = scene === 'broadcast'
         ? 'Victorian Gothic — Broadcast Studio'
         : 'Victorian Gothic — Gaming Scene';
+      setMediaPlaylist(settings.mediaPlaylist);
       const cameraColumn = document.querySelector('.camera-column');
       const statusPanel = document.querySelector('.status-panel');
       const tickerPanel = document.getElementById('ticker');

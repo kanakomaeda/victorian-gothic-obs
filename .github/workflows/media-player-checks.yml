@@ -1,0 +1,29 @@
+name: Media Player Source Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/victorian-gothic-media-player]
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check control-panel.js
+      - name: Run control-panel and overlay regression checks
+        run: |
+          node tests/test_supabase_sync.js
+          node tests/test_app_runtime.js

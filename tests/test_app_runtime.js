@@ -30,6 +30,8 @@ class MockElement {
     this.contentWindow = {};
     this.classList = new MockClassList();
     this.animationCalls = [];
+    this.eventListeners = {};
+    this.playCalls = 0;
     this.style = { setProperty(name, value) { this[name] = value; } };
   }
   animate(keyframes, options) {
@@ -37,6 +39,11 @@ class MockElement {
     return { cancel() {} };
   }
   getAnimations() { return this.animationCalls.map(() => ({ cancel() {} })); }
+  addEventListener(name, callback) { (this.eventListeners[name] ||= []).push(callback); }
+  play() { this.playCalls += 1; return Promise.resolve(); }
+  pause() { this.paused = true; }
+  load() { this.loadCalls = (this.loadCalls || 0) + 1; }
+  removeAttribute(name) { delete this[name]; }
   get textContent() { return this._textContent; }
   set textContent(value) {
     this._textContent = value;
@@ -56,7 +63,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
-    'effectLayer'
+    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerCaption'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
@@ -155,6 +162,14 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   env.setNow(360000000);
   env.intervals[0].callback();
   assert.equal(env.elements.clock.textContent, '100:00:00', 'elapsed timer supports streams longer than 99 hours');
+  const media = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([{id:'sample-1',title:'Sample loop',url:'https://media.example/video.mp4'}])));
+  assert.equal(media.elements.mediaPlayerPanel.hidden, false, 'media panel is shown when the preview playlist has a video');
+  assert.equal(media.elements.mediaPlayerVideo.src, 'https://media.example/video.mp4', 'the selected video URL is assigned to the player');
+  assert.equal(media.elements.mediaPlayerVideo.muted, true, 'autoplay starts muted for browser/OBS autoplay policies');
+  assert.equal(media.elements.mediaPlayerCaption.textContent, 'Sample loop', 'the media caption reflects the selected playlist item');
+  assert.equal(media.elements.mediaPlayerVideo.playCalls, 1, 'the first playlist item is started automatically');
+  media.elements.mediaPlayerVideo.eventListeners.ended[0]();
+  assert.equal(media.elements.mediaPlayerVideo.playCalls, 2, 'the ended handler advances and starts the next loop item');
   assert.ok(Number.parseFloat(env.elements.tickerTrack.style.animationDuration) > 0,
             'ticker duration is a positive value derived from segment width and configured pixel velocity');
   const slowEnv = createEnvironment('?tickerPixelsPerSecond=10');
