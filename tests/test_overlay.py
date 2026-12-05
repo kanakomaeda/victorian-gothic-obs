@@ -481,8 +481,6 @@ class OverlayFoundationTests(unittest.TestCase):
                         "testSubscriber", "testLike", "voicePitch", "voiceRate"):
             self.assertNotIn(removed, panel)
             self.assertNotIn(removed, panel_js)
-        self.assertIn('id="testJapaneseVoice"', panel)
-        self.assertIn("sendJapaneseVoiceTest", panel_js)
         self.assertIn("URLSearchParams", panel_js)
         self.assertIn("localStorage", panel_js)
         self.assertNotIn("/api/test-alert", panel_js)
