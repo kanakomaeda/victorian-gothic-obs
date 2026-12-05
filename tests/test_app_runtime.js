@@ -36,7 +36,7 @@ class MockElement {
     this.animationCalls.push({ keyframes, options });
     return { cancel() {} };
   }
-  getAnimations() { return this.animationCalls.map(() => ({ cancel() {} }));
+  getAnimations() { return this.animationCalls.map(() => ({ cancel() {} })); }
   }
   get textContent() { return this._textContent; }
   set textContent(value) {
