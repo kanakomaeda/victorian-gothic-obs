@@ -123,7 +123,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   };
   const context = {
     document, window, URL, URLSearchParams, Image: ImageClass,
-    Math, Date: MockDate, Number, String, Array, Object, Set, RegExp
+    Math, Date: MockDate, performance: { now: () => now }, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
   return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, parentWindow, setNow(value) { now = value; } };
