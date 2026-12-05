@@ -954,13 +954,69 @@
           }
         }
 
-        // Volumetric moonlight: layered, shader-lit 3D shafts rather than flat wedges.
+        // Photorealistic moon: cratered canvas albedo/bump texture, soft lunar glow,
+        // and a broken, rippling reflection beneath it.
         const moonBeams=[];
         if (overlayEffect === 'moonlight') {
-          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.42,48,32),
-            new THREE.MeshStandardMaterial({color:0xe5ebff,emissive:0x829bd0,emissiveIntensity:1.35,roughness:.82,metalness:0}));
+          const moonCanvas=document.createElement('canvas');
+          moonCanvas.width=moonCanvas.height=1024;
+          const moonCtx=moonCanvas.getContext('2d');
+          const lunarBase=moonCtx.createRadialGradient(390,330,90,512,512,520);
+          lunarBase.addColorStop(0,'#e9edf5');lunarBase.addColorStop(.62,'#aeb9ca');lunarBase.addColorStop(1,'#30394a');
+          moonCtx.fillStyle=lunarBase;moonCtx.fillRect(0,0,1024,1024);
+          let craterSeed=7319;
+          const craterRandom=()=>{craterSeed=(craterSeed*16807)%2147483647;return (craterSeed-1)/2147483646;};
+          for(let i=0;i<260;i++){
+            const x=craterRandom()*1024,y=craterRandom()*1024,r=3+Math.pow(craterRandom(),2)*48;
+            const shade=moonCtx.createRadialGradient(x-r*.22,y-r*.28,r*.08,x,y,r);
+            shade.addColorStop(0,'rgba(248,250,255,.42)');shade.addColorStop(.42,'rgba(104,116,137,.18)');
+            shade.addColorStop(.78,'rgba(35,44,60,.30)');shade.addColorStop(1,'rgba(225,232,245,.12)');
+            moonCtx.fillStyle=shade;moonCtx.beginPath();moonCtx.arc(x,y,r,0,Math.PI*2);moonCtx.fill();
+            moonCtx.strokeStyle='rgba(242,246,255,.16)';moonCtx.lineWidth=Math.max(1,r*.045);
+            moonCtx.beginPath();moonCtx.arc(x-r*.08,y-r*.08,r*.82,Math.PI*1.08,Math.PI*1.88);moonCtx.stroke();
+          }
+          const lunarTexture=new THREE.CanvasTexture(moonCanvas);
+          lunarTexture.colorSpace=THREE.SRGBColorSpace;
+          lunarTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+          const moon=new THREE.Mesh(new THREE.SphereGeometry(1.48,96,64),
+            new THREE.MeshStandardMaterial({map:lunarTexture,bumpMap:lunarTexture,bumpScale:.075,
+              color:0xdce5f5,emissive:0x53688f,emissiveIntensity:.22,roughness:.96,metalness:0}));
           moon.position.set(15,9,-7);scene3D.add(moon);
-          const halo=new THREE.PointLight(0xa9c1ff,4.2,52);halo.position.copy(moon.position);scene3D.add(halo);
+          const halo=new THREE.PointLight(0xa9c1ff,2.1,44);halo.position.copy(moon.position);scene3D.add(halo);
+          const lunarRim=new THREE.PointLight(0x829bc8,.75,18);lunarRim.position.set(13.8,9.5,-5);scene3D.add(lunarRim);
+          const reflectionVertex=`
+            varying vec2 vUv;
+            void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
+          `;
+          const reflectionFragment=`
+            uniform float uTime;
+            uniform float uOpacity;
+            varying vec2 vUv;
+            void main(){
+              float y=vUv.y;
+              float x=vUv.x-.5;
+              float rippleA=sin(y*118.0+uTime*.72+x*19.0);
+              float rippleB=sin(y*247.0-uTime*.48+x*37.0);
+              float rippleC=sin(y*53.0+uTime*.31+x*11.0);
+              float broken=smoothstep(.12,.48,.5+.5*rippleA)*smoothstep(.08,.42,.5+.5*rippleB);
+              float shimmer=.58+.42*(.5+.5*rippleC);
+              float center=exp(-pow(abs(x)*8.5,1.55));
+              float vertical=smoothstep(0.0,.12,y)*(1.0-smoothstep(.72,1.0,y));
+              float taper=mix(.48,1.0,y);
+              float streak=pow(max(0.0,center*broken),1.35);
+              float alpha=streak*vertical*taper*shimmer*.48*uOpacity;
+              vec3 silver=mix(vec3(.24,.34,.52),vec3(.82,.88,1.0),.55+.45*shimmer);
+              gl_FragColor=vec4(silver,alpha);
+            }
+          `;
+          const reflectionMaterial=new THREE.ShaderMaterial({
+            uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity}},
+            vertexShader:reflectionVertex,fragmentShader:reflectionFragment,
+            transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending
+          });
+          const reflection=new THREE.Mesh(new THREE.PlaneGeometry(13.5,8.8,1,1),reflectionMaterial);
+          reflection.position.set(15,-5.9,-6.4);
+          scene3D.add(reflection);moonBeams.push(reflection);
           const beamVertex=`
             varying vec2 vUv;
             void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
