@@ -296,7 +296,7 @@
     overlayRoot.classList.remove('brand-reveal');
     if (!enabled || !document.querySelector('.brand-intro')) return;
     // Use a CSS class for the reveal instead of the Web Animations API.
-    // OBS Browser Source has shown inconsistent WAAPI behavior for this logo.
+    // The CSS class path is more reliable in OBS Browser Source for this logo.
     void overlayRoot.offsetWidth;
     brandIntroStartedAt = performance.now();
     overlayRoot.classList.add('brand-intro-running');
