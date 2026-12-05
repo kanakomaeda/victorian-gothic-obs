@@ -105,7 +105,8 @@ assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-runnin
 assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
 assert.ok(appJs.includes("}, 4000);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
-assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
+assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
+assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
 
