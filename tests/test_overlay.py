@@ -269,7 +269,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("brand-intro-running .brand-intro-bats", css)
         self.assertIn("brand-intro-running .brand-intro-smoke", css)
         self.assertEqual(html.count("<i></i>"), 10)
-        self.assertIn("20261205-3d-bats-thick-smoke", html)
+        self.assertIn("20261205-ghiel-loop-moonlight", html)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -510,7 +510,7 @@ class OverlayFoundationTests(unittest.TestCase):
             "lroc_color_2k.jpg",
             "ldem_3_8bit.jpg",
             "const reflectionFragment=",
-            "float waveCoord=y*82.0+drift",
+            "float waveCoord=y*54.0+drift",
             "float broken=smoothstep(.68,.94,grain)",
             "new THREE.PlaneGeometry(4.8,7.8,1,1)",
             "reflection.position.set(13.6,-2.35,-7.4)",
