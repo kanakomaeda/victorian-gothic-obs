@@ -49,6 +49,10 @@
         <section class="camera-frame panel" id="cameraFrame">
           <div class="camera-inner"><span class="camera-label">LIVE FROM SAPPHIRE 1</span></div>
         </section>
+        <section class="media-player panel" id="mediaPlayerPanel" hidden aria-label="Media player">
+          <video id="mediaPlayerVideo" autoplay muted playsinline controls preload="metadata"></video>
+          <div class="media-player-caption" id="mediaPlayerCaption">MEDIA PLAYER</div>
+        </section>
         <section class="status-panel panel">
           <span class="status-dot"></span><span>ON AIR</span>
           <span class="status-divider">✦</span><time id="clock" aria-label="Elapsed livestream time">00:00:00</time>
@@ -66,7 +70,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261205-voice-removed-v1"></script>
+  <script src="./app.js?v=20261206-media-player-v1"></script>
   <script src="./news.js?v=20261205-gazette-speed"></script>
 </body>
 </html>
