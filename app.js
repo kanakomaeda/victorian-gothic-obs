@@ -560,7 +560,79 @@
         });
         const particles = new THREE.Points(particleGeometry,particleMaterial);
         particles.frustumCulled = false;
+        particles.visible = overlayEffect !== 'blood-rain';
         scene3D.add(particles);
+
+        // Blood Rain uses separate translucent 3D droplet meshes, not bright point-sprite lines.
+        let rainInstances = null;
+        let rainMaterial = null;
+        const rainDrops = [];
+        if (overlayEffect === 'blood-rain') {
+          const rainCount = Math.round(250 * (0.55 + intensity));
+          const rainGeometry = new THREE.PlaneGeometry(1, 1, 1, 1);
+          rainMaterial = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uOpacity: { value: opacity } },
+            vertexShader: `
+              varying vec2 vUv;
+              varying float vSeed;
+              void main() {
+                vUv = uv;
+                vec4 origin = instanceMatrix[3];
+                vSeed = fract(sin(dot(origin.xyz, vec3(12.9898,78.233,37.719))) * 43758.5453);
+                vec4 worldPosition = modelMatrix * instanceMatrix * vec4(position, 1.0);
+                gl_Position = projectionMatrix * viewMatrix * worldPosition;
+              }
+            `,
+            fragmentShader: `
+              uniform float uTime;
+              uniform float uOpacity;
+              varying vec2 vUv;
+              varying float vSeed;
+              void main() {
+                float y = clamp(vUv.y, 0.0, 1.0);
+                float sway = sin(y * 10.0 + uTime * 1.35 + vSeed * 6.2831) * 0.012;
+                float side = abs(vUv.x - 0.5 - sway);
+                float width = mix(0.17, 0.095, smoothstep(0.0, 1.0, y));
+                float body = 1.0 - smoothstep(width, width + 0.065, side);
+                float ends = smoothstep(0.015, 0.12, y) * (1.0 - smoothstep(0.84, 1.0, y));
+                float roundedHead = exp(-pow((y - 0.105) * 11.0, 2.0)) *
+                  (1.0 - smoothstep(0.10, 0.25, side));
+                float silhouette = max(body * ends, roundedHead * 0.72);
+                float edgeShade = smoothstep(width + 0.025, width - 0.035, side);
+                vec3 deepCrimson = vec3(0.105, 0.003, 0.018);
+                vec3 mutedBlood = vec3(0.39, 0.012, 0.052);
+                vec3 color = mix(deepCrimson, mutedBlood, 0.32 + 0.28 * (1.0 - y) + vSeed * 0.12);
+                color *= 0.72 + edgeShade * 0.28;
+                float alpha = silhouette * (0.26 + vSeed * 0.16) * uOpacity;
+                if (alpha < 0.012) discard;
+                gl_FragColor = vec4(color, alpha);
+              }
+            `,
+            transparent: true, depthWrite: false, side: THREE.DoubleSide,
+            blending: THREE.NormalBlending
+          });
+          rainInstances = new THREE.InstancedMesh(rainGeometry, rainMaterial, rainCount);
+          rainInstances.frustumCulled = false;
+          const rainDummy = new THREE.Object3D();
+          for (let i = 0; i < rainCount; i++) {
+            const drop = {
+              x: random(-world.width / 2, world.width / 2),
+              y: random(-world.height / 2, world.height / 2),
+              z: random(-18, 10),
+              fall: random(7.5, 13.5), wind: random(-0.42, -0.08),
+              width: random(0.18, 0.42), length: random(0.85, 2.0),
+              tilt: random(-0.10, -0.035), seed: random(0, 6.28)
+            };
+            rainDrops.push(drop);
+            rainDummy.position.set(drop.x, drop.y, drop.z);
+            rainDummy.rotation.set(0, 0, drop.tilt);
+            rainDummy.scale.set(drop.width, drop.length, 1);
+            rainDummy.updateMatrix();
+            rainInstances.setMatrixAt(i, rainDummy.matrix);
+          }
+          rainInstances.instanceMatrix.needsUpdate = true;
+          scene3D.add(rainInstances);
+        }
 
         // Embers are rendered as tapered, animated flame meshes rather than enlarged point sprites.
         let flameInstances = null;
@@ -767,6 +839,26 @@
               if(particlePositions[k]<-world.width/2)particlePositions[k]=world.width/2;
             }
             particleGeometry.attributes.position.needsUpdate=true;
+            if (rainInstances && rainMaterial) {
+              const rainDummy = new THREE.Object3D();
+              rainMaterial.uniforms.uTime.value = t;
+              for (let i = 0; i < rainDrops.length; i++) {
+                const drop = rainDrops[i];
+                drop.y -= drop.fall * dt * speed;
+                drop.x += drop.wind * dt * speed;
+                if (drop.y < -world.height / 2 - drop.length) {
+                  drop.y = world.height / 2 + drop.length * 0.5;
+                  drop.x = random(-world.width / 2, world.width / 2);
+                }
+                if (drop.x < -world.width / 2 - 1) drop.x = world.width / 2 + 1;
+                rainDummy.position.set(drop.x, drop.y, drop.z);
+                rainDummy.rotation.set(0, 0, drop.tilt + Math.sin(t * 0.65 + drop.seed) * 0.012);
+                rainDummy.scale.set(drop.width, drop.length, 1);
+                rainDummy.updateMatrix();
+                rainInstances.setMatrixAt(i, rainDummy.matrix);
+              }
+              rainInstances.instanceMatrix.needsUpdate = true;
+            }
             if (flameInstances && flameMaterial) {
               flameMaterial.uniforms.uTime.value = t;
               const dummy = new THREE.Object3D();
@@ -810,6 +902,7 @@
         window.addEventListener('pagehide',()=>{
           disposed=true;cancelAnimationFrame(animationId);window.removeEventListener('resize',onResize);
           particleGeometry.dispose();particleMaterial.dispose();
+          if(rainInstances){rainInstances.geometry.dispose();rainMaterial.dispose();}
           if(flameInstances){flameInstances.geometry.dispose();flameMaterial.dispose();}
           if(emberTrailGeometry){emberTrailGeometry.dispose();emberTrails.material.dispose();}
           fogMeshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});
