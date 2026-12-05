@@ -59,6 +59,12 @@
     });
   }
 
+  const previewQuery = new URLSearchParams(window.location.search);
+  if (previewQuery.get('preview') === '1') {
+    try { setMediaPlaylist(JSON.parse(previewQuery.get('mediaPlaylist') || '[]')); }
+    catch (_) { setMediaPlaylist([]); }
+  }
+
   // Supabase-backed shared settings. The public overlay only reads; only the
   // designated owner can write through the authenticated Control Panel.
   if (window.supabase && typeof window.supabase.createClient === 'function' &&
