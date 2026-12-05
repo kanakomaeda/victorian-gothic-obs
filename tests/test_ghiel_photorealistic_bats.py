@@ -32,6 +32,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn("brand-loop-running", script)
+        self.assertIn("animation-play-state: running", script)
         self.assertIn("animation-iteration-count: infinite", script)
         self.assertIn("playBrandIntro(root, true, useGhielLogo)", app)
         self.assertIn("if (loop) overlayRoot.classList.add('brand-loop-running')", app)
