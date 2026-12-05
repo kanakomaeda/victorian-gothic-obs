@@ -62,7 +62,7 @@ assert.match(appJs, /gl_PointSize = clamp\(aSize \* uPointScale \/ max\(1\.0, -m
 assert.ok(effectCss.includes('drop-shadow(0 0 18px rgba(255,130,58,.72))'));
 
 assert.match(appJs, /uniform float uEmber;/);
-assert.match(appJs, /float flameWidth = mix(0.34, 0.012, pow(height01, 0.78));\s+float flameBody = 1.0 - smoothstep/);
+assert.ok(appJs.includes('float flameWidth = mix(0.34, 0.012, pow(height01, 0.78));\n              float flameBody = 1.0 - smoothstep'));
 assert.match(appJs, /new THREE\.LineSegments/);
 assert.match(appJs, /emberTrailGeometry\.attributes\.position\.needsUpdate=true/);
 assert.match(appJs, /trailLength:random\(0\.22,0\.85\)/);
