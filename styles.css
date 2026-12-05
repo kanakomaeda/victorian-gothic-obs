@@ -734,29 +734,20 @@ body {
    the operating system requests reduced motion; other page motion remains respected. */
 
 
-/* GHIEL logo remains visible after its reveal while bats and smoke loop continuously. */
+/* After the one-time smoke intro, keep the bat layer visible and animated
+   while removing the smoke layer completely. */
 .brand-loop-running .brand-intro { opacity:1; visibility:visible; }
-.brand-loop-running .brand-intro-bats { animation:ghiel-smoke-atmosphere 10s ease-in-out infinite; }
-.brand-loop-running .brand-intro-smoke { animation:ghiel-smoke-atmosphere 10s ease-in-out infinite; }
-.brand-loop-running .brand-intro-smoke i { animation:ghiel-smoke-billow 10s ease-in-out infinite; }
-.brand-loop-running .brand-intro-smoke i::before { animation:ghiel-smoke-curl 8.5s ease-in-out infinite; }
-.brand-loop-running .brand-intro-smoke i::after { animation:ghiel-smoke-curl 9.5s ease-in-out reverse infinite; }
-.brand-loop-running .brand-intro-smoke i:nth-child(1) { animation-delay:-1.1s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(2) { animation-delay:-3.4s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(3) { animation-delay:-5.2s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(4) { animation-delay:-2.6s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(5) { animation-delay:-6.8s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(6) { animation-delay:-4.1s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(7) { animation-delay:-7.3s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(8) { animation-delay:-2.0s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(9) { animation-delay:-5.8s; }
-.brand-loop-running .brand-intro-smoke i:nth-child(10) { animation-delay:-3.0s; }
+.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }
+.brand-loop-running .brand-intro-smoke {
+  display:none !important;
+  visibility:hidden !important;
+  animation:none !important;
+}
 @media(prefers-reduced-motion:reduce) {
-  .brand-loop-running .brand-intro,.brand-loop-running .brand-intro-bats,
-  .brand-loop-running .brand-intro-smoke,.brand-loop-running .brand-intro-smoke i,
-  .brand-loop-running .brand-intro-smoke i::before,.brand-loop-running .brand-intro-smoke i::after {
+  .brand-loop-running .brand-intro,.brand-loop-running .brand-intro-bats {
     animation:none !important;
   }
+  .brand-loop-running .brand-intro-smoke { display:none !important; }
 }
 
 .effect-layer[data-effect="moonlight"] .webgl-effect-canvas { mix-blend-mode:normal !important; opacity:.72 !important; }

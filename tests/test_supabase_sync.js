@@ -39,8 +39,8 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-visible-delay-v2'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-visible-delay-v2'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-smoke-once-bats-loop-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-smoke-once-bats-loop-v1'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
@@ -110,6 +110,10 @@ assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
 assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('.brand-loop-running .brand-intro-smoke {'));
+assert.ok(effectCss.includes('display:none !important;'));
+assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
+assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
 
 assert.ok(gamingHtml.includes('assets/images/ghiel-logo.png'));
