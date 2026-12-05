@@ -1140,7 +1140,7 @@
               emberTrailGeometry.attributes.position.needsUpdate=true;
             }
             fogMeshes.forEach((mesh,i)=>{mesh.material.uniforms.uTime.value=t*(.55+i*.08);mesh.position.x=Math.sin(t*.08+i*1.7)*1.6;});
-            moonBeams.forEach((beam,i)=>{if(beam.material.uniforms&&beam.material.uniforms.uTime){beam.material.uniforms.uTime.value=t*(.18+i*.025);beam.material.uniforms.uOpacity.value=opacity*intensity*(.72+.18*Math.sin(t*.42+i));}else if(beam.userData.isMoonDust){const pos=beam.geometry.attributes.position;const base=beam.userData.basePositions;for(let n=0;n<pos.count;n++){pos.array[n*3]=base[n*3]+Math.sin(t*.22+n)*.12;pos.array[n*3+1]=base[n*3+1]+Math.sin(t*.18+n*1.7)*.18;}pos.needsUpdate=true;}});
+            moonBeams.forEach((beam,i)=>{if(beam.material.uniforms&&beam.material.uniforms.uTime){beam.material.uniforms.uTime.value=t*(.18+i*.025);beam.material.uniforms.uOpacity.value=opacity*intensity*(.42+.035*Math.sin(t*.24+i));}});
             runeGroup.rotation.z+=dt*.08*speed;runeGroup.rotation.y+=dt*.025*speed;
             if(overlayEffect==='lightning'){
               if(now>lightningNext){makeBolt();lightningLight.position.x=random(-10,10);lightningLight.intensity=3.8*opacity;lightningOff=now+150;lightningNext=now+random(5000,11000);}
