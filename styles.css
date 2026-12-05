@@ -608,12 +608,15 @@ body {
   overflow: hidden;
   isolation: isolate;
   contain: strict;
-  opacity: 1 !important;
-  mix-blend-mode: normal !important;
+  opacity: calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * 1.3) !important;
+  mix-blend-mode: screen !important;
   background: transparent !important;
 }
+/* Keep the original per-preset CSS artwork active beneath the WebGL layer.
+   It is the reliable fallback when a preset's 3D treatment is subtle or WebGL
+   cannot initialize (for example, a blocked CDN or disabled GPU acceleration). */
 .effect-layer.depth-engine::before,
-.effect-layer.depth-engine::after { content: none !important; display: none !important; }
+.effect-layer.depth-engine::after { content: ""; display: block; }
 .webgl-effect-canvas {
   position: absolute;
   inset: 0;
