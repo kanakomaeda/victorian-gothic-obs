@@ -943,7 +943,7 @@
           }
         `;
         const fogMeshes=[];
-        if (overlayEffect === 'mist' || overlayEffect === 'moonlight' || overlayEffect === 'cinematic') {
+        if (overlayEffect === 'mist' || overlayEffect === 'cinematic') {
           for(let i=0;i<5;i++){
             const material=new THREE.ShaderMaterial({
               uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity},uScale:{value:0.65+i*.22},uTint:{value:new THREE.Color(i%2?0x9da8ba:0xc0c9d9)}},
