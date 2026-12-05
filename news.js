@@ -115,7 +115,7 @@
     // velocity. Longer RSS results therefore take proportionally longer.
     const firstSegment = ticker.children[0];
     if (!firstSegment) return;
-    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 10, 1, 12);
+    const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 60, 10, 120);
     const segmentWidth = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
     if (segmentWidth > 0) {
       ticker.style.animationDuration = Math.max(1, segmentWidth / pixelsPerSecond) + 's';
