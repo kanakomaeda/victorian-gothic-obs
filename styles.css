@@ -730,13 +730,8 @@ body {
   100%{opacity:0;transform:translate3d(-8px,-88px,0) rotate(48deg) scale(1.5);filter:blur(30px)}
 }
 @keyframes ghiel-brand-zoom-in { 0%{opacity:0;transform:scale(.18);filter:blur(5px)} 68%{opacity:1;transform:scale(1.12);filter:blur(0)} 100%{opacity:1;transform:scale(1);filter:blur(0)} }
-@media(prefers-reduced-motion:reduce) {
-  .brand-intro-running .brand-intro,.brand-intro-running .brand-intro-bats,
-  .brand-intro-running .brand-intro-bats span,.brand-intro-running .brand-intro-smoke,
-  .brand-intro-running .brand-intro-smoke i,.brand-intro-running .brand-intro-smoke i::before,.brand-intro-running .brand-intro-smoke i::after,.brand-reveal .brand-logo,.brand-reveal .brand-text { animation:none !important; }
-  .brand-intro-running .brand-intro { display:none; }
-  .brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:1; transform:none; }
-}
+/* The requested GHIEL intro must retain its four-second reveal delay even when
+   the operating system requests reduced motion; other page motion remains respected. */
 
 
 /* GHIEL logo remains visible after its reveal while bats and smoke loop continuously. */
