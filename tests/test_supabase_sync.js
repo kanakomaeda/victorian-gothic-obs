@@ -71,7 +71,7 @@ assert.ok(!panelHtml.includes('Japanese Voice'));
 assert.ok(!panelJs.includes('Japanese Voice'));
 assert.ok(!appJs.includes('SpeechSynthesisUtterance'));
 
-console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
+console.log('Control-panel authentication, settings sync, cache-busting, and all effect preset checks passed.');
 
 assert.ok(appJs.includes("particles.visible = overlayEffect !== 'blood-rain';"), 'Blood Rain should not render the old point sprites.');
 assert.match(appJs, /overlayEffect === 'embers' \? random\(0\.18,0\.42\)/);
@@ -156,8 +156,16 @@ assert.ok(gamingHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-
 assert.match(panelHtml, /id="mediaFiles"/);
 assert.match(panelHtml, /id="mediaLink"/);
 assert.match(panelHtml, /id="mediaPlaylist"/);
-assert.match(panelJs, /overlay-media/);
-assert.match(panelJs, /MAX_VIDEO_BYTES = 50 \* 1024 \* 1024/);
+assert.match(panelHtml, /id="githubTokenInput"/);
+assert.match(panelHtml, /id="saveGithubToken"/);
+assert.match(panelJs, /GITHUB_REPO = 'vampiric-media-library'/);
+assert.match(panelJs, /GITHUB_PAGES_BASE/);
+assert.match(panelJs, /api\.github\.com\/repos/);
+assert.match(panelJs, /Authorization: 'Bearer ' \+ githubToken/);
+assert.match(panelJs, /method: 'PUT'/);
+assert.match(panelJs, /method: 'DELETE'/);
+assert.match(panelJs, /encodeBytesBase64/);
+assert.match(panelJs, /MAX_VIDEO_BYTES = 25 \* 1024 \* 1024/);
 assert.match(panelJs, /mediaPlaylist\.push/);
 assert.match(panelJs, /moveMedia/);
 assert.match(panelJs, /removeMedia/);
