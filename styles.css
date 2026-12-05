@@ -763,3 +763,5 @@ body {
     animation:none !important;
   }
 }
+
+.effect-layer[data-effect="moonlight"] .webgl-effect-canvas { mix-blend-mode:normal !important; opacity:.72 !important; }
