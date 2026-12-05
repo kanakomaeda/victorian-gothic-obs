@@ -426,6 +426,6 @@ console.log('Overlay app runtime smoke tests passed.');
   const env = createEnvironment('?brand=GHIEL');
   assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), true,
                'the Top Brand intro starts when a brand is configured');
-  assert.ok(env.timers.some(timer => timer.delay === 4000),
-            'bats and smoke run for exactly four seconds before the wordmark reveal');
+  assert.ok(env.timers.some(timer => timer.delay === 4500),
+            'the visible bats and smoke lead-in lasts at least four seconds before the wordmark reveal');
 }
