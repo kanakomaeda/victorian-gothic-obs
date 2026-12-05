@@ -461,5 +461,29 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("/api/test-alert", panel_js)
 
 
+    def test_gazette_speed_control_is_shared_by_panel_cloud_overlay_and_rss(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        news = (ROOT / "news.js").read_text(encoding="utf-8")
+        for marker in ('id="tickerPixelsPerSecond"', 'min="10"', 'max="120"', 'value="60"'):
+            self.assertIn(marker, panel)
+        self.assertIn("tickerPixelsPerSecond:60", panel_js)
+        self.assertIn("p.set('tickerPixelsPerSecond', d.tickerPixelsPerSecond)", panel_js)
+        self.assertIn("set('tickerPixelsPerSecond', settings.tickerPixelsPerSecond ?? 60)", app)
+        self.assertIn("boundedNumber('tickerPixelsPerSecond', 60, 10, 120)", news)
+
+    def test_readme_and_tracker_match_current_deployed_features(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        tracker = (ROOT / "docs/UNRESOLVED.md").read_text(encoding="utf-8")
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        self.assertIn("60 px/sec", readme)
+        self.assertIn("10–120 px/sec", readme)
+        for stale in ("chat=off", "chatWidth", "YouTube Live Chat", "Philippine time"):
+            self.assertNotIn(stale, readme)
+        self.assertNotIn("GitHub Pages is currently disabled", tracker)
+        self.assertNotIn("browser-local save", tracker)
+        self.assertNotIn("\\n", panel)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
