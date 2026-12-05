@@ -27,6 +27,17 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn("brand-photo-bat", script)
         self.assertIn("3.85s", script)
 
+    def test_ghiel_bats_have_a_continuous_loop_after_the_intro(self):
+        script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("brand-loop-running", script)
+        self.assertIn("animation-iteration-count: infinite", script)
+        self.assertIn("playBrandIntro(root, true, useGhielLogo)", app)
+        self.assertIn("if (loop) overlayRoot.classList.add('brand-loop-running')", app)
+        self.assertIn("brand-loop-running .brand-intro-smoke i { animation:ghiel-smoke-billow 10s ease-in-out infinite; }", css)
+        self.assertIn("brand-loop-running .brand-photo-bat", script)
+
 
 if __name__ == "__main__":
     unittest.main()
