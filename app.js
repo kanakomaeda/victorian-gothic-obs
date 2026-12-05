@@ -57,7 +57,23 @@
       root.style.setProperty('--camera-width', Math.max(220, Math.min(520, Number(settings.cameraWidth) || 330)) + 'px');
       root.style.setProperty('--camera-height', Math.max(120, Math.min(520, Number(settings.cameraHeight) || 270)) + 'px');
       const tickerTrack = document.getElementById('tickerTrack');
-      if (tickerTrack && settings.tickerMessage) tickerTrack.textContent = String(settings.tickerMessage).trim().slice(0, 1000);
+      if (tickerTrack) {
+        const message = String(settings.tickerMessage || '').trim().slice(0,1000);
+        if (message) {
+          tickerTrack.replaceChildren();
+          for (let index=0; index<2; index++) {
+            const segment = document.createElement('span');
+            segment.textContent = message;
+            tickerTrack.append(segment);
+          }
+        }
+        const firstSegment = tickerTrack.children[0];
+        const pixelsPerSecond = Math.max(10,Math.min(120,Number(settings.tickerPixelsPerSecond ?? 60)));
+        if (firstSegment) {
+          const width = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
+          if (width > 0) tickerTrack.style.animationDuration = Math.max(1,width/pixelsPerSecond) + 's';
+        }
+      }
       const effectLayer = document.getElementById('effectLayer');
       if (effectLayer) {
         const allowed = ['none','mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic'];
@@ -66,7 +82,12 @@
         effectLayer.dataset.effect = effect;
         effectLayer.style.setProperty('--effect-intensity', String(Math.max(0,Math.min(100,Number(settings.effectIntensity ?? 65)))/100));
         effectLayer.style.setProperty('--effect-opacity', String(Math.max(0,Math.min(100,Number(settings.effectOpacity ?? 70)))/100));
-        effectLayer.style.setProperty('--effect-speed', String(Math.max(25,Math.min(300,Number(settings.effectSpeed ?? 100)))/100));
+        const liveSpeed = Math.max(25,Math.min(300,Number(settings.effectSpeed ?? 100)))/100;
+        effectLayer.style.setProperty('--effect-speed', String(liveSpeed));
+        const effectDurations = {mist:[32,24],embers:[16,16],'blood-rain':[2.7,2.7],moonlight:[12,12],'arcane-runes':[48,6],lightning:[7,7],glitch:[4,5],snow:[18,18],cinematic:[9,9]};
+        const duration = effectDurations[effect] || [16,16];
+        effectLayer.style.setProperty('--effect-duration',(duration[0]/liveSpeed)+'s');
+        effectLayer.style.setProperty('--effect-secondary-duration',(duration[1]/liveSpeed)+'s');
         if (oldEffect !== effect) {
           // A running WebGL scene is initialized for its original preset.
           // Switch the live preset immediately using the built-in CSS fallback;
