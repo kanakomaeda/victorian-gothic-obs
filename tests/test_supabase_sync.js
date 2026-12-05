@@ -58,7 +58,7 @@ console.log('Supabase control-panel, realtime sync, cache-busting, and all effec
 
 assert.match(appJs, /uPointScale:\{value:overlayEffect === 'embers' \? 42 : 34\}/);
 assert.match(appJs, /overlayEffect === 'embers' \? random\(0\.18,0\.42\)/);
-assert.match(appJs, /gl_PointSize = clamp\(aSize \* uPointScale \/ max\(1\.0, -mv\.z\), 1\.0, 58\.0\)/);
+assert.match(appJs, /gl_PointSize = clamp\(aSize \* uPointScale \/ max\(1\.0, -mv\.z\), 2\.0, 108\.0\)/);
 assert.ok(effectCss.includes('drop-shadow(0 0 18px rgba(255,130,58,.72))'));
 
 assert.match(appJs, /uniform float uEmber;/);
