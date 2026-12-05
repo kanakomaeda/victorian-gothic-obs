@@ -627,3 +627,25 @@ body {
   background: transparent;
   transform: translateZ(0);
 }
+
+/* Floating Embers realism pass: varied flame-like streaks and warm atmospheric glow. */
+.effect-layer[data-effect="embers"]::before {
+  background-image:
+    radial-gradient(ellipse 2px 8px at 18px 24px,rgba(255,246,196,.98) 0 24%,rgba(255,132,53,.88) 48%,transparent 100%),
+    radial-gradient(ellipse 3px 11px at 72px 91px,rgba(255,218,145,.96) 0 20%,rgba(255,94,34,.78) 50%,transparent 100%),
+    radial-gradient(ellipse 2px 6px at 44px 58px,rgba(255,238,177,.94) 0 24%,rgba(255,117,42,.72) 55%,transparent 100%),
+    radial-gradient(ellipse 4px 13px at 128px 42px,rgba(255,183,99,.9) 0 18%,rgba(205,47,24,.66) 52%,transparent 100%),
+    radial-gradient(ellipse 2px 5px at 22px 110px,rgba(255,248,209,.98),rgba(255,104,38,.72) 58%,transparent 100%);
+  background-size:173px 211px,257px 293px,119px 167px,331px 347px,91px 137px;
+  background-position:18px 20px,83px 71px,42px 12px,120px 93px,7px 48px;
+  filter:blur(.35px) drop-shadow(0 0 5px rgba(255,111,49,.9)) drop-shadow(0 0 13px rgba(255,66,25,.42));
+  animation:effect-embers-rise var(--effect-duration,16s) linear infinite;
+}
+.effect-layer[data-effect="embers"]::after {
+  background:
+    radial-gradient(ellipse at 12% 100%,rgba(255,91,32,.24),transparent 44%),
+    radial-gradient(ellipse at 55% 105%,rgba(190,31,20,.2),transparent 52%),
+    radial-gradient(ellipse at 92% 100%,rgba(255,125,42,.2),transparent 40%),
+    repeating-linear-gradient(78deg,transparent 0 170px,rgba(255,126,54,.12) 171px 172px,transparent 174px 281px);
+  filter:blur(26px);
+}
