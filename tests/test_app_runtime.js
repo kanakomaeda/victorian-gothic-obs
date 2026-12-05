@@ -29,8 +29,14 @@ class MockElement {
     this.children = [];
     this.contentWindow = {};
     this.classList = new MockClassList();
+    this.animationCalls = [];
     this.style = { setProperty(name, value) { this[name] = value; } };
   }
+  animate(keyframes, options) {
+    this.animationCalls.push({ keyframes, options });
+    return { cancel() {} };
+  }
+  getAnimations() { return this.animationCalls.map(() => ({ cancel() {} })); }
   get textContent() { return this._textContent; }
   set textContent(value) {
     this._textContent = value;
@@ -303,6 +309,27 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   }
 }
 
+
+{
+  const env = createEnvironment('?brand=GHIEL');
+  const logo = env.selectors['.brand-logo'];
+  assert.equal(logo.hidden, false, 'GHIEL logo is visible for the GHIEL brand');
+  assert.equal(env.selectors['.brand-text'].hidden, true, 'GHIEL uses the logo rather than text fallback');
+  assert.equal(env.timers.length, 1, 'GHIEL intro is scheduled once');
+  assert.equal(env.timers[0].delay, 4000, 'GHIEL logo reveal follows the four-second bats and smoke intro');
+  env.timers[0].callback();
+  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), true,
+               'GHIEL bats and smoke enter their continuous loop after the intro');
+  assert.equal(logo.animationCalls.length, 1, 'GHIEL logo receives an explicit Web Animations API reveal');
+  assert.equal(logo.animationCalls[0].options.duration, 1150);
+  assert.equal(logo.animationCalls[0].options.fill, 'both');
+  assert.equal(logo.animationCalls[0].keyframes[0].transform, 'scale(.18)',
+               'GHIEL starts small for a visible zoom-in');
+  assert.equal(logo.animationCalls[0].keyframes[1].transform, 'scale(1.12)',
+               'GHIEL grows slightly past its final size');
+  assert.equal(logo.animationCalls[0].keyframes[2].transform, 'scale(1)',
+               'GHIEL settles at normal size');
+}
 
 {
   const env = createEnvironment(
