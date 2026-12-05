@@ -309,7 +309,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     '&gameLabel=%3Cimg%3EGame' +
     '&cameraLabel=' + 'C'.repeat(60)
   );
-  assert.equal(env.selectors['.brand'].textContent, '<svg>Brand</svg>',
+  assert.equal(env.selectors['.brand-text'].textContent, '<svg>Brand</svg>',
                'brand labels remain literal text rather than HTML');
   assert.equal(env.selectors['.ticker-title'].textContent, '<b>News</b>',
                'ticker labels remain literal text rather than HTML');
