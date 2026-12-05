@@ -66,4 +66,4 @@ assert.match(appJs, /float flameBody = 1\.0 - smoothstep/);
 assert.match(appJs, /new THREE\.LineSegments/);
 assert.match(appJs, /emberTrailGeometry\.attributes\.position\.needsUpdate=true/);
 assert.match(appJs, /trailLength:random\(0\.22,0\.85\)/);
-assert.match(t.result.content.includes('effect-embers-rise'), /true/);
+assert.ok(effectCss.includes('effect-embers-rise'));
