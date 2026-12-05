@@ -262,7 +262,6 @@
       let frame=0,disposed=false;
       const resize=()=>{const w=holder.clientWidth||900,h=holder.clientHeight||120;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
       const onResize=()=>resize(); window.addEventListener('resize',onResize);
-      const started=performance.now();
       const animate=now=>{
         if(disposed)return;
         frame=requestAnimationFrame(animate);
@@ -274,7 +273,7 @@
           bat.rotation.set(Math.sin(p*6+phase)*.12,Math.sin(p*5+phase)*.22,Math.sin(p*7+phase)*.1);
           bat.scale.setScalar((.72+(i%3)*.18)*(.78+p*.5));
           const flap=Math.sin((now-brandIntroStartedAt)*.027+phase);
-          bat.userData.wings.forEach(({pivot,side})=>{pivot.rotation.z=side*(.12+flap*.82);pivot.rotation.x=.16+Math.cos((now-started)*.027+phase)*.22;});
+          bat.userData.wings.forEach(({pivot,side})=>{pivot.rotation.z=side*(.12+flap*.82);pivot.rotation.x=.16+Math.cos((now-brandIntroStartedAt)*.027+phase)*.22;});
         });
         renderer.render(scene,camera);
       };
