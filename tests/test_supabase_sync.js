@@ -113,3 +113,11 @@ assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));
+
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-billow'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-curl'));
+assert.ok((gamingHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
+assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
+assert.ok(gamingHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
+assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
