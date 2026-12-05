@@ -15,7 +15,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
     def test_both_scenes_load_bat_layer_before_overlay_runtime(self):
         for page in ("index.html", "broadcast.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
-            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-loop-v1"', html)
+            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-seven-second-full-loop-v1"', html)
             self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
 
     def test_bat_layer_replaces_webgl_and_starts_with_smoke_intro(self):
@@ -43,6 +43,11 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn(".brand-loop-running .brand-intro-bats { opacity:1; animation:none; }", css)
         self.assertNotIn("brand-loop-running .brand-intro-smoke i { animation:", css)
         self.assertIn("brand-loop-running .brand-photo-bat", script)
+        self.assertIn("animation-duration: 7s", script)
+        self.assertIn(".brand-loop-running .brand-logo,.brand-loop-running .brand-text", css)
+        self.assertIn("animation:ghiel-brand-loop 7s", css)
+        self.assertIn("@keyframes ghiel-brand-loop", css)
+        self.assertIn("16%,100% { opacity:1; transform:scale(1);", css)
         self.assertIn(".brand-reveal .brand-logo,.brand-reveal .brand-text", css)
         self.assertIn("@keyframes ghiel-brand-zoom-in { 0%{opacity:0;transform:scale(.18)", css)
         self.assertNotIn("ghiel-brand-zoom-out", css)

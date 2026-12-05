@@ -25,7 +25,7 @@
       will-change: transform, opacity;
     }
     .brand-intro-running .brand-photo-bat { animation-play-state: running; }
-    .brand-loop-running .brand-photo-bat { animation-play-state: running; animation-duration: 8.5s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: var(--bat-loop-delay,0s); }
+    .brand-loop-running .brand-photo-bat { animation-play-state: running; animation-duration: 7s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: var(--bat-loop-delay,0s); }
     @keyframes ghiel-photo-bat-flight {
       0% { opacity: 0; transform: translate3d(var(--bat-from-x),var(--bat-from-y),0) scale(.42) rotate(var(--bat-tilt)); }
       12% { opacity: .98; }

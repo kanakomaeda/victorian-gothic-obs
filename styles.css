@@ -751,3 +751,16 @@ body {
 }
 
 .effect-layer[data-effect="moonlight"] .webgl-effect-canvas { mix-blend-mode:normal !important; opacity:.72 !important; }
+
+
+/* Repeat the complete GHIEL wordmark reveal and bat flight on a synchronized seven-second cycle. */
+.brand-loop-running .brand-logo,.brand-loop-running .brand-text {
+  visibility:visible !important;
+  transform-origin:center;
+  animation:ghiel-brand-loop 7s cubic-bezier(.18,.78,.22,1) infinite !important;
+}
+@keyframes ghiel-brand-loop {
+  0% { opacity:0; transform:scale(.18); filter:blur(5px); }
+  12% { opacity:1; transform:scale(1.12); filter:blur(0); }
+  16%,100% { opacity:1; transform:scale(1); filter:blur(0); }
+}
