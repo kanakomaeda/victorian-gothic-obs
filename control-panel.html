@@ -30,6 +30,12 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <div class="auth-email">kanak0.ma3da@gmail.com</div>
 <div class="auth-actions"><button id="loginButton" type="button">Email Me a Secure Login Link</button><button id="logoutButton" type="button" class="secondary" hidden>Sign Out</button></div>
 <p id="authStatus" class="auth-state" role="status" aria-live="polite">Sign in to sync Control Panel changes with OBS in real time. Preview remains available without signing in.</p>
+<hr style="border:0;border-top:1px solid #482432;margin:14px 0">
+<h3 style="margin-top:0">GitHub Media Upload</h3>
+<p>Connect a fine-grained GitHub token with access only to <strong>vampiric-media-library</strong> and Contents: Read and write. The token stays in this browser and is never synced to OBS.</p>
+<label for="githubTokenInput">GitHub access token</label><input id="githubTokenInput" type="password" autocomplete="off" placeholder="Paste your fine-grained token once">
+<div class="auth-actions"><button id="saveGithubToken" type="button">Connect GitHub</button><button id="clearGithubToken" type="button" class="secondary">Disconnect GitHub</button><a href="https://github.com/settings/personal-access-tokens/new?name=Victorian%20Gothic%20Media%20Uploader&description=Upload%20videos%20to%20Vampiric%20Media%20Library&target_name=kanakomaeda&expires_in=90&contents=write" target="_blank" rel="noopener" style="color:#e6bdca;align-self:center">Create token</a></div>
+<p id="githubStatus" class="auth-state" role="status" aria-live="polite">GitHub is not connected. Connect once to upload videos.</p>
 </div>
 
 <h2>Overlay Settings</h2>
@@ -47,7 +53,7 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <div class="actions"><button id="chooseMediaFiles" type="button">Upload Video Files</button></div>
 <label for="mediaLink">Direct video URL</label><input id="mediaLink" type="url" placeholder="https://example.com/video.mp4">
 <div class="actions"><button id="addMediaLink" type="button">Add Video Link</button></div>
-<p class="hint">Free Supabase storage limit: 50 MB per uploaded file. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
+<p class="hint">Videos are uploaded directly to the public GitHub media repository. Maximum file size: 25 MB per video. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
 <div id="mediaPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No videos added yet.</p></div>
 <h3>Visual Effects</h3>
 <label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="mist">Realistic Gothic Fog</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
