@@ -41,9 +41,9 @@ for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','l
 }
 assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-dead-code-cleanup-v1'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-test-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-test-v1'));
-assert.ok(panelHtml.includes('control-panel.js?v=20261205-japanese-voice-test-v1'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-interact-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-interact-v2'));
+assert.ok(panelHtml.includes('control-panel.js?v=20261205-japanese-voice-interact-v2'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-test-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-test-v1'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-japanese-voice-interact-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-japanese-voice-interact-v2'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
