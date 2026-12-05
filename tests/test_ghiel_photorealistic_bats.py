@@ -15,12 +15,12 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
     def test_both_scenes_load_bat_layer_before_overlay_runtime(self):
         for page in ("index.html", "broadcast.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
-            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-smoke-seven-second-loop-v1"', html)
+            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"', html)
             self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
 
     def test_bat_layer_replaces_webgl_and_starts_with_smoke_intro(self):
         script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
-        self.assertIn("oldCanvas.remove()", script)
+        self.assertNotIn("brand-bats-webgl", script)
         self.assertIn("ghiel-bat-flight.gif", script)
         self.assertIn("brand-intro-running", script)
         self.assertIn("new MutationObserver(syncIntro)", script)

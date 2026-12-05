@@ -3,10 +3,7 @@
   const holder = document.querySelector('.brand-intro-bats');
   if (!root || !holder) return;
 
-  // Replace the low-detail WebGL bat models with a photographic animated sprite.
-  const oldCanvas = holder.querySelector('.brand-bats-webgl');
-  if (oldCanvas) oldCanvas.remove();
-
+  // Render the photographic animated bat sprites inside the shared intro layer.
   const style = document.createElement('style');
   style.textContent = `
     .brand-intro-bats { overflow: visible; }

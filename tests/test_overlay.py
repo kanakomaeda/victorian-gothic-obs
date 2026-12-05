@@ -257,19 +257,18 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("height: 58px", css)
         self.assertIn("animation: ticker-scroll 3600s linear infinite", css)
 
-    def test_ghiel_intro_uses_simultaneous_webgl_bats_and_dense_smoke(self):
+    def test_ghiel_intro_uses_photographic_bats_and_dense_smoke(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn('class="brand-bats-webgl"', html)
+        self.assertNotIn('brand-bats-webgl', html)
         self.assertNotIn('<svg viewBox="0 0 40 26">', html)
-        self.assertIn("new THREE.WebGLRenderer({canvas,alpha:true,antialias:true", app)
-        self.assertIn("new THREE.ExtrudeGeometry(shape", app)
-        self.assertIn("bat.userData.wings", app)
+        self.assertNotIn("initGhielBats", app)
+        self.assertNotIn("brand-bats-webgl", css)
         self.assertIn("brand-intro-running .brand-intro-bats", css)
         self.assertIn("brand-intro-running .brand-intro-smoke", css)
         self.assertEqual(html.count("<i></i>"), 10)
-        self.assertIn("20261205-ghiel-smoke-seven-second-loop-v1", html)
+        self.assertIn("20261205-ghiel-dead-code-cleanup-v1", html)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")

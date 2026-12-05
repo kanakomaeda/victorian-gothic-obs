@@ -663,7 +663,6 @@ body {
 .brand-text { font-size:21px; letter-spacing:7px; white-space:nowrap; }
 .brand-intro { position:absolute; inset:-18px -210px -20px; z-index:5; pointer-events:none; overflow:visible; opacity:0; visibility:hidden; }
 .brand-intro-bats { position:absolute; inset:0; display:block; opacity:0; perspective:900px; transform-style:preserve-3d; }
-.brand-bats-webgl { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .brand-intro-bats::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 35%,rgba(5,3,7,.16) 100%); }
 /* Dense, layered volumetric smoke with rolling billows and curling internal wisps. */
 .brand-intro-smoke { position:absolute; inset:-76px -18% -58px; overflow:visible; opacity:0; pointer-events:none; mix-blend-mode:screen; filter:contrast(1.32) brightness(1.08); }
@@ -690,7 +689,6 @@ body {
 .brand-intro-smoke i:nth-child(6){--smoke-x:0%;--smoke-y:-28%;--smoke-size:.68;--smoke-delay:.9s;--smoke-turn:10deg}
 .brand-intro-running .brand-intro { opacity:1; visibility:visible; }
 .brand-intro-running .brand-intro-bats { animation:ghiel-smoke-atmosphere 4s ease-out both; }
-.brand-intro-running .brand-intro-bats span { animation:ghiel-bat-cross 2.9s var(--delay) cubic-bezier(.2,.65,.3,1) both; }
 .brand-intro-running .brand-intro-smoke { animation:ghiel-smoke-atmosphere 4s ease-out both; }
 .brand-intro-running .brand-intro-smoke i { animation:ghiel-smoke-billow 3.65s 0s cubic-bezier(.18,.62,.28,1) both; }
 .brand-intro-running .brand-intro-smoke i::before { animation:ghiel-smoke-curl 3.1s 0s ease-in-out both; }
@@ -704,12 +702,6 @@ body {
 .brand-intro-smoke i:nth-child(10){--smoke-x:8%;--smoke-y:-42%;--smoke-size:.92;--smoke-delay:0s;--smoke-turn:-12deg}
 .brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:0 !important; visibility:hidden !important; transform:scale(1.25); filter:blur(2px); }
 .brand-reveal .brand-logo,.brand-reveal .brand-text { visibility:visible !important; transform-origin:center; animation:ghiel-brand-zoom-in .95s cubic-bezier(.18,.78,.22,1) both !important; }
-@keyframes ghiel-bats-cloud { 0%{opacity:0} 10%,78%{opacity:1} 100%{opacity:0} }
-@keyframes ghiel-bat-cross {
-  0%{opacity:0;transform:translate(-50%,-50%) translate3d(calc(var(--dx)*-.35),calc(var(--dy)*-.35),0) scale(.3) rotate(-25deg)}
-  16%{opacity:1} 72%{opacity:1}
-  100%{opacity:0;transform:translate(-50%,-50%) translate3d(var(--dx),var(--dy),0) scale(1.15) rotate(var(--rot))}
-}
 @keyframes ghiel-smoke-atmosphere {
   0%{opacity:0;filter:contrast(1.05)}
   5%{opacity:1}
