@@ -41,6 +41,7 @@ class MockElement {
     this.textContent = '';
   }
   append(...items) { this.children.push(...items); }
+  querySelector() { return null; }
 }
 
 function createEnvironment(search = '', reducedMotion = false, deferImageLoad = false) {
@@ -61,6 +62,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     '.brand-text': new MockElement(''),
     '.brand-logo': new MockElement(''),
     '.brand-intro': new MockElement(''),
+    '.brand-intro-bats': new MockElement(''),
     '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
     '.game-window-label': new MockElement(''),
     '.stage': new MockElement(),
