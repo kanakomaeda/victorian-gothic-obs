@@ -39,8 +39,8 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-realtime-v2'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-realtime-v2'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-realistic-smoke'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-realistic-smoke'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
@@ -101,7 +101,7 @@ assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
 assert.ok(appJs.includes("}, 4000);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
 
 assert.ok(gamingHtml.includes('assets/images/ghiel-logo.png'));
@@ -112,4 +112,12 @@ assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-billow'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-curl'));
+assert.ok((gamingHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
+assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
+assert.ok(gamingHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
+assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
