@@ -320,18 +320,13 @@ body {
     radial-gradient(ellipse at 12% 88%,rgba(255,105,35,.12),transparent 38%);
 }
 .effect-layer[data-effect="blood-rain"]::before {
-  background:
-    repeating-linear-gradient(104deg,transparent 0 27px,rgba(75,0,17,.12) 28px,rgba(166,8,39,.48) 29px,rgba(246,35,70,.72) 30px,rgba(89,0,22,.3) 31px,transparent 33px 69px),
-    repeating-linear-gradient(106deg,transparent 0 83px,rgba(118,0,26,.12) 84px,rgba(196,13,48,.56) 85px,rgba(255,54,83,.78) 86px,transparent 88px 147px),
-    repeating-linear-gradient(102deg,transparent 0 173px,rgba(225,27,62,.34) 174px 176px,transparent 178px 251px);
-  filter:blur(.28px) drop-shadow(0 0 3px rgba(178,0,39,.42));
-  animation:effect-blood-fall var(--effect-duration,3.5s) linear infinite;
+  background:radial-gradient(ellipse at 50% 100%,rgba(24,0,7,.055),transparent 68%);
+  filter:blur(8px);
+  animation:none;
 }
 .effect-layer[data-effect="blood-rain"]::after {
-  background:
-    linear-gradient(180deg,rgba(14,0,5,.02) 0%,transparent 38%,rgba(68,0,16,.12) 78%,rgba(104,0,25,.24) 100%),
-    radial-gradient(ellipse at 50% 105%,rgba(157,0,34,.14),transparent 66%);
-  filter:blur(8px);
+  background:linear-gradient(180deg,transparent 8%,rgba(8,0,3,.035) 62%,rgba(18,0,5,.085) 100%);
+  filter:blur(9px);
 }
 .effect-layer[data-effect="moonlight"]::before {
   background:
@@ -527,17 +522,12 @@ body {
 }
 
 .effect-layer[data-effect="blood-rain"]::before {
-  background:
-    repeating-linear-gradient(106deg,transparent 0 48px,rgba(139,8,34,.26) 49px,rgba(203,22,54,.5) 50px,rgba(77,0,18,.16) 51px,transparent 53px 104px),
-    repeating-linear-gradient(103deg,transparent 0 137px,rgba(220,42,70,.24) 138px 140px,transparent 142px 221px),
-    radial-gradient(ellipse at 50% 100%,rgba(90,0,20,.12),transparent 65%);
-  filter:blur(.55px);
+  background:radial-gradient(ellipse at 50% 100%,rgba(24,0,7,.055),transparent 68%);
+  filter:blur(8px);
 }
 .effect-layer[data-effect="blood-rain"]::after {
-  background:
-    linear-gradient(180deg,transparent 8%,rgba(12,0,4,.06) 55%,rgba(72,0,17,.2) 100%),
-    repeating-linear-gradient(104deg,transparent 0 181px,rgba(194,24,53,.16) 182px 184px,transparent 186px 287px);
-  filter:blur(1.1px);
+  background:linear-gradient(180deg,transparent 8%,rgba(8,0,3,.035) 62%,rgba(18,0,5,.085) 100%);
+  filter:blur(9px);
 }
 
 .effect-layer[data-effect="moonlight"]::before {
