@@ -37,7 +37,6 @@ class MockElement {
     return { cancel() {} };
   }
   getAnimations() { return this.animationCalls.map(() => ({ cancel() {} })); }
-  }
   get textContent() { return this._textContent; }
   set textContent(value) {
     this._textContent = value;
