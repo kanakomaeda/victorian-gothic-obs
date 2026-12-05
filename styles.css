@@ -702,8 +702,8 @@ body {
 .brand-intro-smoke i:nth-child(8){--smoke-x:42%;--smoke-y:-9%;--smoke-size:1.12;--smoke-delay:0s;--smoke-turn:-19deg}
 .brand-intro-smoke i:nth-child(9){--smoke-x:-5%;--smoke-y:32%;--smoke-size:1.05;--smoke-delay:0s;--smoke-turn:9deg}
 .brand-intro-smoke i:nth-child(10){--smoke-x:8%;--smoke-y:-42%;--smoke-size:.92;--smoke-delay:0s;--smoke-turn:-12deg}
-.brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:0; transform:scale(1.25); filter:blur(2px); }
-.brand-reveal .brand-logo,.brand-reveal .brand-text { transform-origin:center; animation:ghiel-brand-zoom-in .95s cubic-bezier(.18,.78,.22,1) both; }
+.brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:0 !important; visibility:hidden !important; transform:scale(1.25); filter:blur(2px); }
+.brand-reveal .brand-logo,.brand-reveal .brand-text { visibility:visible !important; transform-origin:center; animation:ghiel-brand-zoom-in .95s cubic-bezier(.18,.78,.22,1) both !important; }
 @keyframes ghiel-bats-cloud { 0%{opacity:0} 10%,78%{opacity:1} 100%{opacity:0} }
 @keyframes ghiel-bat-cross {
   0%{opacity:0;transform:translate(-50%,-50%) translate3d(calc(var(--dx)*-.35),calc(var(--dy)*-.35),0) scale(.3) rotate(-25deg)}

@@ -308,7 +308,7 @@
       brandRevealTimer = window.setTimeout(() => {
         overlayRoot.classList.remove('brand-reveal');
       }, 1200);
-    }, 4000);
+    }, 4500);
   };
   if (brandValue) playBrandIntro(root, true, useGhielLogo);
   setLabel('.ticker-title', 'tickerLabel', 32);

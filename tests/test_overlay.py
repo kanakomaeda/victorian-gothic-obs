@@ -269,7 +269,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("brand-intro-running .brand-intro-bats", css)
         self.assertIn("brand-intro-running .brand-intro-smoke", css)
         self.assertEqual(html.count("<i></i>"), 10)
-        self.assertIn("20261205-ghiel-delay-fix-v1", html)
+        self.assertIn("20261205-ghiel-visible-delay-v2", html)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")

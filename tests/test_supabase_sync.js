@@ -39,8 +39,8 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-delay-fix-v1'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-delay-fix-v1'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-visible-delay-v2'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-visible-delay-v2'));
 assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-css-reveal-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
@@ -105,7 +105,7 @@ assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-runnin
 assert.ok(appJs.includes("overlayRoot.classList.add('brand-reveal')"));
 assert.ok(!appJs.includes('element.animate('), 'GHIEL reveal must use the CSS class path consistently in OBS.');
 assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
-assert.ok(appJs.includes("}, 4000);"));
+assert.ok(appJs.includes("}, 4500);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
 assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
