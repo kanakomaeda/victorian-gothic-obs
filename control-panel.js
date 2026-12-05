@@ -238,7 +238,7 @@ async function sendJapaneseVoiceTest() {
   });
   try {
     await cloudWriteQueue;
-    setSaveStatus('Japanese voice test command sent to the ' + command.targetScene + ' OBS Browser Source. Check the OBS audio meter.');
+    setSaveStatus('Test sent. Now click once inside the ' + command.targetScene + ' OBS Browser Source Interact window to play the Japanese voice.');
   } catch (error) {
     setSaveStatus('Japanese voice test could not be sent: ' + (error.message || 'Please sign in again.'));
   } finally {
