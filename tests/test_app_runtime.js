@@ -58,6 +58,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
   const selectors = {
     '.brand': new MockElement(''),
+    '.brand-text': new MockElement(''),
+    '.brand-logo': new MockElement(''),
+    '.brand-intro': new MockElement(''),
     '.ticker-title': new MockElement('THE GOTHIC GAZETTE'),
     '.game-window-label': new MockElement(''),
     '.stage': new MockElement(),
@@ -306,7 +309,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     '&gameLabel=%3Cimg%3EGame' +
     '&cameraLabel=' + 'C'.repeat(60)
   );
-  assert.equal(env.selectors['.brand'].textContent, '<svg>Brand</svg>',
+  assert.equal(env.selectors['.brand-text'].textContent, '<svg>Brand</svg>',
                'brand labels remain literal text rather than HTML');
   assert.equal(env.selectors['.ticker-title'].textContent, '<b>News</b>',
                'ticker labels remain literal text rather than HTML');
@@ -344,9 +347,9 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment();
-  assert.equal(env.selectors['.brand'].textContent, '');
+  assert.equal(env.selectors['.brand-text'].textContent, '');
   assert.equal(env.selectors['.game-window-label'].textContent, '');
-  assert.equal(env.selectors['.brand'].textContentWrites, 0,
+  assert.equal(env.selectors['.brand-text'].textContentWrites, 0,
                'an unset optional brand remains blank when no URL override is supplied');
   assert.equal(env.selectors['.game-window-label'].textContentWrites, 0,
                'an unset optional center label remains blank when no URL override is supplied');
@@ -354,8 +357,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?brand=Custom%20Manor');
-  assert.equal(env.selectors['.brand'].textContent, 'Custom Manor');
-  assert.equal(env.selectors['.brand'].textContentWrites, 1,
+  assert.equal(env.selectors['.brand-text'].textContent, 'Custom Manor');
+  assert.equal(env.selectors['.brand-text'].textContentWrites, 1,
                'a supplied brand override replaces the authored wordmark text once');
 }
 
@@ -385,7 +388,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment('?brand=%20&gameLabel=');
-  assert.equal(env.selectors['.brand'].textContent, '');
+  assert.equal(env.selectors['.brand-text'].textContent, '');
   assert.equal(env.selectors['.brand'].hidden, true,
                'whitespace-only brand overrides hide the brand element');
   assert.equal(env.selectors['.game-window-label'].textContent, '');
@@ -394,3 +397,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 console.log('Overlay app runtime smoke tests passed.');
+
+{
+  const env = createEnvironment('?brand=GHIEL');
+  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), true,
+               'the Top Brand intro starts when a brand is configured');
+  assert.ok(env.timers.some(timer => timer.delay === 4000),
+            'bats and smoke run for exactly four seconds before the wordmark reveal');
+}

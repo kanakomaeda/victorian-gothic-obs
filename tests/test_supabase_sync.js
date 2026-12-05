@@ -18,7 +18,7 @@ assert.match(panelHtml, /id="tickerPixelsPerSecond" type="range" min="10" max="1
 assert.match(panelJs, /tickerPixelsPerSecond:60/);
 assert.match(panelJs, /p\.set\('tickerPixelsPerSecond', d\.tickerPixelsPerSecond\)/);
 assert.match(panelJs, /tickerSpeedOut/);
-assert.match(appJs, /set\('tickerPixelsPerSecond', settings\.tickerPixelsPerSecond \?\? 60\)/);
+assert.ok(appJs.includes('tickerPixelsPerSecond:settings.tickerPixelsPerSecond ?? 60'));
 assert.match(newsJs, /boundedNumber\('tickerPixelsPerSecond', 60, 10, 120\)/);
 assert.match(panelJs, /kanak0\.ma3da@gmail\.com/);
 assert.match(panelJs, /signInWithOtp/);
@@ -39,10 +39,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-moonlight-volumetric'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-moonlight-volumetric'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-gazette-realtime'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-gazette-realtime'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-ghiel-realtime-v2'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-ghiel-realtime-v2'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-gazette-speed'));
 assert.ok(gamingHtml.includes('news.js?v=20261205-gazette-speed'));
 assert.ok(broadcastHtml.includes('news.js?v=20261205-gazette-speed'));
@@ -55,8 +55,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.doesNotMatch(appJs, /getContext\('2d'/);
-assert.ok(gamingHtml.includes('app.js?v=20261205-gazette-realtime'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-gazette-realtime'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-ghiel-realtime-v2'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -94,3 +94,22 @@ assert.ok(appJs.includes('moonBeams.push(beam);'), 'Moonlight should layer multi
 assert.ok(appJs.includes('const moonDustCount=90;'), 'Moonlight should include depth particles.');
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight beams and dust should animate.');
 assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should include atmospheric haze.');
+
+assert.ok(gamingHtml.includes('brand-intro-bats'));
+assert.ok(broadcastHtml.includes('brand-intro-bats'));
+assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
+assert.ok(appJs.includes("}, 4000);"));
+assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
+assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
+
+assert.ok(gamingHtml.includes('assets/images/ghiel-logo.png'));
+assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
+assert.ok(gamingHtml.includes('brand-intro-bats'));
+assert.ok(broadcastHtml.includes('brand-intro-bats'));
+assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
+assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
+assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
+assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));

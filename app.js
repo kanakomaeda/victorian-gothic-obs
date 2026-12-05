@@ -16,32 +16,106 @@
       if (timestamp && timestamp < newestSettingsTimestamp) return;
       if (timestamp) newestSettingsTimestamp = timestamp;
       const settings = row.settings;
-      const target = new URL(window.location.href);
-      const query = target.searchParams;
-      const set = (key, value) => {
-        if (value === undefined || value === null || value === '') query.delete(key);
-        else query.set(key, String(value));
+      const root = document.getElementById('overlay');
+      if (!root) return;
+      const setText = (selector, value, limit = 48) => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        const text = String(value ?? '').trim().slice(0, limit);
+        el.textContent = text;
+        el.hidden = !text;
       };
+      const brand = String(settings.brand || '').trim().slice(0, 32);
+      const brandContainer = document.querySelector('.brand');
+      const brandText = document.querySelector('.brand-text');
+      const brandLogo = document.querySelector('.brand-logo');
+      const isGhielLogo = brand.toUpperCase() === 'GHIEL';
+      if (brandContainer) brandContainer.hidden = !brand;
+      if (brandText) {
+        brandText.textContent = brand;
+        brandText.hidden = !brand || isGhielLogo;
+      }
+      if (brandLogo) brandLogo.hidden = !isGhielLogo;
+      if (brand !== lastRealtimeBrand) {
+        lastRealtimeBrand = brand;
+        playBrandIntro(root, Boolean(brand));
+      }
+      setText('.game-window-label', settings.gameLabel, 40);
+      setText('.ticker-title', settings.tickerLabel || 'THE GOTHIC GAZETTE', 32);
+      setText('.camera-label', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1', 48);
       const scene = settings.scene === 'broadcast' ? 'broadcast' : 'gaming';
+      root.dataset.scene = scene;
+      document.title = scene === 'broadcast'
+        ? 'Victorian Gothic — Broadcast Studio'
+        : 'Victorian Gothic — Gaming Scene';
+      const cameraColumn = document.querySelector('.camera-column');
+      const statusPanel = document.querySelector('.status-panel');
+      const tickerPanel = document.getElementById('ticker');
+      if (cameraColumn) cameraColumn.hidden = settings.camera === false;
+      if (statusPanel) statusPanel.hidden = settings.status === false;
+      if (tickerPanel) tickerPanel.hidden = settings.ticker === false;
+      root.style.setProperty('--camera-width', Math.max(220, Math.min(520, Number(settings.cameraWidth) || 330)) + 'px');
+      root.style.setProperty('--camera-height', Math.max(120, Math.min(520, Number(settings.cameraHeight) || 270)) + 'px');
+      const tickerTrack = document.getElementById('tickerTrack');
+      if (tickerTrack) {
+        const message = String(settings.tickerMessage || '').trim().slice(0,1000);
+        if (message) {
+          tickerTrack.replaceChildren();
+          for (let index=0; index<2; index++) {
+            const segment = document.createElement('span');
+            segment.textContent = message;
+            tickerTrack.append(segment);
+          }
+        }
+        const firstSegment = tickerTrack.children[0];
+        const pixelsPerSecond = Math.max(10,Math.min(120,Number(settings.tickerPixelsPerSecond ?? 60)));
+        if (firstSegment) {
+          const width = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
+          if (width > 0) tickerTrack.style.animationDuration = Math.max(1,width/pixelsPerSecond) + 's';
+        }
+      }
+      const effectLayer = document.getElementById('effectLayer');
+      if (effectLayer) {
+        const allowed = ['none','mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic'];
+        const effect = allowed.includes(settings.effect) ? settings.effect : 'none';
+        const oldEffect = effectLayer.dataset.effect;
+        effectLayer.dataset.effect = effect;
+        effectLayer.style.setProperty('--effect-intensity', String(Math.max(0,Math.min(100,Number(settings.effectIntensity ?? 65)))/100));
+        effectLayer.style.setProperty('--effect-opacity', String(Math.max(0,Math.min(100,Number(settings.effectOpacity ?? 70)))/100));
+        const liveSpeed = Math.max(25,Math.min(300,Number(settings.effectSpeed ?? 100)))/100;
+        effectLayer.style.setProperty('--effect-speed', String(liveSpeed));
+        const effectDurations = {mist:[32,24],embers:[16,16],'blood-rain':[2.7,2.7],moonlight:[12,12],'arcane-runes':[48,6],lightning:[7,7],glitch:[4,5],snow:[18,18],cinematic:[9,9]};
+        const duration = effectDurations[effect] || [16,16];
+        effectLayer.style.setProperty('--effect-duration',(duration[0]/liveSpeed)+'s');
+        effectLayer.style.setProperty('--effect-secondary-duration',(duration[1]/liveSpeed)+'s');
+        if (oldEffect !== effect) {
+          // A running WebGL scene is initialized for its original preset.
+          // Switch the live preset immediately using the built-in CSS fallback;
+          // a later full scene load can restore the richer WebGL renderer.
+          const canvas = effectLayer.querySelector && effectLayer.querySelector('.webgl-effect-canvas');
+          if (canvas) canvas.style.display = 'none';
+        }
+        effectLayer.hidden = effect === 'none' || Number(settings.effectIntensity ?? 65) === 0 || Number(settings.effectOpacity ?? 70) === 0;
+      }
+      const target = new URL(window.location.href);
       target.pathname = new URL(scene === 'broadcast' ? 'broadcast.html' : 'index.html', target).pathname;
-      set('scene', scene);
-      set('brand', settings.brand || '');
-      set('gameLabel', settings.gameLabel || '');
-      set('tickerLabel', settings.tickerLabel || 'THE GOTHIC GAZETTE');
-      set('ticker', settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0, 1000) || null));
-      set('tickerPixelsPerSecond', settings.tickerPixelsPerSecond ?? 60);
-      set('cameraLabel', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1');
-      set('camera', settings.camera === false ? 'off' : null);
-      set('status', settings.status === false ? 'off' : null);
-      set('cameraWidth', settings.cameraWidth ?? 330);
-      set('cameraHeight', settings.cameraHeight ?? 270);
-      set('effect', settings.effect || 'none');
-      set('effectIntensity', settings.effectIntensity ?? 65);
-      set('effectOpacity', settings.effectOpacity ?? 70);
-      set('effectSpeed', settings.effectSpeed ?? 100);
-      const nextUrl = target.toString();
-      if (nextUrl !== window.location.href) window.location.replace(nextUrl);
+      const values = {
+        scene, brand, gameLabel:settings.gameLabel || '', tickerLabel:settings.tickerLabel || 'THE GOTHIC GAZETTE',
+        ticker:settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0,1000) || null),
+        tickerPixelsPerSecond:settings.tickerPixelsPerSecond ?? 60,
+        cameraLabel:settings.cameraLabel || 'LIVE FROM SAPPHIRE 1',
+        camera:settings.camera === false ? 'off' : null, status:settings.status === false ? 'off' : null,
+        cameraWidth:settings.cameraWidth ?? 330, cameraHeight:settings.cameraHeight ?? 270,
+        effect:settings.effect || 'none', effectIntensity:settings.effectIntensity ?? 65,
+        effectOpacity:settings.effectOpacity ?? 70, effectSpeed:settings.effectSpeed ?? 100
+      };
+      Object.entries(values).forEach(([key,value]) => {
+        if (value === null || value === undefined || value === '') target.searchParams.delete(key);
+        else target.searchParams.set(key,String(value));
+      });
+      if (target.toString() !== window.location.href) window.history.replaceState(null,'',target.toString());
     };
+    let lastRealtimeBrand = new URLSearchParams(window.location.search).get('brand') || '';
     syncClient.from('overlay_settings')
       .select('settings, updated_at')
       .eq('id', 'main')
@@ -59,9 +133,11 @@
       }, payload => {
         if (payload.new) applySharedSettings(payload.new);
       })
-      .subscribe(status => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          console.warn('[Victorian Gothic] Realtime connection status:', status);
+      .subscribe((status, error) => {
+        const overlayRoot = document.getElementById('overlay');
+        if (overlayRoot) overlayRoot.dataset.realtimeStatus = status.toLowerCase();
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          console.warn('[Victorian Gothic] Realtime connection status:', status, error || '');
         }
       });
   }
@@ -113,19 +189,45 @@
     const value = Number(raw);
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   };
-  // Text-only scene labels are configurable without changing HTML files.
   const setLabel = (selector, parameter, limit = 48) => {
     const value = params.get(parameter);
     const element = document.querySelector(selector);
-    // Keep the authored HTML when no override is supplied. In particular, the
-    // brand's nested <i> element provides its default Gothic wordmark styling.
     if (element && value !== null) {
       const label = value.trim().slice(0, limit);
       element.textContent = label;
       element.hidden = !label;
     }
   };
-  setLabel('.brand', 'brand', 32);
+  const brandParam = params.get('brand');
+  const brandValue = (brandParam || '').trim().slice(0,32);
+  const brandContainer = document.querySelector('.brand');
+  const brandText = document.querySelector('.brand-text');
+  const brandLogo = document.querySelector('.brand-logo');
+  const useGhielLogo = brandValue.toUpperCase() === 'GHIEL';
+  if (brandParam !== null) {
+    if (brandContainer) brandContainer.hidden = !brandValue;
+    if (brandText) {
+      brandText.textContent = brandValue;
+      brandText.hidden = !brandValue || useGhielLogo;
+    }
+    if (brandLogo) brandLogo.hidden = !useGhielLogo;
+  }
+  let brandIntroTimer = 0;
+  const playBrandIntro = (overlayRoot, enabled) => {
+    if (!overlayRoot) return;
+    window.clearTimeout(brandIntroTimer);
+    overlayRoot.classList.remove('brand-intro-running');
+    overlayRoot.classList.remove('brand-reveal');
+    if (!enabled || !document.querySelector('.brand-intro')) return;
+    void overlayRoot.offsetWidth;
+    overlayRoot.classList.add('brand-intro-running');
+    brandIntroTimer = window.setTimeout(() => {
+      overlayRoot.classList.remove('brand-intro-running');
+      overlayRoot.classList.add('brand-reveal');
+      window.setTimeout(() => overlayRoot.classList.remove('brand-reveal'), 950);
+    }, 4000);
+  };
+  if (brandValue) playBrandIntro(root, true);
   setLabel('.ticker-title', 'tickerLabel', 32);
   setLabel('.game-window-label', 'gameLabel', 40);
   const statusPanel = document.querySelector('.status-panel');

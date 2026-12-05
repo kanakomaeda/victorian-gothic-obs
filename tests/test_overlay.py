@@ -230,11 +230,11 @@ class OverlayFoundationTests(unittest.TestCase):
         gaming_html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn('<span class="brand" aria-label="Top brand"></span>', html)
+        self.assertIn('class="brand-logo" src="./assets/images/ghiel-logo.png"', html)
         self.assertIn('<span>VAMPIR</span>', html)
         self.assertNotIn("EST. IN SHADOW", html)
         self.assertIn('<span class="camera-label">LIVE FROM SAPPHIRE 1</span>', html)
-        self.assertIn('<span class="brand" aria-label="Top brand"></span>', gaming_html)
+        self.assertIn('class="brand-logo" src="./assets/images/ghiel-logo.png"', gaming_html)
         self.assertIn('<span>VAMPIR</span>', gaming_html)
         self.assertNotIn("EST. IN SHADOW", gaming_html)
         self.assertIn("const streamStartedAt = Date.now()", app)
@@ -470,7 +470,7 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn(marker, panel)
         self.assertIn("tickerPixelsPerSecond:60", panel_js)
         self.assertIn("p.set('tickerPixelsPerSecond', d.tickerPixelsPerSecond)", panel_js)
-        self.assertIn("set('tickerPixelsPerSecond', settings.tickerPixelsPerSecond ?? 60)", app)
+        self.assertIn("tickerPixelsPerSecond:settings.tickerPixelsPerSecond ?? 60", app)
         self.assertIn("boundedNumber('tickerPixelsPerSecond', 60, 10, 120)", news)
 
     def test_readme_and_tracker_match_current_deployed_features(self):
