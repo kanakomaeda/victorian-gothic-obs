@@ -35,10 +35,12 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn("animation-play-state: running", script)
         self.assertIn("animation-iteration-count: infinite", script)
         self.assertIn("playBrandIntro(root, true, useGhielLogo)", app)
+        self.assertIn("overlayRoot.classList.add('brand-reveal')", app)
+        self.assertNotIn("element.animate(", app)
         self.assertIn("if (loop) overlayRoot.classList.add('brand-loop-running')", app)
         self.assertIn("brand-loop-running .brand-intro-smoke i { animation:ghiel-smoke-billow 10s ease-in-out infinite; }", css)
         self.assertIn("brand-loop-running .brand-photo-bat", script)
-        self.assertIn("animation:ghiel-brand-zoom-in .95s", css)
+        self.assertIn(".brand-reveal .brand-logo,.brand-reveal .brand-text", css)
         self.assertIn("@keyframes ghiel-brand-zoom-in { 0%{opacity:0;transform:scale(.18)", css)
         self.assertNotIn("ghiel-brand-zoom-out", css)
 
