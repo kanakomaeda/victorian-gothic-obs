@@ -320,15 +320,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   env.timers[0].callback();
   assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), true,
                'GHIEL bats and smoke enter their continuous loop after the intro');
-  assert.equal(logo.animationCalls.length, 1, 'GHIEL logo receives an explicit Web Animations API reveal');
-  assert.equal(logo.animationCalls[0].options.duration, 1150);
-  assert.equal(logo.animationCalls[0].options.fill, 'both');
-  assert.equal(logo.animationCalls[0].keyframes[0].transform, 'scale(.18)',
-               'GHIEL starts small for a visible zoom-in');
-  assert.equal(logo.animationCalls[0].keyframes[1].transform, 'scale(1.12)',
-               'GHIEL grows slightly past its final size');
-  assert.equal(logo.animationCalls[0].keyframes[2].transform, 'scale(1)',
-               'GHIEL settles at normal size');
+  assert.equal(logo.animationCalls.length, 0, 'GHIEL reveal does not depend on the Web Animations API');
+  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), true,
+               'GHIEL reveal is triggered by the CSS class after the four-second intro');
+  assert.equal(env.timers[1].delay, 1200, 'The CSS reveal class is removed after the zoom-in completes');
 }
 
 {
