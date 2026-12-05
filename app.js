@@ -463,7 +463,7 @@
         const intensity = effectIntensity / 100;
         const opacity = effectOpacity;
         const speed = effectSpeed;
-        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 360 : 190) * (0.5 + intensity));
+        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 460 : 190) * (0.5 + intensity));
         const world = { width: 48, height: 27, depth: 34 };
 
         // Custom point shader gives each real 3D particle a soft, lit volume.
@@ -477,7 +477,7 @@
           void main() {
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = clamp(aSize * uPointScale / max(1.0, -mv.z), 1.0, 88.0);
+            gl_PointSize = clamp(aSize * uPointScale / max(1.0, -mv.z), 2.0, 108.0);
             vAlpha = aAlpha;
             vPhase = aPhase;
           }
@@ -498,15 +498,19 @@
             vec3 color = uColor * (0.72 + glow * 0.9);
             float alpha = (core * 0.72 + glow * 0.34) * vAlpha * uOpacity;
             if (uEmber > 0.5) {
-              float taper = mix(0.43, 0.10, smoothstep(-0.48, 0.48, p.y));
-              float flameBody = 1.0 - smoothstep(taper, taper + 0.12, abs(p.x));
-              float flameHeight = smoothstep(-0.5, -0.34, p.y) * (1.0 - smoothstep(0.28, 0.5, p.y));
+              float flameHeight = smoothstep(-0.5, -0.40, p.y) * (1.0 - smoothstep(0.34, 0.5, p.y));
+              float height01 = clamp(p.y + 0.5, 0.0, 1.0);
+              float flameWidth = mix(0.34, 0.012, pow(height01, 0.78));
+              float flameBody = 1.0 - smoothstep(flameWidth, flameWidth + 0.055, abs(p.x));
               float emberShape = flameBody * flameHeight;
-              float hotCore = exp(-length(vec2(p.x * 2.8, (p.y + 0.12) * 3.6)) * 3.8);
-              float outerGlow = exp(-d * 5.0);
-              color = mix(vec3(0.72,0.08,0.015), vec3(1.0,0.32,0.055), clamp(outerGlow,0.0,1.0));
-              color = mix(color, vec3(1.0,0.86,0.48), clamp(hotCore,0.0,1.0));
-              alpha = max(emberShape * 0.92, outerGlow * 0.42) * vAlpha * uOpacity * flicker;
+              float innerWidth = mix(0.15, 0.004, pow(height01, 0.82));
+              float innerCore = (1.0 - smoothstep(innerWidth, innerWidth + 0.035, abs(p.x))) * flameHeight;
+              float hotCore = exp(-length(vec2(p.x * 3.8, (p.y + 0.18) * 3.0)) * 4.6);
+              float outerGlow = exp(-length(vec2(p.x * 1.35, p.y * 0.72)) * 5.2);
+              color = mix(vec3(0.30,0.018,0.004), vec3(0.95,0.12,0.012), clamp(outerGlow,0.0,1.0));
+              color = mix(color, vec3(1.0,0.30,0.025), clamp(emberShape,0.0,1.0));
+              color = mix(color, vec3(1.0,0.88,0.52), clamp(max(hotCore,innerCore),0.0,1.0));
+              alpha = (emberShape * 1.08 + outerGlow * 0.12 + innerCore * 0.42) * vAlpha * uOpacity * flicker;
             }
             if (alpha < 0.012) discard;
             gl_FragColor = vec4(color, alpha);
@@ -522,7 +526,7 @@
           particlePositions[i*3] = random(-world.width/2, world.width/2);
           particlePositions[i*3+1] = random(-world.height/2, world.height/2);
           particlePositions[i*3+2] = z;
-          particleSizes[i] = (overlayEffect === 'embers' ? random(1.15,2.65) : random(0.08,0.32)) * (1.2 + (z+18)/30);
+          particleSizes[i] = (overlayEffect === 'embers' ? random(1.65,3.15) : random(0.08,0.32)) * (1.2 + (z+18)/30);
           particleAlphas[i] = random(0.48,1.0);
           particlePhases[i] = random(0,6.28);
           particleData.push({ drift:random(-0.35,0.35), fall:random(0.45,1.5), phase:random(0,6.28), trailLength:random(0.22,0.85), z });
@@ -538,7 +542,7 @@
           : overlayEffect === 'glitch' ? new THREE.Color(0x9d75ff)
           : new THREE.Color(0xb9c7df);
         const particleMaterial = new THREE.ShaderMaterial({
-          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'embers' ? 420 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0}, uEmber:{value:overlayEffect === 'embers' ? 1 : 0} },
+          uniforms: { uColor:{value:particleColor}, uOpacity:{value:opacity}, uPointScale:{value:overlayEffect === 'embers' ? 500 : 34}, uRain:{value:overlayEffect === 'blood-rain' ? 1 : 0}, uEmber:{value:overlayEffect === 'embers' ? 1 : 0} },
           vertexShader:particleVertex, fragmentShader:particleFragment,
           transparent:true, depthWrite:false, blending:overlayEffect === 'blood-rain' ? THREE.NormalBlending : THREE.AdditiveBlending
         });

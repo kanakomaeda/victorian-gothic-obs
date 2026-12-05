@@ -631,14 +631,14 @@ body {
 /* Floating Embers realism pass: varied flame-like streaks and warm atmospheric glow. */
 .effect-layer[data-effect="embers"]::before {
   background-image:
-    radial-gradient(ellipse 2px 8px at 18px 24px,rgba(255,246,196,.98) 0 24%,rgba(255,132,53,.88) 48%,transparent 100%),
-    radial-gradient(ellipse 3px 11px at 72px 91px,rgba(255,218,145,.96) 0 20%,rgba(255,94,34,.78) 50%,transparent 100%),
-    radial-gradient(ellipse 2px 6px at 44px 58px,rgba(255,238,177,.94) 0 24%,rgba(255,117,42,.72) 55%,transparent 100%),
-    radial-gradient(ellipse 4px 13px at 128px 42px,rgba(255,183,99,.9) 0 18%,rgba(205,47,24,.66) 52%,transparent 100%),
-    radial-gradient(ellipse 2px 5px at 22px 110px,rgba(255,248,209,.98),rgba(255,104,38,.72) 58%,transparent 100%);
+    radial-gradient(ellipse 5px 24px at 18px 30px,rgba(255,250,210,1) 0 9%,rgba(255,207,112,.98) 22%,rgba(255,105,28,.86) 52%,rgba(166,24,8,.22) 76%,transparent 100%),
+    radial-gradient(ellipse 7px 31px at 72px 104px,rgba(255,242,190,1) 0 8%,rgba(255,184,82,.98) 23%,rgba(255,76,20,.88) 54%,rgba(146,15,7,.2) 78%,transparent 100%),
+    radial-gradient(ellipse 4px 19px at 44px 62px,rgba(255,255,220,1) 0 10%,rgba(255,195,93,.96) 26%,rgba(255,88,25,.8) 58%,transparent 100%),
+    radial-gradient(ellipse 8px 36px at 128px 52px,rgba(255,235,177,.98) 0 8%,rgba(255,151,55,.92) 25%,rgba(224,48,12,.78) 57%,transparent 100%),
+    radial-gradient(ellipse 4px 17px at 22px 120px,rgba(255,255,220,1) 0 12%,rgba(255,178,74,.9) 34%,rgba(230,65,17,.7) 64%,transparent 100%);
   background-size:173px 211px,257px 293px,119px 167px,331px 347px,91px 137px;
   background-position:18px 20px,83px 71px,42px 12px,120px 93px,7px 48px;
-  filter:blur(.35px) drop-shadow(0 0 5px rgba(255,111,49,.9)) drop-shadow(0 0 13px rgba(255,66,25,.42));
+  filter:blur(.55px) drop-shadow(0 0 8px rgba(255,137,43,.96)) drop-shadow(0 0 20px rgba(255,54,12,.62));
   animation:effect-embers-rise var(--effect-duration,16s) linear infinite;
 }
 .effect-layer[data-effect="embers"]::after {
