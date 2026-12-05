@@ -55,7 +55,8 @@
       if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
     });
     mediaVideo.addEventListener('error', () => {
-      if (activeMediaPlaylist.length > 1) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
+      const caption = document.getElementById('mediaPlayerCaption');
+      if (caption) caption.textContent = 'VIDEO UNAVAILABLE · CHECK THE FILE OR LINK';
     });
   }
 
