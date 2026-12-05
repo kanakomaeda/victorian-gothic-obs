@@ -542,17 +542,15 @@ body {
 
 .effect-layer[data-effect="moonlight"]::before {
   background:
-    radial-gradient(ellipse 20% 18% at 82% 10%,rgba(215,226,255,.32),transparent 75%),
-    linear-gradient(118deg,transparent 42%,rgba(185,202,245,.055) 47%,rgba(215,226,255,.18) 49%,rgba(185,202,245,.07) 51%,transparent 57%),
-    linear-gradient(112deg,transparent 62%,rgba(172,192,239,.10) 67%,transparent 73%),
-    linear-gradient(104deg,transparent 24%,rgba(187,204,244,.055) 30%,transparent 36%);
-  filter:blur(19px);
+    radial-gradient(ellipse 12% 15% at 82% 11%,rgba(218,226,244,.22),transparent 72%),
+    radial-gradient(ellipse 24% 28% at 82% 12%,rgba(143,162,198,.10),transparent 82%);
+  filter:blur(24px);
 }
 .effect-layer[data-effect="moonlight"]::after {
   background:
-    radial-gradient(ellipse 34% 13% at 82% 13%,rgba(212,225,255,.18),transparent 82%),
-    linear-gradient(180deg,rgba(178,198,238,.035),transparent 40%);
-  filter:blur(34px);
+    radial-gradient(ellipse 36% 17% at 82% 13%,rgba(179,194,220,.08),transparent 84%),
+    linear-gradient(180deg,transparent 16%,rgba(119,137,169,.018) 62%,transparent 90%);
+  filter:blur(38px);
 }
 
 .effect-layer[data-effect="arcane-runes"]::before {
