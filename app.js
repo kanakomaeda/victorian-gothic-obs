@@ -286,46 +286,28 @@
   };
   initGhielBats();
   let brandIntroTimer = 0;
-  const brandRevealFrames = [
-    { opacity: 0, transform: 'scale(.18)', filter: 'blur(5px)' },
-    { opacity: 1, transform: 'scale(1.12)', filter: 'blur(0)' , offset: .68 },
-    { opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }
-  ];
+  let brandRevealTimer = 0;
   const playBrandIntro = (overlayRoot, enabled, loop = false) => {
     if (!overlayRoot) return;
     window.clearTimeout(brandIntroTimer);
-    const revealTargets = [
-      document.querySelector('.brand-logo'),
-      document.querySelector('.brand-text')
-    ].filter(element => element && !element.hidden);
-    revealTargets.forEach(element => {
-      if (typeof element.getAnimations === 'function') {
-        element.getAnimations().forEach(animation => animation.cancel());
-      }
-    });
+    window.clearTimeout(brandRevealTimer);
     overlayRoot.classList.remove('brand-intro-running');
     overlayRoot.classList.remove('brand-loop-running');
     overlayRoot.classList.remove('brand-reveal');
     if (!enabled || !document.querySelector('.brand-intro')) return;
+    // Use a CSS class for the reveal instead of the Web Animations API.
+    // OBS Browser Source has shown inconsistent WAAPI behavior for this logo.
     void overlayRoot.offsetWidth;
     brandIntroStartedAt = performance.now();
     overlayRoot.classList.add('brand-intro-running');
     brandIntroTimer = window.setTimeout(() => {
       overlayRoot.classList.remove('brand-intro-running');
       if (loop) overlayRoot.classList.add('brand-loop-running');
-      const animated = revealTargets.filter(element => typeof element.animate === 'function');
-      if (animated.length) {
-        animated.forEach(element => {
-          element.animate(brandRevealFrames, {
-            duration: 1150,
-            easing: 'cubic-bezier(.18,.78,.22,1)',
-            fill: 'both'
-          });
-        });
-      } else {
-        overlayRoot.classList.add('brand-reveal');
-        window.setTimeout(() => overlayRoot.classList.remove('brand-reveal'), 1150);
-      }
+      void overlayRoot.offsetWidth;
+      overlayRoot.classList.add('brand-reveal');
+      brandRevealTimer = window.setTimeout(() => {
+        overlayRoot.classList.remove('brand-reveal');
+      }, 1200);
     }, 4000);
   };
   if (brandValue) playBrandIntro(root, true, useGhielLogo);
