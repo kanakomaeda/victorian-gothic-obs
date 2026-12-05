@@ -214,6 +214,7 @@
   }
 
   // True 3D GHIEL bats: sculpted body, head, ears and extruded wing membranes.
+  let brandIntroStartedAt = 0;
   const initGhielBats = async () => {
     const holder = document.querySelector('.brand-intro-bats');
     const canvas = holder && holder.querySelector('.brand-bats-webgl');
@@ -266,13 +267,13 @@
         if(disposed)return;
         frame=requestAnimationFrame(animate);
         if(!root.classList.contains('brand-intro-running')){renderer.clear();return;}
-        const t=Math.min(1,(now-started)/4000);
+        const t=Math.min(1,(now-brandIntroStartedAt)/4000);
         bats.forEach((bat,i)=>{
           const p=(t+i*.105)%1,phase=bat.userData.phase;
           bat.position.set((p-.5)*15,Math.sin(p*Math.PI*2+phase)*.8+(i-2)*.22,-i*.72);
           bat.rotation.set(Math.sin(p*6+phase)*.12,Math.sin(p*5+phase)*.22,Math.sin(p*7+phase)*.1);
           bat.scale.setScalar((.72+(i%3)*.18)*(.78+p*.5));
-          const flap=Math.sin((now-started)*.027+phase);
+          const flap=Math.sin((now-brandIntroStartedAt)*.027+phase);
           bat.userData.wings.forEach(({pivot,side})=>{pivot.rotation.z=side*(.12+flap*.82);pivot.rotation.x=.16+Math.cos((now-started)*.027+phase)*.22;});
         });
         renderer.render(scene,camera);
@@ -293,6 +294,7 @@
     overlayRoot.classList.remove('brand-reveal');
     if (!enabled || !document.querySelector('.brand-intro')) return;
     void overlayRoot.offsetWidth;
+    brandIntroStartedAt = performance.now();
     overlayRoot.classList.add('brand-intro-running');
     brandIntroTimer = window.setTimeout(() => {
       overlayRoot.classList.remove('brand-intro-running');
