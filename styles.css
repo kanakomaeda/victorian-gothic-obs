@@ -653,3 +653,83 @@ body {
     repeating-linear-gradient(78deg,transparent 0 170px,rgba(255,126,54,.12) 171px 172px,transparent 174px 281px);
   filter:blur(26px);
 }
+
+
+/* GHIEL Top Brand intro: four seconds of bats and drifting smoke, then a
+   controlled zoom-out reveal. The effect is scoped to the Top Brand only. */
+.brand-intro {
+  position:absolute; inset:-54px -190px -46px; z-index:4;
+  pointer-events:none; overflow:visible; opacity:0; visibility:hidden;
+}
+.brand-intro-bats {
+  position:absolute; inset:0; display:block; opacity:0;
+  color:#090609; text-shadow:0 0 5px #b51632,0 0 13px rgba(166,10,35,.7);
+  font-size:clamp(24px,2.1vw,42px);
+}
+.brand-intro-bats span { position:absolute; top:50%; left:50%; opacity:0; }
+.brand-intro-bats span:nth-child(1){--dx:-390px;--dy:-72px;--rot:-18deg;--delay:0s}
+.brand-intro-bats span:nth-child(2){--dx:-245px;--dy:55px;--rot:14deg;--delay:.35s}
+.brand-intro-bats span:nth-child(3){--dx:0px;--dy:-105px;--rot:-8deg;--delay:.7s}
+.brand-intro-bats span:nth-child(4){--dx:245px;--dy:54px;--rot:17deg;--delay:1.05s}
+.brand-intro-bats span:nth-child(5){--dx:390px;--dy:-65px;--rot:-15deg;--delay:1.4s}
+.brand-intro-smoke,.brand-intro-smoke::before,.brand-intro-smoke::after {
+  position:absolute; left:50%; top:50%; width:65%; height:115px;
+  border-radius:50%; pointer-events:none;
+}
+.brand-intro-smoke {
+  background:radial-gradient(ellipse,rgba(175,164,169,.26),rgba(75,65,72,.17) 38%,transparent 72%);
+  filter:blur(17px); opacity:0; transform:translate(-50%,-50%) scale(.45);
+}
+.brand-intro-smoke::before,.brand-intro-smoke::after {
+  content:""; left:0; top:0; background:radial-gradient(ellipse,rgba(189,177,183,.2),rgba(69,59,66,.12) 42%,transparent 72%);
+  filter:blur(23px);
+}
+.brand-intro-smoke::before{transform:translate(-24%,-23%) scale(.82)}
+.brand-intro-smoke::after{transform:translate(30%,18%) scale(1.18)}
+.brand-intro-running .brand-intro { opacity:1; visibility:visible; }
+.brand-intro-running .brand-intro-bats { animation:ghiel-bats-cloud 4s ease-in-out both; }
+.brand-intro-running .brand-intro-bats span {
+  animation:ghiel-bat-cross 2.7s var(--delay) ease-in-out both;
+}
+.brand-intro-running .brand-intro-smoke {
+  animation:ghiel-smoke-roll 4s ease-out both;
+}
+.brand-intro-running .brand-intro-smoke::before { animation:ghiel-smoke-drift 3.8s ease-in-out both; }
+.brand-intro-running .brand-intro-smoke::after { animation:ghiel-smoke-drift 4s .15s ease-in-out both reverse; }
+.brand-intro-running .brand { opacity:0; transform:scale(1.32); filter:blur(2px); }
+.brand-reveal .brand {
+  transform-origin:center;
+  animation:ghiel-brand-zoom-out .95s cubic-bezier(.18,.78,.22,1) both;
+}
+@keyframes ghiel-bats-cloud {
+  0%{opacity:0} 12%,82%{opacity:1} 100%{opacity:0}
+}
+@keyframes ghiel-bat-cross {
+  0%{opacity:0;transform:translate(-50%,-50%) translate3d(calc(var(--dx)*-.24),calc(var(--dy)*-.4),0) scale(.28) rotate(-25deg)}
+  18%{opacity:1}
+  72%{opacity:.95}
+  100%{opacity:0;transform:translate(-50%,-50%) translate3d(var(--dx),var(--dy),0) scale(1.08) rotate(var(--rot))}
+}
+@keyframes ghiel-smoke-roll {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  18%{opacity:.9}
+  70%{opacity:.72;transform:translate(-50%,-58%) scale(1.25)}
+  100%{opacity:0;transform:translate(-50%,-76%) scale(1.7)}
+}
+@keyframes ghiel-smoke-drift {
+  0%{opacity:0;filter:blur(28px)}
+  35%{opacity:.8}
+  100%{opacity:0;filter:blur(38px);transform:translate(12%,-75%) scale(1.5)}
+}
+@keyframes ghiel-brand-zoom-out {
+  0%{opacity:0;transform:scale(2.65);filter:blur(3px)}
+  100%{opacity:1;transform:scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .brand-intro-running .brand-intro,.brand-intro-running .brand-intro-bats,
+  .brand-intro-running .brand-intro-bats span,.brand-intro-running .brand-intro-smoke,
+  .brand-intro-running .brand-intro-smoke::before,.brand-intro-running .brand-intro-smoke::after,
+  .brand-reveal .brand { animation:none !important; }
+  .brand-intro-running .brand-intro { display:none; }
+  .brand-intro-running .brand { opacity:1; transform:none; }
+}
