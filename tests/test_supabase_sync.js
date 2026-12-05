@@ -97,8 +97,9 @@ assert.ok(effectCss.includes('effect-moon-haze'), 'Moonlight CSS fallback should
 
 assert.ok(gamingHtml.includes('brand-intro-bats'));
 assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(appJs.includes("root.classList.add('brand-intro-running')"));
+assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
 assert.ok(appJs.includes("}, 4000);"));
+assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-out'));
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-roll'));
 assert.ok(effectCss.includes('@keyframes ghiel-bat-cross'));
