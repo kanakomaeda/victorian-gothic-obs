@@ -40,7 +40,12 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <label for="tickerPixelsPerSecond">Gazette scroll speed <output id="tickerSpeedOut">60</output> px/sec</label><input id="tickerPixelsPerSecond" type="range" min="10" max="120" step="5" value="60">
 <label for="cameraLabel">Camera Caption</label><input id="cameraLabel" value="LIVE FROM SAPPHIRE 1" maxlength="48">
 <div class="check"><input type="checkbox" id="camera"><label for="camera">Show camera frame</label></div>
-<div class="check"><input type="checkbox" id="ticker"><label for="ticker">Show Gothic Gazette ticker</label></div><div class="check"><input type="checkbox" id="status"><label for="status">Show ON AIR status and elapsed timer</label></div><div class="grid2"><div><label for="cameraWidth">Camera width (px)</label><input id="cameraWidth" type="number" min="220" max="520" value="330"></div><div><label for="cameraHeight">Camera height (px)</label><input id="cameraHeight" type="number" min="120" max="520" value="270"></div></div><h3>Visual Effects</h3>
+<div class="check"><input type="checkbox" id="ticker"><label for="ticker">Show Gothic Gazette ticker</label></div><div class="check"><input type="checkbox" id="status"><label for="status">Show ON AIR status and elapsed timer</label></div><div class="grid2"><div><label for="cameraWidth">Camera width (px)</label><input id="cameraWidth" type="number" min="220" max="520" value="330"></div><div><label for="cameraHeight">Camera height (px)</label><input id="cameraHeight" type="number" min="120" max="520" value="270"></div></div><h3>Japanese Voice</h3>
+<div class="check"><input type="checkbox" id="japaneseVoice" checked><label for="japaneseVoice">Enable Japanese voice in OBS</label></div>
+<label for="voiceTestText">Japanese voice test message</label><textarea id="voiceTestText" maxlength="300">チャンネル登録ありがとうございます。また会いに来てくださいね。</textarea>
+<div class="actions"><button id="testJapaneseVoice" class="secondary" type="button">Test Japanese Voice in OBS</button></div>
+<p class="hint">This test is sent to the selected OBS scene and spoken by that OBS Browser Source—not by the Chrome Control Panel. Sign in to send the test. A Japanese voice must be available in OBS's built-in browser.</p>
+<h3>Visual Effects</h3>
 <label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="mist">Realistic Gothic Fog</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
 <div class="grid2"><div><label for="effectIntensity">Intensity <output id="intensityOut">65</output>%</label><input type="range" id="effectIntensity" min="0" max="100" value="65"></div><div><label for="effectOpacity">Opacity <output id="opacityOut">70</output>%</label><input type="range" id="effectOpacity" min="0" max="100" value="70"></div></div>
 <label for="effectSpeed">Animation speed <output id="speedOut">100</output>%</label><input type="range" id="effectSpeed" min="25" max="300" value="100">
@@ -52,6 +57,6 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. Browser speech audio may require a click on a test button.</p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./control-panel.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
+<script src="./control-panel.js?v=20261205-japanese-voice-test-v1"></script>
 </body>
 </html>
