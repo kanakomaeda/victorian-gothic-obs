@@ -32,10 +32,10 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(gamingHtml.includes('styles.css?v=20261205-threejs-webgl'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261205-threejs-webgl'));
-assert.ok(gamingHtml.includes('app.js?v=20261205-threejs-webgl'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-threejs-webgl'));
+assert.ok(gamingHtml.includes('styles.css?v=20261205-embers-visibility'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261205-embers-visibility'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-embers-visibility'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-embers-visibility'));
 assert.ok(panelHtml.includes('control-panel.js?v=20261205-empty-labels'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
@@ -46,8 +46,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.doesNotMatch(appJs, /getContext\('2d'/);
-assert.ok(gamingHtml.includes('app.js?v=20261205-threejs-webgl'));
-assert.ok(broadcastHtml.includes('app.js?v=20261205-threejs-webgl'));
+assert.ok(gamingHtml.includes('app.js?v=20261205-embers-visibility'));
+assert.ok(broadcastHtml.includes('app.js?v=20261205-embers-visibility'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -55,3 +55,8 @@ assert.ok(effectCss.includes('mix-blend-mode: screen !important;'),
   'WebGL and CSS effects must retain the overlay screen blend.');
 
 console.log('Supabase control-panel, realtime sync, cache-busting, and all effect preset checks passed.');
+
+assert.match(appJs, /uPointScale:\{value:overlayEffect === 'embers' \? 180 : 34\}/);
+assert.match(appJs, /overlayEffect === 'embers' \? random\(0\.42,1\.05\)/);
+assert.match(appJs, /uPointScale \*\/ max\(1\.0, -mv\.z\)/);
+assert.ok(effectCss.includes('drop-shadow(0 0 18px rgba(255,130,58,.72))'));
