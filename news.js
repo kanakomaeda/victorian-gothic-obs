@@ -118,7 +118,7 @@
     const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 60, 10, 120);
     const segmentWidth = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
     if (segmentWidth > 0) {
-      ticker.style.animationDuration = Math.max(1, segmentWidth / pixelsPerSecond) + 's';
+      ticker.style.setProperty('--ticker-animation-duration', Math.max(1, segmentWidth / pixelsPerSecond) + 's');
     }
   };
   const renderEmptyState = message => {

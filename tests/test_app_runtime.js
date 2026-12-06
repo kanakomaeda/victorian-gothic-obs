@@ -170,12 +170,12 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 1, 'the first playlist item is started automatically');
   media.elements.mediaPlayerVideo.eventListeners.ended[0]();
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 2, 'the ended handler advances and starts the next loop item');
-  assert.ok(Number.parseFloat(env.elements.tickerTrack.style.animationDuration) > 0,
+  assert.ok(Number.parseFloat(env.elements.tickerTrack.style['--ticker-animation-duration']) > 0,
             'ticker duration is a positive value derived from segment width and configured pixel velocity');
   const slowEnv = createEnvironment('?tickerPixelsPerSecond=10');
   const fastEnv = createEnvironment('?tickerPixelsPerSecond=120');
-  assert.ok(Number.parseFloat(slowEnv.elements.tickerTrack.style.animationDuration) >
-            Number.parseFloat(fastEnv.elements.tickerTrack.style.animationDuration),
+  assert.ok(Number.parseFloat(slowEnv.elements.tickerTrack.style['--ticker-animation-duration']) >
+            Number.parseFloat(fastEnv.elements.tickerTrack.style['--ticker-animation-duration']),
             'lower pixel velocity means a longer duration');
 }
 
