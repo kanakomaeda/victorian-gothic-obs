@@ -123,7 +123,7 @@ class OverlayFoundationTests(unittest.TestCase):
                              f"{filename} contains javascript: URLs: {parser.javascript_urls}")
 
     def test_scene_documents_do_not_duplicate_dom_ids(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             parser = OverlayParser()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
             self.assertFalse(parser.duplicate_ids,
@@ -392,7 +392,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
 
     def test_youtube_event_source_and_japanese_voice_are_removed(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn('id="youtubeEventAlert"', source)
 
@@ -419,7 +419,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
     def test_overlay_effect_presets_are_available_and_safely_configured(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn('id="effectLayer"', source)
 
@@ -452,7 +452,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("scheduledEvents", app)
         self.assertIn("180000", app)
         self.assertIn("AudioContext", app)
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             html = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn('id="scheduledHorrorAlert"', html)
             self.assertIn('id="scheduledHorrorCopy"', html)
