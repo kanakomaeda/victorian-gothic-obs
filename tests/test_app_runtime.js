@@ -176,7 +176,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(mixedMedia.elements.mediaPlayerAudio.hidden, false, 'the audio player is visible for MP3 items');
   assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, true, 'the video player is hidden for MP3 items');
   assert.equal(mixedMedia.elements.mediaPlayerAudio.src, 'https://media.example/sample.mp3', 'the MP3 URL is assigned to the audio player');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.muted, false, 'MP3 playback is not muted');
+  assert.equal(mixedMedia.elements.mediaPlayerAudio.muted, true, 'Control Panel preview keeps MP3 audio muted to prevent duplicate sound');
   assert.equal(mixedMedia.elements.mediaPlayerAudio.playCalls, 1, 'the MP3 starts automatically');
   mixedMedia.elements.mediaPlayerAudio.eventListeners.ended[0]();
   assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, false, 'the next video becomes visible after the MP3 ends');
