@@ -2,35 +2,9 @@
   'use strict';
 
   // Keep this value in sync with version.json for each published overlay release.
-  const BUILD_VERSION = '20261206-auto-update-check-v1';
+  const BUILD_VERSION = '20261206-safe-update-notice-v2';
   const CHECK_INTERVAL_MS = 60 * 1000;
-  const IDLE_BEFORE_RELOAD_MS = 15 * 1000;
-  let updateAvailable = false;
-  let idleSince = 0;
-  let reloadStarted = false;
-
-  function overlayIsIdle() {
-    const video = document.getElementById('mediaPlayerVideo');
-    const audio = document.getElementById('mediaPlayerAudio');
-    const streamAlert = document.getElementById('streamAlert');
-    const breakingNews = document.getElementById('breakingNews');
-    const scheduledAlert = document.getElementById('scheduledHorrorAlert');
-
-    const mediaPlaying = (video && !video.paused) || (audio && !audio.paused);
-    const alertVisible = (streamAlert && streamAlert.classList.contains('is-visible')) ||
-      (breakingNews && breakingNews.classList.contains('is-visible')) ||
-      (scheduledAlert && !scheduledAlert.hidden);
-
-    return !mediaPlaying && !alertVisible;
-  }
-
-  function reloadWithFreshDocument() {
-    if (reloadStarted) return;
-    reloadStarted = true;
-    const target = new URL(window.location.href);
-    target.searchParams.set('_vg_update', updateAvailable);
-    window.location.replace(target.toString());
-  }
+  let announcedVersion = '';
 
   async function checkForOverlayUpdate() {
     try {
@@ -38,24 +12,24 @@
         cache: 'no-store'
       });
       if (!response.ok) return;
+
       const release = await response.json();
       const remoteVersion = String(release && release.version || '').trim();
       if (!remoteVersion || remoteVersion === BUILD_VERSION) {
-        updateAvailable = false;
-        idleSince = 0;
+        announcedVersion = '';
         return;
       }
 
-      updateAvailable = remoteVersion;
-      if (!overlayIsIdle()) {
-        idleSince = 0;
-        return;
-      }
+      if (announcedVersion === remoteVersion) return;
+      announcedVersion = remoteVersion;
 
-      if (!idleSince) idleSince = Date.now();
-      if (Date.now() - idleSince >= IDLE_BEFORE_RELOAD_MS) {
-        reloadWithFreshDocument();
-      }
+      // An OBS Browser Source cannot reliably read OBS streaming state. Never
+      // reload automatically: the operator must refresh the source while offline.
+      console.info(
+        '[Victorian Gothic] Overlay update available:',
+        remoteVersion,
+        'Refresh the OBS Browser Source manually when the stream is offline.'
+      );
     } catch (error) {
       // A temporary network or Pages deployment issue must not interrupt the overlay.
       console.warn('[Victorian Gothic] Automatic update check failed:', error);
