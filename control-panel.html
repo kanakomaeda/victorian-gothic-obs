@@ -48,14 +48,19 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <div class="check"><input type="checkbox" id="camera"><label for="camera">Show camera frame</label></div>
 <div class="check"><input type="checkbox" id="ticker"><label for="ticker">Show Gothic Gazette ticker</label></div><div class="check"><input type="checkbox" id="status"><label for="status">Show ON AIR status and elapsed timer</label></div><div class="grid2"><div><label for="cameraWidth">Camera width (px)</label><input id="cameraWidth" type="number" min="220" max="520" value="330"></div><div><label for="cameraHeight">Camera height (px)</label><input id="cameraHeight" type="number" min="120" max="520" value="270"></div></div>
 <h3>Media Player · Under Camera</h3>
-<p class="hint">Upload video files and MP3 audio files to the shared OBS playlist. You can also add direct MP4/WebM/OGG video links.</p>
+<p class="hint">Video and MP3 have separate playlists. Choosing one playlist automatically stops the other format in OBS.</p>
 <input id="mediaFiles" type="file" accept="video/mp4,video/webm,video/ogg" multiple hidden>
 <input id="audioFiles" type="file" accept="audio/mpeg,.mp3" multiple hidden>
 <div class="actions"><button id="chooseMediaFiles" type="button">Upload Video Files</button><button id="chooseAudioFiles" type="button">Upload MP3 Files</button></div>
 <label for="mediaLink">Direct video URL</label><input id="mediaLink" type="url" placeholder="https://example.com/video.mp4">
 <div class="actions"><button id="addMediaLink" type="button">Add Video Link</button></div>
-<p class="hint">Videos and MP3 files are uploaded directly to the public GitHub media repository. Maximum file size: 25 MB per file. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
-<div id="mediaPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No videos added yet.</p></div>
+<p class="hint">Uploads go to the public GitHub media repository. Maximum file size: 40 MB per file. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
+<h3>Video Playlist</h3>
+<div class="actions"><button id="playVideoPlaylist" type="button">Play Video Playlist in OBS</button></div>
+<div id="videoPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No videos added yet.</p></div>
+<h3>MP3 Playlist</h3>
+<div class="actions"><button id="playAudioPlaylist" type="button">Play MP3 Playlist in OBS</button></div>
+<div id="audioPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No MP3 files added yet.</p></div>
 <h3>Scheduled Event Messages</h3>
 <p class="hint">Add up to 30 daily announcements. Each appears 3 minutes before its scheduled time, using your computer's local time. Each message appears once daily, 3 minutes before its scheduled time.</p>
 <div class="grid2"><div><label for="scheduledTime">Event time</label><input id="scheduledTime" type="time"></div><div><label for="scheduledDuration">Display duration (seconds)</label><input id="scheduledDuration" type="number" min="5" max="120" value="30"></div></div>
