@@ -457,7 +457,7 @@ class OverlayFoundationTests(unittest.TestCase):
         panel_html = (ROOT / "control-panel.html").read_text(encoding="utf-8")
         self.assertIn("id=\"scheduledTime\"", panel_html)
         self.assertIn("id=\"scheduledMessage\"", panel_html)
-        self.assertIn("id=\"scheduledRepeatInterval\"", panel_html)
+        self.assertIn("id=\"scheduledRepeatInterval\"", panel_html)\n        self.assertIn("Repeat interval (HH:MM)", panel_html)
         self.assertIn("id=\"addScheduledEvent\"", panel_html)
         self.assertIn("repeatInterval", panel_js)
         self.assertIn("JSON.stringify(d.scheduledEvents)", panel_js)
