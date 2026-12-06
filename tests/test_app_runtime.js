@@ -192,8 +192,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
   assert.equal(env.selectors['.camera-column'].hidden, true);
   assert.equal(env.selectors['.status-panel'].hidden, true);
-  assert.equal(env.intervals.length, 0,
-               'a hidden status panel should not keep an unnecessary clock interval running');
+  assert.equal(env.intervals.length, 1,
+               'a hidden status panel skips the clock but keeps the scheduled-events watcher active');
   assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);
   assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), true);
   assert.equal(env.elements.ticker.hidden, true);
@@ -211,8 +211,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const env = createEnvironment('?camera=off');
   assert.equal(env.selectors['.camera-column'].hidden, true);
   assert.equal(env.selectors['.status-panel'].hidden, false);
-  assert.equal(env.intervals.length, 0,
-               'a hidden camera column must not keep its nested status clock interval running');
+  assert.equal(env.intervals.length, 1,
+               'a hidden camera column skips the clock but keeps the scheduled-events watcher active');
 }
 
 {
