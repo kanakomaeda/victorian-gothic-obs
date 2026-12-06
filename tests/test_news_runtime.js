@@ -17,7 +17,7 @@ class MockElement {
     this.tagName = tag;
     this.textContent = '';
     this.children = [];
-    this.style = {};
+    this.style = { setProperty(name, value) { this[name] = value; } };
     this.attributes = {};
   }
   replaceChildren(...items) { this.children = [...items]; }
@@ -104,7 +104,7 @@ const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir
   assert.equal(env.intervals[0].delay, 5 * 60 * 1000, 'news refresh defaults to five minutes');
   assert.equal(env.clearedTimers.length, 3, 'each completed feed request clears its timeout');
   assert.equal(env.ticker.children.length, 2, 'ticker renders duplicate segments for seamless scrolling');
-  assert.ok(Number.parseFloat(env.ticker.style.animationDuration) > 0,
+  assert.ok(Number.parseFloat(env.ticker.style['--ticker-animation-duration']) > 0,
             'RSS ticker duration scales with headline width at the configured balanced velocity');
   const renderedLinks = env.ticker.children[0].children.filter(child => child.tagName === 'a');
   const titles = renderedLinks.map(link => link.textContent);
@@ -209,13 +209,13 @@ const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir
   const speedFeed = async () => rssResponse([officialItem('Ticker speed verification headline', 'speed-check')]);
   const defaultSpeed = await runNews('?tickerPixelsPerSecond=60', [], speedFeed);
   const defaultWidth = defaultSpeed.ticker.children[0].scrollWidth || defaultSpeed.ticker.children[0].textContent.length * 15;
-  assert.equal(Number.parseFloat(defaultSpeed.ticker.style.animationDuration), Math.max(1, defaultWidth) / 60, 'RSS ticker uses the shared 60 px/sec default');
+  assert.equal(Number.parseFloat(defaultSpeed.ticker.style['--ticker-animation-duration']), Math.max(1, defaultWidth) / 60, 'RSS ticker uses the shared 60 px/sec default');
   const minimumSpeed = await runNews('?tickerPixelsPerSecond=1', [], speedFeed);
   const minimumWidth = minimumSpeed.ticker.children[0].scrollWidth || minimumSpeed.ticker.children[0].textContent.length * 15;
-  assert.equal(Number.parseFloat(minimumSpeed.ticker.style.animationDuration), Math.max(1, minimumWidth) / 10, 'RSS ticker speed is clamped to 10 px/sec minimum');
+  assert.equal(Number.parseFloat(minimumSpeed.ticker.style['--ticker-animation-duration']), Math.max(1, minimumWidth) / 10, 'RSS ticker speed is clamped to 10 px/sec minimum');
   const maximumSpeed = await runNews('?tickerPixelsPerSecond=999', [], speedFeed);
   const maximumWidth = maximumSpeed.ticker.children[0].scrollWidth || maximumSpeed.ticker.children[0].textContent.length * 15;
-  assert.equal(Number.parseFloat(maximumSpeed.ticker.style.animationDuration), Math.max(1, maximumWidth) / 120, 'RSS ticker speed is clamped to 120 px/sec maximum');
+  assert.equal(Number.parseFloat(maximumSpeed.ticker.style['--ticker-animation-duration']), Math.max(1, maximumWidth) / 120, 'RSS ticker speed is clamped to 120 px/sec maximum');
 
   console.log('VAMPIR Global RSS ticker runtime smoke tests passed.');
 })().catch(error => {
