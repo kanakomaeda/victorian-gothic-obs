@@ -51,7 +51,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .ticker { position: absolute; left: 68px; right: 68px; bottom: 58px; height: 58px; display: flex; align-items: center; overflow: hidden; }
 .ticker-title { height: 100%; display: flex; align-items: center; padding: 0 22px; background: linear-gradient(90deg, #581326, #310b17); border-right: 1px solid var(--line); font-size: 20px; letter-spacing: 1.8px; white-space: nowrap; }
 .ticker-window { flex: 1; overflow: hidden; }
-.ticker-track { display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 30px; letter-spacing: 1.2px; color: #e2d9dc; animation: ticker-scroll 3600s linear infinite; will-change: transform; }
+.ticker-track { position: relative; left: 100%; display: flex; width: max-content; padding-left: 0; white-space: nowrap; font-size: 30px; letter-spacing: 1.2px; color: #e2d9dc; animation: ticker-scroll var(--ticker-animation-duration, 3600s) linear infinite; will-change: transform; }
 .ticker-track span { display: block; flex: 0 0 auto; padding-right: 60px; }
 .ticker-track a { color: inherit; text-decoration: none; }
 .ticker-track a:hover, .ticker-track a:focus-visible { color: #fff; text-decoration: underline; }
@@ -113,20 +113,23 @@ body { color: #e8e0e1; font-family: var(--serif); }
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  /* The Gazette is an intentional broadcast motion element. Keep its
+     right-to-left marquee active even when other motion is reduced. */
   .ticker-track {
-    width: 100% !important;
-    min-width: 0;
-    transform: none !important;
-    animation: none !important;
+    position: relative !important;
+    left: 100% !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    animation: ticker-scroll var(--ticker-animation-duration, 3600s) linear infinite !important;
   }
   .ticker-track span:first-child {
-    flex: 0 1 auto;
+    flex: 0 0 auto !important;
     min-width: 0;
-    overflow: hidden;
-    padding-right: 0;
-    text-overflow: ellipsis;
+    overflow: visible;
+    padding-right: 60px;
+    text-overflow: clip;
   }
-  .ticker-track span:not(:first-child) { display: none; }
+  .ticker-track span:not(:first-child) { display: block !important; }
   .breaking-news.is-visible {
     opacity: 1;
     visibility: visible;
