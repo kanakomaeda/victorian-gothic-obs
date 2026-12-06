@@ -68,7 +68,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
   )]));
-  elements.overlay.dataset.scene = 'gaming';
+  elements.overlay.dataset.scene = 'broadcast';
 
   const selectors = {
     '.brand': new MockElement(''),
@@ -110,7 +110,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   };
   const parentWindow = {};
   const document = {
-    baseURI: 'file:///C:/Victorian-Gothic-OBS/index.html',
+    baseURI: 'file:///C:/Victorian-Gothic-OBS/broadcast.html',
     title: '',
     getElementById(id) {
       assert.ok(elements[id], 'Unexpected element id: ' + id);
@@ -144,8 +144,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 {
   const env = createEnvironment();
-  assert.equal(env.elements.overlay.dataset.scene, 'gaming');
-  assert.equal(env.document.title, 'Victorian Gothic — Gaming Scene');
+  assert.equal(env.elements.overlay.dataset.scene, 'broadcast');
+  assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
   assert.equal(env.selectors['.camera-column'].hidden, false);
   assert.equal(env.selectors['.status-panel'].hidden, false);
   assert.equal(env.elements.ticker.children.length, 0);
@@ -214,12 +214,12 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
-  for (const scene of ['gaming', 'broadcast']) {
+  for (const scene of ['broadcast', 'gaming']) {
     for (const cameraOff of [false, true]) {
       const query = '?scene=' + scene + (cameraOff ? '&camera=off' : '');
       const env = createEnvironment(query);
       const root = env.elements.overlay;
-      assert.equal(root.dataset.scene, scene, scene + ' scene');
+      assert.equal(root.dataset.scene, 'broadcast', 'the retired Gaming scene cannot be selected');
       assert.equal(env.selectors['.camera-column'].hidden, cameraOff,
                    scene + ' camera visibility');
       assert.equal(root.classList.contains('camera-hidden'), cameraOff,
