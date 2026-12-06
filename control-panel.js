@@ -386,8 +386,8 @@ function addMediaLink() {
     mediaStatus('Only HTTP or HTTPS video links are supported.');
     return;
   }
-  if (playlistFor(mediaKind).length >= 50) {
-    mediaStatus('The playlist limit is 50 media items.');
+  if (videoPlaylist.length >= 50) {
+    mediaStatus('The video playlist limit is 50 items.');
     return;
   }
   let fallback = 'Linked video';
