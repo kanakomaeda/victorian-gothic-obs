@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d10">
   <title>Victorian Gothic — Broadcast Studio</title>
-  <link rel="stylesheet" href="./styles.css?v=20261206-scheduled-events-no-smoke-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261206-mp3-media-v1">
 </head>
 <body>
   <main id="overlay" class="overlay" data-scene="broadcast">
@@ -51,6 +51,7 @@
         </section>
         <section class="media-player panel" id="mediaPlayerPanel" hidden aria-label="Media player">
           <video id="mediaPlayerVideo" autoplay muted playsinline controls preload="metadata"></video>
+          <audio id="mediaPlayerAudio" autoplay controls preload="metadata" hidden></audio>
           <div class="media-player-caption" id="mediaPlayerCaption">MEDIA PLAYER</div>
         </section>
         <section class="status-panel panel">
@@ -70,7 +71,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261206-scheduled-no-repeat-v1"></script>
+  <script src="./app.js?v=20261206-mp3-media-v1"></script>
   <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
 </body>
 </html>
