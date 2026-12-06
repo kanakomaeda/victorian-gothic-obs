@@ -15,6 +15,7 @@ const GITHUB_TOKEN_KEY = 'victorianGothicGitHubMediaToken';
 let githubToken = '';
 let mediaPlaylist = [];
 let scheduledEvents = [];
+let editingScheduledIndex = -1;
 const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
@@ -382,9 +383,19 @@ function renderScheduledEvents() {
     const details = document.createElement('div'); details.className = 'media-item-title';
     details.textContent = event.time + ' · ' + event.message + ' (' + event.duration + 's)' + (event.sound === false ? ' · silent' : '');
     const actions = document.createElement('div'); actions.className = 'media-item-actions';
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary'; edit.textContent = 'Edit';
+    edit.addEventListener('click', () => {
+      editingScheduledIndex = index;
+      $('scheduledTime').value = event.time;
+      $('scheduledMessage').value = event.message;
+      $('scheduledDuration').value = event.duration || 30;
+      $('scheduledSound').checked = event.sound !== false;
+      $('addScheduledEvent').textContent = 'Save Scheduled Message';
+      $('scheduledMessage').focus();
+    });
     const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary'; remove.textContent = 'Remove';
-    remove.addEventListener('click', () => { scheduledEvents.splice(index,1); renderScheduledEvents(); update(); if (activeUser) scheduleCloudSave(); });
-    actions.append(remove); item.append(details,actions); list.append(item);
+    remove.addEventListener('click', () => { scheduledEvents.splice(index,1); if (editingScheduledIndex === index) editingScheduledIndex = -1; renderScheduledEvents(); update(); if (activeUser) scheduleCloudSave(); });
+    actions.append(edit,remove); item.append(details,actions); list.append(item);
   });
 }
 function addScheduledEvent() {
