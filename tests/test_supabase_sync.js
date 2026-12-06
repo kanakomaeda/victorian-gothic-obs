@@ -46,8 +46,8 @@ assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1
 
 
 
-assert.ok(broadcastHtml.includes('news.js?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('news.js?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('news.js?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('news.js?v=20261206-gazette-full-width-v1'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
 
