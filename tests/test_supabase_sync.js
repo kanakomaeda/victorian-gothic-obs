@@ -45,7 +45,7 @@ for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightnin
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
 assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
 
 
 
