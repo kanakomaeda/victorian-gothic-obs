@@ -29,6 +29,7 @@ class MockElement {
 
 async function runNews(search = '', cachedItems = [], fetchImpl = async () => { throw new Error('Unexpected fetch'); }) {
   const ticker = new MockElement('div');
+  ticker.parentElement = { clientWidth: 500 };
   const storage = new Map([[CACHE_KEY, JSON.stringify(cachedItems)]]);
   const fetchCalls = [];
   const timers = [];
@@ -208,13 +209,13 @@ const officialItem = (title, id, publisher = 'https://forum.netmarble.com/vampir
 
   const speedFeed = async () => rssResponse([officialItem('Ticker speed verification headline', 'speed-check')]);
   const defaultSpeed = await runNews('?tickerPixelsPerSecond=60', [], speedFeed);
-  const defaultWidth = defaultSpeed.ticker.children[0].scrollWidth || defaultSpeed.ticker.children[0].textContent.length * 15;
+  const defaultWidth = defaultSpeed.ticker.children[0].scrollWidth || defaultSpeed.ticker.children[0].textContent.length * 15 + 560;
   assert.equal(Number.parseFloat(defaultSpeed.ticker.style['--ticker-animation-duration']), Math.max(1, defaultWidth) / 60, 'RSS ticker uses the shared 60 px/sec default');
   const minimumSpeed = await runNews('?tickerPixelsPerSecond=1', [], speedFeed);
-  const minimumWidth = minimumSpeed.ticker.children[0].scrollWidth || minimumSpeed.ticker.children[0].textContent.length * 15;
+  const minimumWidth = minimumSpeed.ticker.children[0].scrollWidth || minimumSpeed.ticker.children[0].textContent.length * 15 + 560;
   assert.equal(Number.parseFloat(minimumSpeed.ticker.style['--ticker-animation-duration']), Math.max(1, minimumWidth) / 10, 'RSS ticker speed is clamped to 10 px/sec minimum');
   const maximumSpeed = await runNews('?tickerPixelsPerSecond=999', [], speedFeed);
-  const maximumWidth = maximumSpeed.ticker.children[0].scrollWidth || maximumSpeed.ticker.children[0].textContent.length * 15;
+  const maximumWidth = maximumSpeed.ticker.children[0].scrollWidth || maximumSpeed.ticker.children[0].textContent.length * 15 + 560;
   assert.equal(Number.parseFloat(maximumSpeed.ticker.style['--ticker-animation-duration']), Math.max(1, maximumWidth) / 120, 'RSS ticker speed is clamped to 120 px/sec maximum');
 
   console.log('VAMPIR Global RSS ticker runtime smoke tests passed.');
