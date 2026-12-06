@@ -323,6 +323,7 @@ async function uploadMediaFiles(fileList, mediaKind = 'video', inputId = 'mediaF
       ? (file.type === 'audio/mpeg' || /\.mp3$/i.test(file.name))
       : ['video/mp4','video/webm','video/ogg'].includes(file.type);
     if (!supported) { mediaStatus(isAudio ? 'Unsupported audio format: ' + file.name + '. Use MP3 files only.' : 'Unsupported video format: ' + file.name + '. Use MP4, WebM, or OGG.'); continue; }
+    if (file.size === 0) { mediaStatus(file.name + ' is empty (0 bytes). Choose a valid MP3 or video file.'); continue; }
     if (file.size > MAX_MEDIA_BYTES) { mediaStatus(file.name + ' is over the 25 MB upload limit.'); continue; }
     const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/-+/g, '-').slice(-110) || (isAudio ? 'audio.mp3' : 'video.mp4');
     const filename = Date.now() + '-' + crypto.randomUUID().slice(0, 8) + '-' + safeName;
