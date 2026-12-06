@@ -409,7 +409,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   nextMinute.setMinutes(nextMinute.getMinutes() + 1);
   const time = [String(nextMinute.getHours()).padStart(2,'0'),String(nextMinute.getMinutes()).padStart(2,'0')].join(':');
   const events = [
-    {time,message:'First scheduled event',duration:5,sound:false},
+    {time,message:'First scheduled event',duration:5,repeatInterval:30,sound:false},
     {time,message:'Second scheduled event',duration:7,sound:false}
   ];
   const query = '?scheduledEvents=' + encodeURIComponent(JSON.stringify(events));

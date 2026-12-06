@@ -40,7 +40,7 @@ function apply(data) {
     else el.value = data[id];
   });
   if (Array.isArray(data.mediaPlaylist)) mediaPlaylist = data.mediaPlaylist.filter(item => item && typeof item.url === 'string').slice(0, 50);
-  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30);
+  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30).map(item => { const raw = Number(item.repeatInterval) || 0; return { ...item, repeatInterval: raw === 0 ? 0 : Math.max(5, Math.min(1440, Math.round(raw))) }; });
   renderMediaPlaylist();
   renderScheduledEvents();
 }
@@ -381,7 +381,7 @@ function renderScheduledEvents() {
   scheduledEvents.forEach((event,index) => {
     const item = document.createElement('div'); item.className = 'media-item';
     const details = document.createElement('div'); details.className = 'media-item-title';
-    details.textContent = event.time + ' · ' + event.message + ' (' + event.duration + 's)' + (event.sound === false ? ' · silent' : '');
+    details.textContent = event.time + ' · ' + event.message + ' (' + event.duration + 's)' + (Number(event.repeatInterval) >= 5 ? ' · every ' + event.repeatInterval + ' min' : ' · no repeat') + (event.sound === false ? ' · silent' : '');
     const actions = document.createElement('div'); actions.className = 'media-item-actions';
     const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary'; edit.textContent = 'Edit';
     edit.addEventListener('click', () => {
@@ -389,6 +389,7 @@ function renderScheduledEvents() {
       $('scheduledTime').value = event.time;
       $('scheduledMessage').value = event.message;
       $('scheduledDuration').value = event.duration || 30;
+      $('scheduledRepeatInterval').value = Number(event.repeatInterval) || 0;
       $('scheduledSound').checked = event.sound !== false;
       $('addScheduledEvent').textContent = 'Save Scheduled Message';
       $('scheduledMessage').focus();
@@ -402,9 +403,11 @@ function addScheduledEvent() {
   const time = $('scheduledTime').value;
   const message = $('scheduledMessage').value.trim();
   const duration = Math.max(5,Math.min(120,Number($('scheduledDuration').value) || 30));
+  const repeatRaw = Number($('scheduledRepeatInterval').value) || 0;
+  const repeatInterval = repeatRaw === 0 ? 0 : Math.max(5,Math.min(1440,Math.round(repeatRaw)));
   if (!time || !message) { setSaveStatus('Enter an event time and message first.'); return; }
   if (editingScheduledIndex < 0 && scheduledEvents.length >= 30) { setSaveStatus('The limit is 30 scheduled messages.'); return; }
-  const eventData = {time,message:message.slice(0,180),duration,sound:$('scheduledSound').checked};
+  const eventData = {time,message:message.slice(0,180),duration,repeatInterval,sound:$('scheduledSound').checked};
   if (editingScheduledIndex >= 0 && editingScheduledIndex < scheduledEvents.length) scheduledEvents[editingScheduledIndex] = eventData;
   else scheduledEvents.push(eventData);
   editingScheduledIndex = -1;
@@ -414,7 +417,7 @@ function addScheduledEvent() {
   renderScheduledEvents();
   update();
   save();
-  setSaveStatus('Scheduled message saved. OBS will display it 3 minutes before the set time.');
+  setSaveStatus(repeatInterval ? 'Scheduled message saved. OBS will repeat it every ' + repeatInterval + ' minutes, with a 3-minute warning.' : 'Scheduled message saved. OBS will display it once daily, 3 minutes before the set time.');
 }
 function restore() {
   try {

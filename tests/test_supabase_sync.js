@@ -25,6 +25,9 @@ assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
 assert.ok(panelJs.includes("JSON.stringify(d.scheduledEvents)"), 'Scheduled messages must be encoded into the control-panel URL.');
+assert.ok(panelHtml.includes('id="scheduledRepeatInterval"'), 'The Control Panel must expose a custom repeat interval.');
+assert.ok(panelJs.includes('repeatInterval'), 'The Control Panel must save the selected repeat interval.');
+assert.ok(appJs.includes('const intervalMs = repeatMinutes >= 5'), 'The overlay must schedule repeated announcements using the saved interval.');
 assert.ok(appJs.includes('JSON.stringify(settings.scheduledEvents)'), 'Scheduled messages must sync from cloud settings to the live OBS overlay.');
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
@@ -40,8 +43,8 @@ for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightnin
 }
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
 
 
 
@@ -57,8 +60,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
