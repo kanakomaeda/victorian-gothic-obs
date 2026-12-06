@@ -440,15 +440,9 @@
       scheduledEvents.forEach((event,index) => {
         const [hours,minutes] = event.time.split(':').map(Number);
         const anchor = new Date(now.getFullYear(),now.getMonth(),now.getDate(),hours,minutes,0,0);
-        const repeatMinutes = Number(event.repeatInterval) || 0;
-        const intervalMs = repeatMinutes >= 5 ? Math.min(1440,repeatMinutes) * 60000 : 0;
-        let target = anchor;
-        if (intervalMs && now.getTime() >= anchor.getTime()) {
-          const nextIndex = Math.floor((now.getTime() - anchor.getTime()) / intervalMs) + 1;
-          target = new Date(anchor.getTime() + nextIndex * intervalMs);
-        }
+        const target = anchor;
         const triggerAt = target.getTime() - 180000;
-        const eventKey = index + ':' + target.getTime();
+        const eventKey = dateKey + ':' + index + ':' + target.getTime();
         if (now.getTime() >= triggerAt && now.getTime() < target.getTime() && !triggeredToday.has(eventKey)) {
           triggeredToday.add(eventKey);
           displayQueue.push(event);
