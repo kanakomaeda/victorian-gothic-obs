@@ -388,7 +388,7 @@
     try { scheduledEvents = normalizeScheduledEvents(JSON.parse(scheduledEventsRaw)); }
     catch (_) { scheduledEvents = []; }
   }
-  if (scheduledEvents.length && scheduledHorrorAlert && scheduledHorrorCopy) {
+  if (scheduledHorrorAlert && scheduledHorrorCopy) {
     const triggeredToday = new Set();
     const displayQueue = [];
     let activeDisplayTimer = null;
