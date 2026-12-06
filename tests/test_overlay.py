@@ -216,6 +216,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("for (let index = 0; index < 2; index += 1)", app)
         self.assertIn("ticker.append(segment)", news)
         self.assertIn("translateX(-50%)", css)
+        self.assertIn("padding-right: calc(60px + var(--ticker-window-width, 0px))", css)
         self.assertIn(".ticker-track span", css)
 
     def test_broadcast_brand_ticker_readability_and_elapsed_timer(self):

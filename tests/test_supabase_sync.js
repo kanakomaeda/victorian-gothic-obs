@@ -38,16 +38,16 @@ const effectCss = read('styles.css');
 for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-right-to-left-v1'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-right-to-left-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-right-to-left-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-right-to-left-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
 
 
 
 
-assert.ok(broadcastHtml.includes('news.js?v=20261206-gazette-right-to-left-v1'));
-assert.ok(broadcastHtml.includes('news.js?v=20261206-gazette-right-to-left-v1'));
+assert.ok(broadcastHtml.includes('news.js?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('news.js?v=20261206-gazette-full-width-v1'));
 assert.ok(effectCss.includes('.effect-layer[data-effect="cinematic"] {\n  mix-blend-mode:normal;'));
 
 
@@ -57,8 +57,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-right-to-left-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-right-to-left-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
