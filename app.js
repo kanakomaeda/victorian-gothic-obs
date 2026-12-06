@@ -32,6 +32,8 @@
     const isAudio = activeMediaType === 'audio';
     const player = isAudio ? audio : video;
     const otherPlayer = isAudio ? video : audio;
+    player.loop = item.loop === true;
+    otherPlayer.loop = false;
     const mediaId = String(item.id || item.url);
     // Keep the two media elements mutually exclusive. Both are paused before
     // switching, and the inactive element has no source to autoplay.
@@ -71,7 +73,15 @@
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
     const audio = document.getElementById('mediaPlayerAudio');
-    if (!panel || !video || !audio || signature === activeMediaSignature) return;
+    if (!panel || !video || !audio) return;
+    if (signature === activeMediaSignature) {
+      activeMediaPlaylist = list.map(item => ({ ...item, mediaKind: mediaType }));
+      activeMediaType = mediaType === 'audio' ? 'audio' : 'video';
+      const currentItem = activeMediaPlaylist[activeMediaIndex];
+      const currentPlayer = activeMediaType === 'audio' ? audio : video;
+      if (currentItem) currentPlayer.loop = currentItem.loop === true;
+      return;
+    }
     activeMediaSignature = signature;
     activeMediaPlaylist = list.map(item => ({ ...item, mediaKind: mediaType }));
     activeMediaType = mediaType === 'audio' ? 'audio' : 'video';
@@ -103,7 +113,12 @@
   const mediaAudio = document.getElementById('mediaPlayerAudio');
   [mediaVideo, mediaAudio].forEach(player => {
     if (!player) return;
-    player.addEventListener('ended', advanceMediaPlaylist);
+    player.addEventListener('ended', () => {
+      const currentItem = activeMediaPlaylist[activeMediaIndex];
+      if (!currentItem || currentItem.mediaKind !== (player === mediaAudio ? 'audio' : 'video')) return;
+      if (currentItem.loop === true) return;
+      advanceMediaPlaylist();
+    });
     player.addEventListener('error', () => {
       const currentItem = activeMediaPlaylist[activeMediaIndex];
       if (!currentItem) return;
