@@ -30,7 +30,7 @@ class AutomaticOverlayUpdateTests(unittest.TestCase):
     def test_version_marker_matches_checker_build(self):
         marker = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
         source = (ROOT / "update-check.js").read_text(encoding="utf-8")
-        self.assertEqual(marker["version"], "20261206-obs-aware-update-v3")
+        self.assertEqual(marker["version"], "20261207-per-file-media-loop-v1")
         self.assertIn("BUILD_VERSION = '" + marker["version"] + "'", source)
 
 
