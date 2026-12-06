@@ -114,7 +114,7 @@ assert.ok(appJs.includes("}, 4500);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
 assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('.brand-intro-smoke'), 'Header smoke layer must be removed.');
 assert.ok(effectCss.includes('display:none !important;'));
 assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
@@ -129,9 +129,9 @@ assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
 assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
