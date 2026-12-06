@@ -134,7 +134,7 @@
         const pixelsPerSecond = Math.max(10,Math.min(120,Number(settings.tickerPixelsPerSecond ?? 60)));
         if (firstSegment) {
           const width = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
-          if (width > 0) tickerTrack.style.animationDuration = Math.max(1,width/pixelsPerSecond) + 's';
+          if (width > 0) tickerTrack.style.setProperty('--ticker-animation-duration', Math.max(1,width/pixelsPerSecond) + 's');
         }
       }
       const effectLayer = document.getElementById('effectLayer');
@@ -473,7 +473,7 @@
       ? (firstSegment.scrollWidth || firstSegment.textContent.length * 15)
       : 0;
     if (segmentWidth > 0) {
-      tickerTrack.style.animationDuration = Math.max(1, segmentWidth / pixelsPerSecond) + 's';
+      tickerTrack.style.setProperty('--ticker-animation-duration', Math.max(1, segmentWidth / pixelsPerSecond) + 's');
     }
   };
   updateTickerScrollSpeed();
