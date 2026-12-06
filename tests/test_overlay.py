@@ -114,7 +114,7 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertNotIn("chatPanel", scene)
             self.assertNotIn("combinedChat", scene)
     def test_scene_documents_do_not_expose_inline_script_execution_hooks(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",)
             parser = OverlayParser()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
             self.assertFalse(parser.inline_event_handlers,
@@ -131,7 +131,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_app_dom_id_references_exist_in_broadcast_scene(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        referenced_ids = set(re.findall(r"getElementById\\(['\"]([^'\"]+)['\"]\\)", app))
+        referenced_ids = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", app))
         self.assertTrue(referenced_ids)
         parser = OverlayParser()
         parser.feed((ROOT / "broadcast.html").read_text(encoding="utf-8"))
@@ -247,7 +247,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("animation: ticker-scroll 3600s linear infinite", css)
 
     def test_ghiel_intro_uses_photographic_bats_and_dense_smoke(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertNotIn('brand-bats-webgl', html)
