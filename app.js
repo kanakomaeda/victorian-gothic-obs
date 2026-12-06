@@ -43,7 +43,7 @@
       player.removeAttribute('src');
       player.dataset.mediaId = mediaId;
       player.src = item.url;
-      player.muted = !isAudio || isPreviewMode;
+      player.muted = isPreviewMode;
       player.load();
     }
     otherPlayer.removeAttribute('src');
