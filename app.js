@@ -16,25 +16,29 @@
     const player = isAudio ? audio : video;
     const otherPlayer = isAudio ? video : audio;
     const mediaId = String(item.id || item.url);
+    // Keep the two media elements mutually exclusive. Both are paused before
+    // switching, and the inactive element has no source to autoplay.
+    [video, audio].forEach(element => element.pause());
     video.hidden = isAudio;
     audio.hidden = !isAudio;
     caption.textContent = item.title || (isAudio ? 'MP3 AUDIO' : 'MEDIA PLAYER');
-    if (player.dataset.mediaId === mediaId) {
-      player.play().catch(() => {});
-      return;
+    if (player.dataset.mediaId !== mediaId) {
+      player.removeAttribute('src');
+      player.dataset.mediaId = mediaId;
+      player.src = item.url;
+      player.muted = !isAudio || isPreviewMode;
+      player.load();
     }
-    otherPlayer.pause();
     otherPlayer.removeAttribute('src');
     otherPlayer.dataset.mediaId = '';
     otherPlayer.load();
-    player.pause();
-    player.dataset.mediaId = mediaId;
-    player.src = item.url;
-    player.muted = !isAudio || isPreviewMode;
-    player.load();
     player.play().catch(() => {
       caption.textContent = (item.title || 'MEDIA') + ' · PLAYBACK BLOCKED';
     });
+    const previous = document.getElementById('mediaPlayerPrevious');
+    const next = document.getElementById('mediaPlayerNext');
+    if (previous) previous.disabled = activeMediaPlaylist.length < 2;
+    if (next) next.disabled = activeMediaPlaylist.length < 2;
   }
   function setMediaPlaylist(value) {
     const list = Array.isArray(value) ? value.filter(item => {
@@ -65,6 +69,13 @@
   function advanceMediaPlaylist() {
     if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
   }
+  function goToPreviousMedia() {
+    if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex - 1 + activeMediaPlaylist.length) % activeMediaPlaylist.length);
+  }
+  const previousMediaButton = document.getElementById('mediaPlayerPrevious');
+  const nextMediaButton = document.getElementById('mediaPlayerNext');
+  if (previousMediaButton) previousMediaButton.addEventListener('click', goToPreviousMedia);
+  if (nextMediaButton) nextMediaButton.addEventListener('click', advanceMediaPlaylist);
   const mediaVideo = document.getElementById('mediaPlayerVideo');
   const mediaAudio = document.getElementById('mediaPlayerAudio');
   [mediaVideo, mediaAudio].forEach(player => {

@@ -50,8 +50,12 @@
           <div class="camera-inner"><span class="camera-label">LIVE FROM SAPPHIRE 1</span></div>
         </section>
         <section class="media-player panel" id="mediaPlayerPanel" hidden aria-label="Media player">
-          <video id="mediaPlayerVideo" autoplay muted playsinline controls preload="metadata"></video>
-          <audio id="mediaPlayerAudio" autoplay controls preload="metadata" hidden></audio>
+          <video id="mediaPlayerVideo" muted playsinline controls preload="metadata"></video>
+          <audio id="mediaPlayerAudio" controls preload="metadata" hidden></audio>
+          <div class="media-player-navigation" aria-label="Media playlist controls">
+            <button id="mediaPlayerPrevious" type="button" class="media-player-nav-button" aria-label="Previous media" disabled>◀ Previous</button>
+            <button id="mediaPlayerNext" type="button" class="media-player-nav-button" aria-label="Next media" disabled>Next ▶</button>
+          </div>
           <div class="media-player-caption" id="mediaPlayerCaption">MEDIA PLAYER</div>
         </section>
         <section class="status-panel panel">
@@ -71,7 +75,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261206-mp3-media-v1"></script>
+  <script src="./app.js?v=20261206-exclusive-media-controls-v1"></script>
   <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
 </body>
 </html>
