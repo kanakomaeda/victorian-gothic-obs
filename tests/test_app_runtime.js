@@ -140,7 +140,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     Math, Date: MockDate, performance: { now: () => now }, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, parentWindow, setNow(value) { now = value; } };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, window, parentWindow, setNow(value) { now = value; } };
 }
 
 {
@@ -401,6 +401,22 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.selectors['.brand-text'].textContent, 'Custom Manor');
   assert.equal(env.selectors['.brand-text'].textContentWrites, 1,
                'a supplied brand override replaces the authored wordmark text once');
+}
+
+
+
+{
+  const env = createEnvironment();
+  const nextMinute = new Date();
+  nextMinute.setMinutes(nextMinute.getMinutes() + 1);
+  const time = [String(nextMinute.getHours()).padStart(2,'0'),String(nextMinute.getMinutes()).padStart(2,'0')].join(':');
+  env.window.victorianGothicSetScheduledEvents([
+    {time,message:'Live shared event update',duration:5,sound:false}
+  ]);
+  assert.equal(env.elements.scheduledHorrorCopy.textContent,'Live shared event update',
+               'a scheduled event received from live shared settings is displayed without reloading the overlay');
+  assert.equal(env.elements.scheduledHorrorAlert.hidden,false,
+               'live shared event updates immediately run the scheduler');
 }
 
 
