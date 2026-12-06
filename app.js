@@ -3,6 +3,7 @@
   let activeMediaPlaylist = [];
   let activeMediaIndex = 0;
   let activeMediaSignature = '';
+  let activeMediaType = 'video';
   let failedMediaIds = new Set();
   const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
   function startMediaItem(index) {
@@ -28,7 +29,7 @@
     }
     activeMediaIndex = selectedIndex;
     const item = activeMediaPlaylist[activeMediaIndex];
-    const isAudio = item.mediaKind === 'audio';
+    const isAudio = activeMediaType === 'audio';
     const player = isAudio ? audio : video;
     const otherPlayer = isAudio ? video : audio;
     const mediaId = String(item.id || item.url);
@@ -60,19 +61,20 @@
     if (previous) previous.disabled = activeMediaPlaylist.length < 2;
     if (next) next.disabled = activeMediaPlaylist.length < 2;
   }
-  function setMediaPlaylist(value) {
+  function setMediaPlaylist(value, mediaType = 'video') {
     const list = Array.isArray(value) ? value.filter(item => {
       if (!item || typeof item.url !== 'string') return false;
       try { const url = new URL(item.url); return url.protocol === 'http:' || url.protocol === 'https:'; }
       catch (_) { return false; }
     }).slice(0, 50) : [];
-    const signature = JSON.stringify(list.map(item => [item.id || '', item.url, item.mediaKind || 'video']));
+    const signature = mediaType + ':' + JSON.stringify(list.map(item => [item.id || '', item.url, item.mediaKind || mediaType]));
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
     const audio = document.getElementById('mediaPlayerAudio');
     if (!panel || !video || !audio || signature === activeMediaSignature) return;
     activeMediaSignature = signature;
-    activeMediaPlaylist = list;
+    activeMediaPlaylist = list.map(item => ({ ...item, mediaKind: mediaType }));
+    activeMediaType = mediaType === 'audio' ? 'audio' : 'video';
     failedMediaIds = new Set();
     if (!list.length) {
       panel.hidden = true;
@@ -130,7 +132,7 @@
 
   const previewQuery = new URLSearchParams(window.location.search);
   if (previewQuery.get('preview') === '1') {
-    try { setMediaPlaylist(JSON.parse(previewQuery.get('mediaPlaylist') || '[]')); }
+    try { setMediaPlaylist(JSON.parse(previewQuery.get('mediaPlaylist') || '[]'), previewQuery.get('mediaType') || 'video'); }
     catch (_) { setMediaPlaylist([]); }
   }
 
@@ -183,7 +185,9 @@
       const scene = 'broadcast';
       root.dataset.scene = scene;
       document.title = 'Victorian Gothic — Broadcast Studio';
-      setMediaPlaylist(settings.mediaPlaylist);
+      const selectedType = settings.activeMediaType === 'audio' ? 'audio' : 'video';
+      const selectedList = selectedType === 'audio' ? (settings.audioPlaylist || []) : (settings.videoPlaylist || settings.mediaPlaylist || []);
+      setMediaPlaylist(selectedList, selectedType);
       const cameraColumn = document.querySelector('.camera-column');
       const statusPanel = document.querySelector('.status-panel');
       const tickerPanel = document.getElementById('ticker');
