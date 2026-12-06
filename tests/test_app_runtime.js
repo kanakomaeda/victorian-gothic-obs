@@ -140,7 +140,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     Math, Date: MockDate, performance: { now: () => now }, Number, String, Array, Object, Set, RegExp
   };
   vm.runInNewContext(appSource, context, { filename: 'app.js' });
-  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, parentWindow, setNow(value) { now = value; } };
+  return { elements, selectors, timers, intervals, listeners, motionListeners, pendingImages, document, window, parentWindow, setNow(value) { now = value; } };
 }
 
 {
@@ -154,7 +154,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.tickerTrack.children[0].textContent, env.elements.tickerTrack.children[1].textContent);
   assert.equal(env.elements.overlay.style['--camera-width'], '330px');
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
-  assert.equal(env.intervals.length, 1, 'only the visible elapsed clock interval runs when scheduled horror is disabled by default');
+  assert.equal(env.intervals.length, 2, 'the visible elapsed clock and idle scheduled-events watcher run by default');
   assert.equal(env.intervals[0].delay, 1000);
   assert.equal(env.elements.clock.textContent, '00:00:00');
   env.setNow(3661000);
@@ -192,8 +192,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
   assert.equal(env.selectors['.camera-column'].hidden, true);
   assert.equal(env.selectors['.status-panel'].hidden, true);
-  assert.equal(env.intervals.length, 0,
-               'a hidden status panel should not keep an unnecessary clock interval running');
+  assert.equal(env.intervals.length, 1,
+               'a hidden status panel skips the clock but keeps the scheduled-events watcher active');
   assert.equal(env.elements.overlay.classList.contains('camera-hidden'), true);
   assert.equal(env.elements.overlay.classList.contains('has-stream-alert'), true);
   assert.equal(env.elements.ticker.hidden, true);
@@ -211,8 +211,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const env = createEnvironment('?camera=off');
   assert.equal(env.selectors['.camera-column'].hidden, true);
   assert.equal(env.selectors['.status-panel'].hidden, false);
-  assert.equal(env.intervals.length, 0,
-               'a hidden camera column must not keep its nested status clock interval running');
+  assert.equal(env.intervals.length, 1,
+               'a hidden camera column skips the clock but keeps the scheduled-events watcher active');
 }
 
 {
@@ -401,6 +401,22 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.selectors['.brand-text'].textContent, 'Custom Manor');
   assert.equal(env.selectors['.brand-text'].textContentWrites, 1,
                'a supplied brand override replaces the authored wordmark text once');
+}
+
+
+
+{
+  const env = createEnvironment();
+  const nextMinute = new Date();
+  nextMinute.setMinutes(nextMinute.getMinutes() + 1);
+  const time = [String(nextMinute.getHours()).padStart(2,'0'),String(nextMinute.getMinutes()).padStart(2,'0')].join(':');
+  env.window.victorianGothicSetScheduledEvents([
+    {time,message:'Live shared event update',duration:5,sound:false}
+  ]);
+  assert.equal(env.elements.scheduledHorrorCopy.textContent,'Live shared event update',
+               'a scheduled event received from live shared settings is displayed without reloading the overlay');
+  assert.equal(env.elements.scheduledHorrorAlert.hidden,false,
+               'live shared event updates immediately run the scheduler');
 }
 
 
