@@ -370,7 +370,8 @@
     }
   }
   // Multiple daily scheduled event messages. Each event triggers three minutes
-  // before its configured computer-local time and keeps its own daily trigger key.
+  // before its configured computer-local time; a custom repeat interval schedules
+  // additional occurrences from that anchor time through the local day.
   const scheduledEventsRaw = params.get('scheduledEvents');
   const scheduledHorrorAlert = document.getElementById('scheduledHorrorAlert');
   const scheduledHorrorCopy = document.getElementById('scheduledHorrorCopy');
@@ -438,9 +439,16 @@
       const dateKey = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
       scheduledEvents.forEach((event,index) => {
         const [hours,minutes] = event.time.split(':').map(Number);
-        const target = new Date(now.getFullYear(),now.getMonth(),now.getDate(),hours,minutes,0,0);
+        const anchor = new Date(now.getFullYear(),now.getMonth(),now.getDate(),hours,minutes,0,0);
+        const repeatMinutes = Number(event.repeatInterval) || 0;
+        const intervalMs = repeatMinutes >= 5 ? Math.min(1440,repeatMinutes) * 60000 : 0;
+        let target = anchor;
+        if (intervalMs && now.getTime() >= anchor.getTime()) {
+          const nextIndex = Math.floor((now.getTime() - anchor.getTime()) / intervalMs) + 1;
+          target = new Date(anchor.getTime() + nextIndex * intervalMs);
+        }
         const triggerAt = target.getTime() - 180000;
-        const eventKey = index + ':' + dateKey;
+        const eventKey = index + ':' + target.getTime();
         if (now.getTime() >= triggerAt && now.getTime() < target.getTime() && !triggeredToday.has(eventKey)) {
           triggeredToday.add(eventKey);
           displayQueue.push(event);
