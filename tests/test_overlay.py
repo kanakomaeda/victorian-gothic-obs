@@ -39,9 +39,12 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('id="overlay"', source)
         self.assertIn("./styles.css", parser.assets)
         self.assertIn("./app.js", parser.assets)
-        root_page = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        root_page = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("broadcast.html", root_page)
         self.assertNotIn('data-scene="gaming"', root_page)
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        self.assertIn("Active scene:", panel)
+        self.assertNotIn('<option value="gaming">', panel)
 
     def test_local_assets_exist(self):
         parser = OverlayParser()
@@ -75,7 +78,7 @@ class OverlayFoundationTests(unittest.TestCase):
             for removed_id in ("chatPanel", "combinedChat"):
                 self.assertNotIn(f'id="{removed_id}"', html)
     def test_social_chat_and_image_flash_hooks_exist(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="flashImage"', html)
         self.assertIn("cameraHeight", app)
@@ -106,7 +109,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashRequestId", app)
         self.assertIn("flashResetTimer", app)
         self.assertIn("Preload with a fresh Image instance", app)
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",)
             scene = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn("chatPanel", scene)
             self.assertNotIn("combinedChat", scene)
@@ -163,7 +166,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_removed_youtube_worker_has_no_overlay_connection(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        panel = (ROOT / "index.html").read_text(encoding="utf-8")
+        panel = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         self.assertNotIn("youtubeApiBase", app)
         self.assertNotIn("youtubeViewerToken", app)
         self.assertNotIn("new WebSocket(socketUrl)", app)
@@ -217,7 +220,6 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_broadcast_brand_ticker_readability_and_elapsed_timer(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
-        gaming_html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn('class="brand-logo" src="./assets/images/ghiel-logo.png"', html)
