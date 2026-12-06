@@ -130,10 +130,12 @@
             tickerTrack.append(segment);
           }
         }
+        const tickerWindowWidth = tickerTrack.parentElement?.clientWidth || 0;
+        tickerTrack.style.setProperty('--ticker-window-width', tickerWindowWidth + 'px');
         const firstSegment = tickerTrack.children[0];
         const pixelsPerSecond = Math.max(10,Math.min(120,Number(settings.tickerPixelsPerSecond ?? 60)));
         if (firstSegment) {
-          const width = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
+          const width = firstSegment.scrollWidth || (firstSegment.textContent.length * 15 + tickerWindowWidth + 60);
           if (width > 0) tickerTrack.style.setProperty('--ticker-animation-duration', Math.max(1,width/pixelsPerSecond) + 's');
         }
       }
@@ -468,9 +470,11 @@
   // The control-panel slider now offers a practical 10-120 px/sec range.
   const updateTickerScrollSpeed = () => {
     const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 60, 10, 120);
+    const tickerWindowWidth = tickerTrack.parentElement?.clientWidth || 0;
+    tickerTrack.style.setProperty('--ticker-window-width', tickerWindowWidth + 'px');
     const firstSegment = tickerTrack.children[0];
     const segmentWidth = firstSegment
-      ? (firstSegment.scrollWidth || firstSegment.textContent.length * 15)
+      ? (firstSegment.scrollWidth || (firstSegment.textContent.length * 15 + tickerWindowWidth + 60))
       : 0;
     if (segmentWidth > 0) {
       tickerTrack.style.setProperty('--ticker-animation-duration', Math.max(1, segmentWidth / pixelsPerSecond) + 's');
