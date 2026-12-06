@@ -32,7 +32,7 @@ The Control Panel supports:
 - Custom Gazette message (up to 1,000 characters) or automatic official VAMPIR Global headlines.
 - Gazette scroll speed from **10 to 120 px/sec**, default **60 px/sec**, shared by automatic RSS and custom messages.
 - Visual effect preset, intensity, opacity, and animation speed.
-- Shared Media Player playlist with GitHub uploads for MP4/WebM/OGG video and MP3 audio (25 MB per file), plus direct video links. Playlist ordering and uploaded-file deletion are managed in the Control Panel; MP3 audio plays with sound in the OBS Browser Source. The Control Panel preview mutes MP3 playback to avoid duplicate sound while OBS is playing.
+- Separate Video and MP3 playlists with GitHub uploads for MP4/WebM/OGG video and MP3 audio (40 MB per file), plus direct video links. Playlist ordering and uploaded-file deletion are managed in the Control Panel; MP4 and MP3 audio play with sound in the OBS Browser Source. The Control Panel preview mutes media playback to avoid duplicate sound while OBS is playing. Media uploaded to the public GitHub media repository is publicly accessible.
 - Optional Japanese voice test routed through the existing Supabase sync to the selected OBS Browser Source, using built-in browser speech synthesis (no separate voice service). A Japanese voice must be exposed by the OBS browser runtime. This is a voice-path test only; automatic YouTube subscriber events are not connected.
 - Live preview, generated OBS URL, local browser backup, secure sign-in, and Supabase cloud sync.
 
@@ -72,4 +72,4 @@ All user-provided text is inserted as text, not HTML. URL-encode spaces and spec
 
 GitHub Actions checks validate source structure, JavaScript syntax, and simulated runtime behavior. They do **not** prove actual visual appearance or performance in the user's Windows OBS environment. See [docs/UNRESOLVED.md](docs/UNRESOLVED.md) for outstanding runtime checks.
 
-The ON AIR timer measures elapsed time since the Browser Source page loads. It is not synchronized to OBS's Start/Stop Streaming state and resets when the Browser Source reloads.
+The ON AIR label and timer are display elements only: the timer measures elapsed time since the Browser Source page loads. They are not synchronized to OBS's Start/Stop Streaming state and reset when the Browser Source reloads. The automatic update checker polls version.json every 60 seconds and announces new versions in the browser console; it never reloads the source automatically. Refresh the OBS Browser Source manually while the stream is offline.
