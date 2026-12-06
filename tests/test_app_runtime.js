@@ -69,6 +69,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
   )]));
   elements.overlay.dataset.scene = 'broadcast';
+  elements.tickerTrack.parentElement = { clientWidth: 500 };
 
   const selectors = {
     '.brand': new MockElement(''),
@@ -170,6 +171,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 1, 'the first playlist item is started automatically');
   media.elements.mediaPlayerVideo.eventListeners.ended[0]();
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 2, 'the ended handler advances and starts the next loop item');
+  assert.equal(env.elements.tickerTrack.style['--ticker-window-width'], '500px', 'ticker travel includes the visible ticker window width');
   assert.ok(Number.parseFloat(env.elements.tickerTrack.style['--ticker-animation-duration']) > 0,
             'ticker duration is a positive value derived from segment width and configured pixel velocity');
   const slowEnv = createEnvironment('?tickerPixelsPerSecond=10');
