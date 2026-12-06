@@ -6,7 +6,7 @@ const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
 const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 const GITHUB_OWNER = 'kanakomaeda';
 const GITHUB_REPO = 'vampiric-media-library';
 const GITHUB_BRANCH = 'main';
@@ -222,7 +222,7 @@ function githubApiUrl(path) {
   return 'https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + path;
 }
 async function githubRequest(path, options = {}) {
-  if (!githubToken) throw new Error('Connect GitHub before uploading or deleting videos.');
+  if (!githubToken) throw new Error('Connect GitHub before uploading or deleting media.');
   const response = await fetch(githubApiUrl(path), {
     ...options,
     headers: {
@@ -254,7 +254,7 @@ async function connectGitHub() {
     githubToken = token;
     localStorage.setItem(GITHUB_TOKEN_KEY, githubToken);
     input.value = '';
-    setGitHubStatus('✓ Connected to ' + GITHUB_OWNER + '/' + GITHUB_REPO + '. You can upload videos from this panel.');
+    setGitHubStatus('✓ Connected to ' + GITHUB_OWNER + '/' + GITHUB_REPO + '. You can upload videos and MP3 audio from this panel.');
   } catch (error) { setGitHubStatus('GitHub connection failed: ' + (error.message || 'Check the token and repository permission.')); }
   finally { $('saveGithubToken').disabled = false; }
 }
@@ -275,11 +275,13 @@ function renderMediaPlaylist() {
   const host = $('mediaPlaylist');
   if (!host) return;
   host.replaceChildren();
-  if (!mediaPlaylist.length) { const empty = document.createElement('p'); empty.className = 'hint'; empty.textContent = 'No videos added yet.'; host.append(empty); return; }
+  if (!mediaPlaylist.length) { const empty = document.createElement('p'); empty.className = 'hint'; empty.textContent = 'No media added yet.'; host.append(empty); return; }
   mediaPlaylist.forEach((item, index) => {
     const row = document.createElement('div'); row.className = 'media-item';
     const title = document.createElement('div'); title.className = 'media-item-title';
-    title.textContent = (index + 1) + '. ' + (item.title || 'Untitled video') + ' · ' + (item.type === 'upload' ? 'Uploaded to GitHub' : 'Link');
+    const kind = item.mediaKind === 'audio' ? 'MP3 audio' : 'Video';
+    const source = item.type === 'upload' ? 'Uploaded to GitHub' : 'Link';
+    title.textContent = (index + 1) + '. ' + (item.title || (item.mediaKind === 'audio' ? 'Untitled MP3' : 'Untitled video')) + ' · ' + kind + ' · ' + source;
     const actions = document.createElement('div'); actions.className = 'media-item-actions';
     const makeButton = (label, action, disabled = false) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = label;
@@ -299,42 +301,46 @@ function moveMedia(index, delta) {
 async function removeMedia(index) {
   const item = mediaPlaylist[index]; if (!item || !activeUser) return;
   if (item.githubPath) {
-    if (!githubToken) { mediaStatus('Connect GitHub before deleting an uploaded video.'); return; }
+    if (!githubToken) { mediaStatus('Connect GitHub before deleting uploaded media.'); return; }
     try {
       const path = encodedGitHubPath(item.githubPath);
       const current = await githubRequest('/contents/' + path);
       await githubRequest('/contents/' + path, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Remove media: ' + (item.title || item.githubPath), sha: current.sha, branch: GITHUB_BRANCH }) });
-    } catch (error) { mediaStatus('Could not delete the GitHub video: ' + (error.message || 'Unknown error')); return; }
+    } catch (error) { mediaStatus('Could not delete media from GitHub: ' + (error.message || 'Unknown error')); return; }
   }
   mediaPlaylist.splice(index, 1); renderMediaPlaylist(); update(); await saveCloudNow();
-  mediaStatus('Video removed from the playlist and GitHub repository.');
+  mediaStatus('Media removed from the playlist and GitHub repository.');
 }
-function safeMediaTitle(value, fallback) { return String(value || fallback || 'Untitled video').trim().slice(0, 100); }
-async function uploadMediaFiles(fileList) {
+function safeMediaTitle(value, fallback) { return String(value || fallback || 'Untitled media').trim().slice(0, 100); }
+async function uploadMediaFiles(fileList, mediaKind = 'video', inputId = 'mediaFiles') {
+  const isAudio = mediaKind === 'audio';
   if (!activeUser) { mediaStatus('Sign in first to save the shared OBS playlist.'); return; }
-  if (!githubToken) { mediaStatus('Connect GitHub in the panel before uploading videos.'); return; }
+  if (!githubToken) { mediaStatus('Connect GitHub in the panel before uploading media.'); return; }
   const files = Array.from(fileList || []);
   for (const file of files) {
-    if (mediaPlaylist.length >= 50) { mediaStatus('The playlist limit is 50 videos. Remove one before adding another.'); break; }
-    if (!['video/mp4','video/webm','video/ogg'].includes(file.type)) { mediaStatus('Unsupported video format: ' + file.name + '. Use MP4, WebM, or OGG.'); continue; }
-    if (file.size > MAX_VIDEO_BYTES) { mediaStatus(file.name + ' is over the 25 MB upload limit.'); continue; }
-    const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/-+/g, '-').slice(-110) || 'video.mp4';
+    if (mediaPlaylist.length >= 50) { mediaStatus('The playlist limit is 50 media items. Remove one before adding another.'); break; }
+    const supported = isAudio
+      ? (file.type === 'audio/mpeg' || /\.mp3$/i.test(file.name))
+      : ['video/mp4','video/webm','video/ogg'].includes(file.type);
+    if (!supported) { mediaStatus(isAudio ? 'Unsupported audio format: ' + file.name + '. Use MP3 files only.' : 'Unsupported video format: ' + file.name + '. Use MP4, WebM, or OGG.'); continue; }
+    if (file.size > MAX_MEDIA_BYTES) { mediaStatus(file.name + ' is over the 25 MB upload limit.'); continue; }
+    const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/-+/g, '-').slice(-110) || (isAudio ? 'audio.mp3' : 'video.mp4');
     const filename = Date.now() + '-' + crypto.randomUUID().slice(0, 8) + '-' + safeName;
-    const githubPath = 'videos/' + filename;
+    const githubPath = (isAudio ? 'audio/' : 'videos/') + filename;
     mediaStatus('Uploading ' + file.name + ' to GitHub…');
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const content = encodeBytesBase64(bytes);
       const result = await githubRequest('/contents/' + encodedGitHubPath(githubPath), {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Add media video: ' + filename, content, branch: GITHUB_BRANCH })
+        body: JSON.stringify({ message: 'Add media ' + (isAudio ? 'audio: ' : 'video: ') + filename, content, branch: GITHUB_BRANCH })
       });
-      mediaPlaylist.push({ id: crypto.randomUUID(), type: 'upload', title: safeMediaTitle(file.name.replace(/\.[^.]+$/, ''), file.name), url: GITHUB_PAGES_BASE + encodedGitHubPath(githubPath), githubPath, githubSha: result.content && result.content.sha });
+      mediaPlaylist.push({ id: crypto.randomUUID(), type: 'upload', mediaKind: isAudio ? 'audio' : 'video', title: safeMediaTitle(file.name.replace(/\.[^.]+$/, ''), file.name), url: GITHUB_PAGES_BASE + encodedGitHubPath(githubPath), githubPath, githubSha: result.content && result.content.sha });
       renderMediaPlaylist(); update(); await saveCloudNow();
       mediaStatus('Uploaded to GitHub: ' + file.name + '. GitHub Pages may need a short time to publish it.');
     } catch (error) { mediaStatus('GitHub upload failed for ' + file.name + ': ' + (error.message || 'Unknown error')); }
   }
-  $('mediaFiles').value = '';
+  $(inputId).value = '';
 }
 function addMediaLink() {
   if (!activeUser) {
@@ -360,6 +366,7 @@ function addMediaLink() {
   mediaPlaylist.push({
     id: crypto.randomUUID(),
     type: 'link',
+    mediaKind: 'video',
     title: safeMediaTitle(fallback.replace(/\.[^.]+$/, ''), 'Linked video'),
     url: url.href
   });
@@ -430,9 +437,11 @@ ids.forEach(id => $(id).addEventListener('input', () => {
 }));
 $('addScheduledEvent').addEventListener('click', addScheduledEvent);
 $('chooseMediaFiles').addEventListener('click', () => $('mediaFiles').click());
+$('chooseAudioFiles').addEventListener('click', () => $('audioFiles').click());
 $('saveGithubToken').addEventListener('click', connectGitHub);
 $('clearGithubToken').addEventListener('click', disconnectGitHub);
-$('mediaFiles').addEventListener('change', event => uploadMediaFiles(event.target.files));
+$('mediaFiles').addEventListener('change', event => uploadMediaFiles(event.target.files, 'video', 'mediaFiles'));
+$('audioFiles').addEventListener('change', event => uploadMediaFiles(event.target.files, 'audio', 'audioFiles'));
 $('addMediaLink').addEventListener('click', addMediaLink);
 $('mediaLink').addEventListener('keydown', event => { if (event.key === 'Enter') addMediaLink(); });
 $('save').addEventListener('click', save);
