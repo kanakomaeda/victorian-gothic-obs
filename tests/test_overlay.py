@@ -459,7 +459,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("id=\"scheduledMessage\"", panel_html)
         self.assertIn("id=\"addScheduledEvent\"", panel_html)
         self.assertNotIn("scheduledRepeatInterval", panel_html + panel_js)
-        self.assertNotIn("repeatInterval", panel_js)
+        self.assertIn("repeatInterval", panel_js)  # Legacy saved repeat values are stripped during restore.
         self.assertIn("JSON.stringify(d.scheduledEvents)", panel_js)
         self.assertNotIn("nextIndex = Math.floor", app)
         self.assertIn("const target = anchor", app)
