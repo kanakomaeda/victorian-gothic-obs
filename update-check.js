@@ -2,7 +2,7 @@
   'use strict';
 
   // Keep this value in sync with version.json for each published overlay release.
-  const BUILD_VERSION = '20261206-obs-aware-update-v3';
+  const BUILD_VERSION = '20261207-per-file-media-loop-v1';
   const CHECK_INTERVAL_MS = 60 * 1000;
   const SAFE_STATE_CHECK_INTERVAL_MS = 5 * 1000;
   const IDLE_BEFORE_RELOAD_MS = 15 * 1000;

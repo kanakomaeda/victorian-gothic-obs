@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class AutomaticOverlayUpdateTests(unittest.TestCase):
     def test_broadcast_loads_the_obs_aware_update_checker(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
-        self.assertIn('src="./update-check.js?v=20261206-obs-aware-update-v3"', html)
+        self.assertIn('src="./update-check.js?v=20261207-per-file-media-loop-v1"', html)
 
     def test_update_checker_requires_confirmed_stopped_obs_outputs(self):
         source = (ROOT / "update-check.js").read_text(encoding="utf-8")
@@ -30,7 +30,7 @@ class AutomaticOverlayUpdateTests(unittest.TestCase):
     def test_version_marker_matches_checker_build(self):
         marker = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
         source = (ROOT / "update-check.js").read_text(encoding="utf-8")
-        self.assertEqual(marker["version"], "20261206-obs-aware-update-v3")
+        self.assertEqual(marker["version"], "20261207-per-file-media-loop-v1")
         self.assertIn("BUILD_VERSION = '" + marker["version"] + "'", source)
 
 

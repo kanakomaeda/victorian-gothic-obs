@@ -301,6 +301,7 @@ function renderOnePlaylist(hostId, playlist, kind) {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = label;
       button.disabled = disabled || !activeUser; button.addEventListener('click', action); return button;
     };
+    actions.append(makeButton(item.loop === true ? 'Loop: ON' : 'Loop: OFF', () => toggleMediaLoop(kind, index), false));
     actions.append(makeButton('↑', () => moveMedia(kind, index, -1), index === 0));
     actions.append(makeButton('↓', () => moveMedia(kind, index, 1), index === playlist.length - 1));
     actions.append(makeButton('Remove', () => removeMedia(kind, index)));
@@ -312,6 +313,16 @@ function renderMediaPlaylist() {
   renderOnePlaylist('audioPlaylist', audioPlaylist, 'audio');
 }
 function playlistFor(kind) { return kind === 'audio' ? audioPlaylist : videoPlaylist; }
+function toggleMediaLoop(kind, index) {
+  const playlist = playlistFor(kind);
+  const item = playlist[index];
+  if (!item || !activeUser) return;
+  item.loop = item.loop !== true;
+  renderMediaPlaylist();
+  update();
+  save();
+  mediaStatus((item.loop ? 'Loop enabled for ' : 'Loop disabled for ') + (item.title || (kind === 'audio' ? 'MP3 file' : 'video')) + '.');
+}
 function moveMedia(kind, index, delta) {
   const playlist = playlistFor(kind);
   const next = index + delta; if (next < 0 || next >= playlist.length) return;
