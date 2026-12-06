@@ -141,7 +141,7 @@
       }
       const effectLayer = document.getElementById('effectLayer');
       if (effectLayer) {
-        const allowed = ['none','mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic'];
+        const allowed = ['none','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic'];
         const effect = allowed.includes(settings.effect) ? settings.effect : 'none';
         const oldEffect = effectLayer.dataset.effect;
         effectLayer.dataset.effect = effect;
