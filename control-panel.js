@@ -358,7 +358,7 @@ function addMediaLink() {
     return;
   }
   if (mediaPlaylist.length >= 50) {
-    mediaStatus('The playlist limit is 50 videos.');
+    mediaStatus('The playlist limit is 50 media items.');
     return;
   }
   let fallback = 'Linked video';
@@ -469,7 +469,7 @@ $('reset').addEventListener('click', () => {
 });
 restore();
 try { githubToken = localStorage.getItem(GITHUB_TOKEN_KEY) || ''; } catch (_) { githubToken = ''; }
-setGitHubStatus(githubToken ? 'GitHub token is saved in this browser. Checking connection…' : 'GitHub is not connected. Connect once to upload videos.');
+setGitHubStatus(githubToken ? 'GitHub token is saved in this browser. Checking connection…' : 'GitHub is not connected. Connect once to upload videos or MP3 audio.');
 if (githubToken) connectGitHub();
 update();
 window.addEventListener('resize', fitPreview);
