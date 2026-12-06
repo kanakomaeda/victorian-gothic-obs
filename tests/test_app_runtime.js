@@ -192,6 +192,20 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, false, 'the next video becomes visible after the MP3 ends');
   assert.equal(mixedMedia.elements.mediaPlayerVideo.src, 'https://media.example/next.mp4', 'the mixed playlist advances from MP3 to video');
   assert.equal(mixedMedia.elements.mediaPlayerVideo.playCalls, 2, 'the next video starts after manual navigation and again when the MP3 ends');
+  const brokenFirstMp3 = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
+    {id:'empty-audio',mediaKind:'audio',title:'Empty MP3',url:'https://media.example/empty.mp3'},
+    {id:'valid-audio',mediaKind:'audio',title:'Valid MP3',url:'https://media.example/valid.mp3'}
+  ])));
+  assert.equal(brokenFirstMp3.elements.mediaPlayerAudio.src, 'https://media.example/empty.mp3');
+  brokenFirstMp3.elements.mediaPlayerAudio.eventListeners.error[0]();
+  assert.equal(brokenFirstMp3.elements.mediaPlayerAudio.src, 'https://media.example/valid.mp3',
+               'a failed empty MP3 is skipped so the next valid audio item can autoplay');
+  assert.equal(brokenFirstMp3.elements.mediaPlayerAudio.playCalls, 2,
+               'the next MP3 starts automatically after the empty file fails');
+  assert.equal(brokenFirstMp3.elements.mediaPlayerCaption.textContent, 'Valid MP3');
+  brokenFirstMp3.elements.mediaPlayerNext.eventListeners.click[0]();
+  assert.equal(brokenFirstMp3.elements.mediaPlayerAudio.src, 'https://media.example/valid.mp3',
+               'manual navigation skips a previously failed media item');
   assert.equal(env.elements.tickerTrack.style['--ticker-window-width'], '500px', 'ticker travel includes the visible ticker window width');
   assert.ok(Number.parseFloat(env.elements.tickerTrack.style['--ticker-animation-duration']) > 0,
             'ticker duration is a positive value derived from segment width and configured pixel velocity');

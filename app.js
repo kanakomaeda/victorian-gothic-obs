@@ -3,6 +3,7 @@
   let activeMediaPlaylist = [];
   let activeMediaIndex = 0;
   let activeMediaSignature = '';
+  let failedMediaIds = new Set();
   const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
   function startMediaItem(index) {
     const panel = document.getElementById('mediaPlayerPanel');
@@ -10,7 +11,22 @@
     const audio = document.getElementById('mediaPlayerAudio');
     const caption = document.getElementById('mediaPlayerCaption');
     if (!panel || !video || !audio || !caption || !activeMediaPlaylist.length) return;
-    activeMediaIndex = (index + activeMediaPlaylist.length) % activeMediaPlaylist.length;
+    const requestedIndex = (index + activeMediaPlaylist.length) % activeMediaPlaylist.length;
+    let selectedIndex = -1;
+    for (let offset = 0; offset < activeMediaPlaylist.length; offset += 1) {
+      const candidateIndex = (requestedIndex + offset) % activeMediaPlaylist.length;
+      const candidate = activeMediaPlaylist[candidateIndex];
+      if (!failedMediaIds.has(String(candidate.id || candidate.url))) {
+        selectedIndex = candidateIndex;
+        break;
+      }
+    }
+    if (selectedIndex < 0) {
+      [video, audio].forEach(element => element.pause());
+      caption.textContent = 'NO PLAYABLE MEDIA · REMOVE EMPTY OR INVALID FILES';
+      return;
+    }
+    activeMediaIndex = selectedIndex;
     const item = activeMediaPlaylist[activeMediaIndex];
     const isAudio = item.mediaKind === 'audio';
     const player = isAudio ? audio : video;
@@ -32,7 +48,11 @@
     otherPlayer.removeAttribute('src');
     otherPlayer.dataset.mediaId = '';
     otherPlayer.load();
-    player.play().catch(() => {
+    player.play().catch(error => {
+      if (error && error.name === 'NotSupportedError') {
+        failActiveMediaItem(mediaId);
+        return;
+      }
       caption.textContent = (item.title || 'MEDIA') + ' · PLAYBACK BLOCKED';
     });
     const previous = document.getElementById('mediaPlayerPrevious');
@@ -53,6 +73,7 @@
     if (!panel || !video || !audio || signature === activeMediaSignature) return;
     activeMediaSignature = signature;
     activeMediaPlaylist = list;
+    failedMediaIds = new Set();
     if (!list.length) {
       panel.hidden = true;
       [video, audio].forEach(player => {
@@ -82,10 +103,30 @@
     if (!player) return;
     player.addEventListener('ended', advanceMediaPlaylist);
     player.addEventListener('error', () => {
-      const caption = document.getElementById('mediaPlayerCaption');
-      if (caption) caption.textContent = 'MEDIA UNAVAILABLE · CHECK THE FILE OR LINK';
+      const currentItem = activeMediaPlaylist[activeMediaIndex];
+      if (!currentItem) return;
+      const expectedPlayer = currentItem.mediaKind === 'audio' ? mediaAudio : mediaVideo;
+      if (player !== expectedPlayer) return;
+      failActiveMediaItem(String(currentItem.id || currentItem.url));
     });
   });
+
+  function failActiveMediaItem(mediaId) {
+    const currentItem = activeMediaPlaylist[activeMediaIndex];
+    if (!currentItem) return;
+    const currentId = String(currentItem.id || currentItem.url);
+    if (mediaId && mediaId !== currentId) return;
+    failedMediaIds.add(currentId);
+    if (failedMediaIds.size >= activeMediaPlaylist.length) {
+      const video = document.getElementById('mediaPlayerVideo');
+      const audio = document.getElementById('mediaPlayerAudio');
+      [video, audio].forEach(player => player && player.pause());
+      const caption = document.getElementById('mediaPlayerCaption');
+      if (caption) caption.textContent = 'NO PLAYABLE MEDIA · REMOVE EMPTY OR INVALID FILES';
+      return;
+    }
+    startMediaItem(activeMediaIndex + 1);
+  }
 
   const previewQuery = new URLSearchParams(window.location.search);
   if (previewQuery.get('preview') === '1') {
