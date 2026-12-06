@@ -71,7 +71,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn(".chat-panel", css)
         self.assertNotIn(".chat-hidden", css)
     def test_required_visual_components_exist(self):
-        for filename in ("broadcast.html",)
+        for filename in ("broadcast.html",):
             html = (ROOT / filename).read_text(encoding="utf-8")
             for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
                 self.assertIn(f'id="{element_id}"', html)
@@ -109,12 +109,12 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashRequestId", app)
         self.assertIn("flashResetTimer", app)
         self.assertIn("Preload with a fresh Image instance", app)
-        for filename in ("broadcast.html",)
+        for filename in ("broadcast.html",):
             scene = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn("chatPanel", scene)
             self.assertNotIn("combinedChat", scene)
     def test_scene_documents_do_not_expose_inline_script_execution_hooks(self):
-        for filename in ("broadcast.html",)
+        for filename in ("broadcast.html",):
             parser = OverlayParser()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
             self.assertFalse(parser.inline_event_handlers,
