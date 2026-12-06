@@ -185,7 +185,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(videoOnly.elements.mediaPlayerAudio.hidden, true, 'the audio player is hidden for video playlist');
   assert.equal(videoOnly.elements.mediaPlayerAudio.paused, true, 'MP3 remains paused while video playlist is active');
   assert.equal(videoOnly.elements.mediaPlayerAudio.src, undefined, 'MP3 source is cleared while video playlist is active');
-  const brokenFirstMp3 = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
+  const brokenFirstMp3 = createEnvironment('?preview=1&mediaType=audio&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
     {id:'empty-audio',mediaKind:'audio',title:'Empty MP3',url:'https://media.example/empty.mp3'},
     {id:'valid-audio',mediaKind:'audio',title:'Valid MP3',url:'https://media.example/valid.mp3'}
   ])));
