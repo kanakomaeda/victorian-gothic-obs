@@ -3,6 +3,7 @@
   let activeMediaPlaylist = [];
   let activeMediaIndex = 0;
   let activeMediaSignature = '';
+  const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
   function startMediaItem(index) {
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
@@ -29,7 +30,7 @@
     player.pause();
     player.dataset.mediaId = mediaId;
     player.src = item.url;
-    player.muted = !isAudio;
+    player.muted = !isAudio || isPreviewMode;
     player.load();
     player.play().catch(() => {
       caption.textContent = (item.title || 'MEDIA') + ' · PLAYBACK BLOCKED';
