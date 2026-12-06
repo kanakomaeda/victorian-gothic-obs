@@ -116,7 +116,9 @@
     const firstSegment = ticker.children[0];
     if (!firstSegment) return;
     const pixelsPerSecond = boundedNumber('tickerPixelsPerSecond', 60, 10, 120);
-    const segmentWidth = firstSegment.scrollWidth || firstSegment.textContent.length * 15;
+    const tickerWindowWidth = ticker.parentElement?.clientWidth || 0;
+    ticker.style.setProperty('--ticker-window-width', tickerWindowWidth + 'px');
+    const segmentWidth = firstSegment.scrollWidth || (firstSegment.textContent.length * 15 + tickerWindowWidth + 60);
     if (segmentWidth > 0) {
       ticker.style.setProperty('--ticker-animation-duration', Math.max(1, segmentWidth / pixelsPerSecond) + 's');
     }
