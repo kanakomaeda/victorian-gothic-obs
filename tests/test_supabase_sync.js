@@ -185,6 +185,6 @@ for (const html of [broadcastHtml, broadcastHtml]) {
 }
 assert.match(appJs, /setMediaPlaylist\(settings\.mediaPlaylist\)/);
 assert.match(appJs, /addEventListener\('ended'/);
-assert.match(appJs, /player\.muted = !isAudio/);
+assert.match(appJs, /player\.muted = !isAudio \|\| isPreviewMode/);
 assert.match(effectCss, /\.media-player video/);
 console.log('Media upload/link playlist, autoplay loop, and overlay integration checks passed.');
