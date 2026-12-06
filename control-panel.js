@@ -403,13 +403,18 @@ function addScheduledEvent() {
   const message = $('scheduledMessage').value.trim();
   const duration = Math.max(5,Math.min(120,Number($('scheduledDuration').value) || 30));
   if (!time || !message) { setSaveStatus('Enter an event time and message first.'); return; }
-  if (scheduledEvents.length >= 30) { setSaveStatus('The limit is 30 scheduled messages.'); return; }
-  scheduledEvents.push({time,message:message.slice(0,180),duration,sound:$('scheduledSound').checked});
+  if (editingScheduledIndex < 0 && scheduledEvents.length >= 30) { setSaveStatus('The limit is 30 scheduled messages.'); return; }
+  const eventData = {time,message:message.slice(0,180),duration,sound:$('scheduledSound').checked};
+  if (editingScheduledIndex >= 0 && editingScheduledIndex < scheduledEvents.length) scheduledEvents[editingScheduledIndex] = eventData;
+  else scheduledEvents.push(eventData);
+  editingScheduledIndex = -1;
   scheduledEvents.sort((a,b) => a.time.localeCompare(b.time));
   $('scheduledMessage').value = '';
-  renderScheduledEvents(); update();
-  if (activeUser) scheduleCloudSave();
-  setSaveStatus('Scheduled message added. Save settings to sync it with OBS.');
+  $('addScheduledEvent').textContent = 'Add Scheduled Message';
+  renderScheduledEvents();
+  update();
+  save();
+  setSaveStatus('Scheduled message saved. OBS will display it 3 minutes before the set time.');
 }
 function restore() {
   try {
