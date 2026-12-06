@@ -80,6 +80,9 @@
       if (timestamp && timestamp < newestSettingsTimestamp) return;
       if (timestamp) newestSettingsTimestamp = timestamp;
       const settings = row.settings;
+      if (typeof window.victorianGothicSetScheduledEvents === 'function') {
+        window.victorianGothicSetScheduledEvents(settings.scheduledEvents);
+      }
       const root = document.getElementById('overlay');
       if (!root) return;
       const setText = (selector, value, limit = 48) => {
@@ -376,15 +379,14 @@
   const scheduledHorrorAlert = document.getElementById('scheduledHorrorAlert');
   const scheduledHorrorCopy = document.getElementById('scheduledHorrorCopy');
   let scheduledEvents = [];
+  const normalizeScheduledEvents = value => Array.isArray(value) ? value.slice(0,30).filter(event =>
+    event && typeof event === 'object' &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(String(event.time || '')) &&
+    typeof event.message === 'string' && event.message.trim()
+  ) : [];
   if (scheduledEventsRaw) {
-    try {
-      const parsed = JSON.parse(scheduledEventsRaw);
-      if (Array.isArray(parsed)) scheduledEvents = parsed.slice(0,30).filter(event =>
-        event && typeof event === 'object' &&
-        /^([01]\d|2[0-3]):[0-5]\d$/.test(String(event.time || '')) &&
-        typeof event.message === 'string' && event.message.trim()
-      );
-    } catch (_) { scheduledEvents = []; }
+    try { scheduledEvents = normalizeScheduledEvents(JSON.parse(scheduledEventsRaw)); }
+    catch (_) { scheduledEvents = []; }
   }
   if (scheduledEvents.length && scheduledHorrorAlert && scheduledHorrorCopy) {
     const triggeredToday = new Set();
@@ -449,6 +451,12 @@
         }
       });
       showNextScheduledEvent();
+    };
+    // Shared settings can arrive after OBS has already loaded. Update the live
+    // scheduler immediately instead of relying on the URLSearchParams snapshot.
+    window.victorianGothicSetScheduledEvents = value => {
+      scheduledEvents = normalizeScheduledEvents(value);
+      checkScheduledEvents();
     };
     checkScheduledEvents();
     window.setInterval(checkScheduledEvents,1000);
