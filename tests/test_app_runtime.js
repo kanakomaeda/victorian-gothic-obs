@@ -171,28 +171,21 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 1, 'the first playlist item is started automatically');
   media.elements.mediaPlayerVideo.eventListeners.ended[0]();
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 2, 'the ended handler advances and starts the next loop item');
-  const mixedMedia = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([{id:'sample-audio',mediaKind:'audio',title:'Sample MP3',url:'https://media.example/sample.mp3'},{id:'sample-video',mediaKind:'video',title:'Sample video',url:'https://media.example/next.mp4'}])));
-  assert.equal(mixedMedia.elements.mediaPlayerPanel.hidden, false, 'the shared media panel is shown for an MP3 playlist item');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.hidden, false, 'the audio player is visible for MP3 items');
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, true, 'the video player is hidden for MP3 items');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.src, 'https://media.example/sample.mp3', 'the MP3 URL is assigned to the audio player');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.muted, true, 'Control Panel preview keeps MP3 audio muted to prevent duplicate sound');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.playCalls, 1, 'the MP3 starts automatically');
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.paused, true, 'video is paused while MP3 audio is selected');
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.src, undefined, 'inactive video source is cleared while MP3 plays');
-  assert.equal(mixedMedia.elements.mediaPlayerPrevious.disabled, false, 'previous control is enabled for a multi-item playlist');
-  assert.equal(mixedMedia.elements.mediaPlayerNext.disabled, false, 'next control is enabled for a multi-item playlist');
-  mixedMedia.elements.mediaPlayerNext.eventListeners.click[0]();
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, false, 'Next selects the video item');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.paused, true, 'MP3 is paused when video is selected');
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.src, undefined, 'inactive MP3 source is cleared while video plays');
-  mixedMedia.elements.mediaPlayerPrevious.eventListeners.click[0]();
-  assert.equal(mixedMedia.elements.mediaPlayerAudio.hidden, false, 'Previous returns to the MP3 item');
-  mixedMedia.elements.mediaPlayerAudio.eventListeners.ended[0]();
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, false, 'the next video becomes visible after the MP3 ends');
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.src, 'https://media.example/next.mp4', 'the mixed playlist advances from MP3 to video');
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.playCalls, 2, 'the next video starts after manual navigation and again when the MP3 ends');
-  const brokenFirstMp3 = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
+  const audioOnly = createEnvironment('?preview=1&mediaType=audio&mediaPlaylist=' + encodeURIComponent(JSON.stringify([{id:'sample-audio',title:'Sample MP3',url:'https://media.example/sample.mp3'}])));
+  assert.equal(audioOnly.elements.mediaPlayerPanel.hidden, false, 'the media panel is shown for the selected MP3 playlist');
+  assert.equal(audioOnly.elements.mediaPlayerAudio.hidden, false, 'the audio player is visible for MP3 playlist');
+  assert.equal(audioOnly.elements.mediaPlayerVideo.hidden, true, 'the video player is hidden for MP3 playlist');
+  assert.equal(audioOnly.elements.mediaPlayerAudio.src, 'https://media.example/sample.mp3', 'the MP3 URL is assigned to the audio player');
+  assert.equal(audioOnly.elements.mediaPlayerAudio.muted, true, 'Control Panel preview keeps MP3 audio muted');
+  assert.equal(audioOnly.elements.mediaPlayerAudio.playCalls, 1, 'the MP3 playlist starts automatically');
+  assert.equal(audioOnly.elements.mediaPlayerVideo.paused, true, 'video remains paused while MP3 playlist is active');
+  assert.equal(audioOnly.elements.mediaPlayerVideo.src, undefined, 'video source is cleared while MP3 playlist is active');
+  const videoOnly = createEnvironment('?preview=1&mediaType=video&mediaPlaylist=' + encodeURIComponent(JSON.stringify([{id:'sample-video',title:'Sample video',url:'https://media.example/next.mp4'}])));
+  assert.equal(videoOnly.elements.mediaPlayerVideo.hidden, false, 'the video player is visible for video playlist');
+  assert.equal(videoOnly.elements.mediaPlayerAudio.hidden, true, 'the audio player is hidden for video playlist');
+  assert.equal(videoOnly.elements.mediaPlayerAudio.paused, true, 'MP3 remains paused while video playlist is active');
+  assert.equal(videoOnly.elements.mediaPlayerAudio.src, undefined, 'MP3 source is cleared while video playlist is active');
+  const brokenFirstMp3 = createEnvironment('?preview=1&mediaType=audio&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
     {id:'empty-audio',mediaKind:'audio',title:'Empty MP3',url:'https://media.example/empty.mp3'},
     {id:'valid-audio',mediaKind:'audio',title:'Valid MP3',url:'https://media.example/valid.mp3'}
   ])));
