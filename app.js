@@ -149,7 +149,7 @@
         effectLayer.style.setProperty('--effect-opacity', String(Math.max(0,Math.min(100,Number(settings.effectOpacity ?? 70)))/100));
         const liveSpeed = Math.max(25,Math.min(300,Number(settings.effectSpeed ?? 100)))/100;
         effectLayer.style.setProperty('--effect-speed', String(liveSpeed));
-        const effectDurations = {mist:[32,24],embers:[16,16],'blood-rain':[2.7,2.7],moonlight:[12,12],'arcane-runes':[48,6],lightning:[7,7],glitch:[4,5],snow:[18,18],cinematic:[9,9]};
+        const effectDurations = {embers:[16,16],'blood-rain':[2.7,2.7],moonlight:[12,12],'arcane-runes':[48,6],lightning:[7,7],glitch:[4,5],snow:[18,18],cinematic:[9,9]};
         const duration = effectDurations[effect] || [16,16];
         effectLayer.style.setProperty('--effect-duration',(duration[0]/liveSpeed)+'s');
         effectLayer.style.setProperty('--effect-secondary-duration',(duration[1]/liveSpeed)+'s');
@@ -220,7 +220,7 @@
   // and UI so effects decorate the scene without obscuring alerts.
   const effectLayer = document.getElementById('effectLayer');
   const allowedOverlayEffects = [
-    'none', 'mist', 'embers', 'blood-rain', 'moonlight',
+    'none', 'embers', 'blood-rain', 'moonlight',
     'arcane-runes', 'lightning', 'glitch', 'snow', 'cinematic'
   ];
   const requestedEffect = params.get('effect') || 'none';
@@ -239,7 +239,7 @@
     effectLayer.style.setProperty('--effect-speed', String(effectSpeed));
     effectLayer.style.setProperty('--effect-opacity', String(effectOpacity));
     const effectDurations = {
-      mist:[32,24], embers:[16,16], 'blood-rain':[2.7,2.7],
+      embers:[16,16], 'blood-rain':[2.7,2.7],
       moonlight:[12,12], 'arcane-runes':[48,6], lightning:[7,7],
       glitch:[4,5], snow:[18,18], cinematic:[9,9]
     };
