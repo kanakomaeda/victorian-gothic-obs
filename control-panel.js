@@ -39,7 +39,7 @@ function apply(data) {
     else el.value = data[id];
   });
   if (Array.isArray(data.mediaPlaylist)) mediaPlaylist = data.mediaPlaylist.filter(item => item && typeof item.url === 'string').slice(0, 50);
-  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30);
+  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30);
   renderMediaPlaylist();
   renderScheduledEvents();
 }
