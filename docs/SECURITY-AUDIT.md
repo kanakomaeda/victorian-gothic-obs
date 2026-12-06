@@ -61,7 +61,7 @@ This is a source/configuration audit, not a penetration test or a full browser/W
 
 - The README previously described the media playlists as mixed and the upload limit as 25 MB, while the current implementation has separate playlists and a 40 MB limit. This documentation drift is corrected in the associated patch.
 - GitHub Actions validate Python tests, JavaScript syntax, and simulated runtime behavior. They do not replace a real Windows OBS test.
-- The ON AIR label/timer is not connected to OBS stream state. The Browser Source cannot safely infer whether OBS is live, so automatic document reload has been removed.
+- The ON AIR label/timer is not connected to OBS stream state. The update checker now uses the OBS Browser Source getStatus API to detect output state and fails closed if status permission/API is unavailable.
 
 ## Update-checker change in this patch
 
