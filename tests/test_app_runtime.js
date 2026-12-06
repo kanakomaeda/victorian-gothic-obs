@@ -154,7 +154,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.tickerTrack.children[0].textContent, env.elements.tickerTrack.children[1].textContent);
   assert.equal(env.elements.overlay.style['--camera-width'], '330px');
   assert.equal(env.elements.overlay.style['--camera-height'], '270px');
-  assert.equal(env.intervals.length, 1, 'only the visible elapsed clock interval runs when scheduled horror is disabled by default');
+  assert.equal(env.intervals.length, 2, 'the visible elapsed clock and idle scheduled-events watcher run by default');
   assert.equal(env.intervals[0].delay, 1000);
   assert.equal(env.elements.clock.textContent, '00:00:00');
   env.setNow(3661000);
