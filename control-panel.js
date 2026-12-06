@@ -40,7 +40,7 @@ function apply(data) {
     else el.value = data[id];
   });
   if (Array.isArray(data.mediaPlaylist)) mediaPlaylist = data.mediaPlaylist.filter(item => item && typeof item.url === 'string').slice(0, 50);
-  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30).map(item => { const raw = Number(item.repeatInterval) || 0; return { ...item, repeatInterval: raw === 0 ? 0 : Math.max(5, Math.min(1440, Math.round(raw))) }; });
+  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30).map(item => { const raw = Number(item.repeatInterval) || 0; return { ...item, repeatInterval: raw === 0 ? 0 : Math.max(5, Math.min(1439, Math.round(raw))) }; });
   renderMediaPlaylist();
   renderScheduledEvents();
 }
@@ -370,7 +370,17 @@ function addMediaLink() {
   mediaStatus('Video link added to the playlist.');
 }
 
-function formatRepeatInterval(totalMinutes) { const value = Math.max(0, Number(totalMinutes) || 0); return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0'); }\nfunction parseRepeatInterval(value) { const match = String(value || '').trim().match(/^(\\d{1,2,}):([0-5]\\d)$/); if (!match) return null; const total = Number(match[1]) * 60 + Number(match[2]); return total === 0 ? 0 : total >= 5 && total <= 1439 ? total : null; }\nfunction renderScheduledEvents() {
+function formatRepeatInterval(totalMinutes) {
+  const value = Math.max(0, Number(totalMinutes) || 0);
+  return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
+}
+function parseRepeatInterval(value) {
+  const match = String(value || '').trim().match(/^(\d{1,2,}):([0-5]\d)$/);
+  if (!match) return null;
+  const total = Number(match[1]) * 60 + Number(match[2]);
+  return total === 0 ? 0 : total >= 5 && total <= 1439 ? total : null;
+}
+function renderScheduledEvents() {
   const list = $('scheduledEventList');
   if (!list) return;
   list.replaceChildren();
@@ -403,9 +413,9 @@ function addScheduledEvent() {
   const time = $('scheduledTime').value;
   const message = $('scheduledMessage').value.trim();
   const duration = Math.max(5,Math.min(120,Number($('scheduledDuration').value) || 30));
-  const repeatRaw = Number($('scheduledRepeatInterval').value) || 0;
-  const repeatInterval = repeatRaw === 0 ? 0 : Math.max(5,Math.min(1440,Math.round(repeatRaw)));
-  if (!time || !message) { setSaveStatus('Enter an event time and message first.'); return; }\n  if (repeatInterval === null) { setSaveStatus('Enter a valid repeat interval in HH:MM format (00:00 or 00:05–23:59).'); $('scheduledRepeatInterval').focus(); return; }
+  const repeatInterval = parseRepeatInterval($('scheduledRepeatInterval').value);
+  if (!time || !message) { setSaveStatus('Enter an event time and message first.'); return; }
+  if (repeatInterval === null) { setSaveStatus('Enter a valid repeat interval in HH:MM format (00:00 or 00:05–23:59).'); $('scheduledRepeatInterval').focus(); return; }
   if (editingScheduledIndex < 0 && scheduledEvents.length >= 30) { setSaveStatus('The limit is 30 scheduled messages.'); return; }
   const eventData = {time,message:message.slice(0,180),duration,repeatInterval,sound:$('scheduledSound').checked};
   if (editingScheduledIndex >= 0 && editingScheduledIndex < scheduledEvents.length) scheduledEvents[editingScheduledIndex] = eventData;
