@@ -135,7 +135,7 @@ assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
 assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
-assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
+assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
 assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
 assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
 
