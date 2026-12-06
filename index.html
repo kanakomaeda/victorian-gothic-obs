@@ -3,74 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100d10">
-  <title>Victorian Gothic — OBS Overlay</title>
-  <link rel="stylesheet" href="./styles.css?v=20261205-ghiel-dead-code-cleanup-v1">
+  <meta http-equiv="refresh" content="0; url=./broadcast.html">
+  <title>Victorian Gothic — Broadcast Studio</title>
+  <script>
+    window.location.replace('./broadcast.html' + window.location.search + window.location.hash);
+  </script>
 </head>
 <body>
-  <main id="overlay" class="overlay" data-scene="gaming">
-    <div class="vignette" aria-hidden="true"></div>
-    <div class="effect-layer" id="effectLayer" data-effect="none" aria-hidden="true"></div>
-    <header class="top-ornament">
-      <span class="ornament-line"></span>
-      <span class="crest">✦</span>
-      <span class="brand" aria-label="Top brand" hidden><img class="brand-logo" src="./assets/images/ghiel-logo.png" alt="GHIEL" hidden><span class="brand-text" hidden></span></span>
-      <span class="brand-intro" aria-hidden="true"><span class="brand-intro-bats" aria-hidden="true"></span><span class="brand-intro-smoke"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
-      <span class="crest">✦</span>
-      <span class="ornament-line"></span>
-    </header>
-
-    <section class="breaking-news" id="breakingNews" aria-live="polite">
-      <span class="news-label">BREAKING NEWS</span>
-      <span class="news-copy" id="breakingCopy">THE NIGHT IS YOUNG — WELCOME TO THE BROADCAST</span>
-    </section>
-
-
-    <section class="stream-alert" id="streamAlert" role="status" aria-live="polite">
-      <span class="stream-alert-label">LIVE ALERT</span>
-      <span class="stream-alert-copy" id="streamAlertCopy"></span>
-    </section>
-
-    <section class="scheduled-horror-alert" id="scheduledHorrorAlert" role="alert" aria-live="assertive" hidden>
-      <div class="horror-bats" aria-hidden="true"><span>🦇</span><span>🦇</span><span>🦇</span><span>🦇</span><span>🦇</span></div>
-      <div class="horror-kicker">A MESSAGE FROM THE SHADOWS</div>
-      <div class="horror-message" id="scheduledHorrorCopy"></div>
-      <div class="horror-warning">THE HOUR IS NEAR</div>
-    </section>
-
-    <section class="stage" aria-label="Streaming scene">
-      <section class="game-window panel" id="gameWindow">
-        <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
-        <div class="corner corner-bl"></div><div class="corner corner-br"></div>
-        <div class="game-window-label" aria-label="Center label"></div>
-      </section>
-
-      <aside class="camera-column">
-        <section class="camera-frame panel" id="cameraFrame">
-          <div class="camera-inner"><span class="camera-label">LIVE FROM SAPPHIRE 1</span></div>
-        </section>
-        <section class="media-player panel" id="mediaPlayerPanel" hidden aria-label="Media player">
-          <video id="mediaPlayerVideo" autoplay muted playsinline controls preload="metadata"></video>
-          <div class="media-player-caption" id="mediaPlayerCaption">MEDIA PLAYER</div>
-        </section>
-        <section class="status-panel panel">
-          <span class="status-dot"></span><span>ON AIR</span>
-          <span class="status-divider">✦</span><time id="clock">00:00:00</time>
-        </section>
-      </aside>
-    </section>
-
-    <section class="ticker panel" id="ticker">
-      <span class="ticker-title">THE GOTHIC GAZETTE</span>
-      <div class="ticker-window"><div class="ticker-track" id="tickerTrack">GAMING • TECHNOLOGY • LIVE UPDATES • THE GOTHIC GAZETTE</div></div>
-    </section>
-
-    <footer class="bottom-ornament"><span>✦</span><span>VAMPIR</span><span>✦</span></footer>
-    <div class="flash-layer" id="flashLayer" aria-hidden="true"><img id="flashImage" alt=""></div>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-  <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261206-media-player-v1"></script>
-  <script src="./news.js?v=20261205-gazette-speed"></script>
+  <p>Gaming scene has been retired. <a href="./broadcast.html">Open the Broadcast Studio overlay</a>.</p>
 </body>
 </html>

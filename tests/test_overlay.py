@@ -31,22 +31,26 @@ class OverlayParser(HTMLParser):
                 self.assets.append(value.split("?")[0])
 
 class OverlayFoundationTests(unittest.TestCase):
-    def test_both_scene_documents_exist_and_are_transparent(self):
-        for filename, scene in (("index.html", "gaming"), ("broadcast.html", "broadcast")):
-            source = (ROOT / filename).read_text(encoding="utf-8")
-            parser = OverlayParser()
-            parser.feed(source)
-            self.assertIn(f'data-scene="{scene}"', source)
-            self.assertIn('id="overlay"', source)
-            self.assertIn("./styles.css", parser.assets)
-            self.assertIn("./app.js", parser.assets)
+    def test_broadcast_document_is_the_only_overlay_scene(self):
+        source = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        parser = OverlayParser()
+        parser.feed(source)
+        self.assertIn('data-scene="broadcast"', source)
+        self.assertIn('id="overlay"', source)
+        self.assertIn("./styles.css", parser.assets)
+        self.assertIn("./app.js", parser.assets)
+        root_page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("broadcast.html", root_page)
+        self.assertNotIn('data-scene="gaming"', root_page)
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        self.assertIn("Active scene:", panel)
+        self.assertNotIn('<option value="gaming">', panel)
 
     def test_local_assets_exist(self):
-        for filename in ("index.html", "broadcast.html"):
-            parser = OverlayParser()
-            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            for asset in parser.assets:
-                self.assertTrue((ROOT / asset).is_file(), f"{filename} references missing asset: {asset}")
+        parser = OverlayParser()
+        parser.feed((ROOT / "broadcast.html").read_text(encoding="utf-8"))
+        for asset in parser.assets:
+            self.assertTrue((ROOT / asset).is_file(), f"broadcast.html references missing asset: {asset}")
 
     def test_vampiric_theme_uses_deep_black_blood_wine_and_gothic_accents(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -67,14 +71,14 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn(".chat-panel", css)
         self.assertNotIn(".chat-hidden", css)
     def test_required_visual_components_exist(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             html = (ROOT / filename).read_text(encoding="utf-8")
             for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
                 self.assertIn(f'id="{element_id}"', html)
             for removed_id in ("chatPanel", "combinedChat"):
                 self.assertNotIn(f'id="{removed_id}"', html)
     def test_social_chat_and_image_flash_hooks_exist(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="flashImage"', html)
         self.assertIn("cameraHeight", app)
@@ -105,12 +109,12 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("flashRequestId", app)
         self.assertIn("flashResetTimer", app)
         self.assertIn("Preload with a fresh Image instance", app)
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             scene = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn("chatPanel", scene)
             self.assertNotIn("combinedChat", scene)
     def test_scene_documents_do_not_expose_inline_script_execution_hooks(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             parser = OverlayParser()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
             self.assertFalse(parser.inline_event_handlers,
@@ -119,31 +123,20 @@ class OverlayFoundationTests(unittest.TestCase):
                              f"{filename} contains javascript: URLs: {parser.javascript_urls}")
 
     def test_scene_documents_do_not_duplicate_dom_ids(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             parser = OverlayParser()
             parser.feed((ROOT / filename).read_text(encoding="utf-8"))
             self.assertFalse(parser.duplicate_ids,
                              f"{filename} contains duplicate DOM ids: {sorted(parser.duplicate_ids)}")
 
-    def test_gaming_and_broadcast_scenes_keep_matching_dom_ids(self):
-        scene_ids = {}
-        for filename in ("index.html", "broadcast.html"):
-            parser = OverlayParser()
-            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            scene_ids[filename] = parser.ids
-        self.assertEqual(scene_ids["index.html"], scene_ids["broadcast.html"],
-                         "Gaming and Broadcast documents should expose the same script/UI targets")
-
-    def test_app_dom_id_references_exist_in_both_scenes(self):
+    def test_app_dom_id_references_exist_in_broadcast_scene(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         referenced_ids = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", app))
         self.assertTrue(referenced_ids)
-        for filename in ("index.html", "broadcast.html"):
-            parser = OverlayParser()
-            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            missing = referenced_ids - parser.ids
-            self.assertFalse(missing, f"{filename} is missing app.js targets: {sorted(missing)}")
-
+        parser = OverlayParser()
+        parser.feed((ROOT / "broadcast.html").read_text(encoding="utf-8"))
+        missing = referenced_ids - parser.ids
+        self.assertFalse(missing, f"broadcast.html is missing app.js targets: {sorted(missing)}")
 
     def test_github_actions_are_sha_pinned_and_read_only(self):
         workflow = (ROOT / ".github/workflows/overlay-checks.yml").read_text(encoding="utf-8")
@@ -154,7 +147,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
-        for filename in ("index.html", "broadcast.html", "app.js", "news.js", "styles.css"):
+        for filename in ("broadcast.html", "app.js", "news.js", "styles.css"):
             source = (ROOT / filename).read_text(encoding="utf-8").lower()
             for term in forbidden:
                 self.assertNotIn(term, source)
@@ -173,7 +166,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_removed_youtube_worker_has_no_overlay_connection(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        panel = (ROOT / "index.html").read_text(encoding="utf-8")
+        panel = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         self.assertNotIn("youtubeApiBase", app)
         self.assertNotIn("youtubeViewerToken", app)
         self.assertNotIn("new WebSocket(socketUrl)", app)
@@ -227,16 +220,12 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_broadcast_brand_ticker_readability_and_elapsed_timer(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
-        gaming_html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn('class="brand-logo" src="./assets/images/ghiel-logo.png"', html)
         self.assertIn('<span>VAMPIR</span>', html)
         self.assertNotIn("EST. IN SHADOW", html)
         self.assertIn('<span class="camera-label">LIVE FROM SAPPHIRE 1</span>', html)
-        self.assertIn('class="brand-logo" src="./assets/images/ghiel-logo.png"', gaming_html)
-        self.assertIn('<span>VAMPIR</span>', gaming_html)
-        self.assertNotIn("EST. IN SHADOW", gaming_html)
         self.assertIn("const streamStartedAt = Date.now()", app)
         self.assertIn("Date.now() - streamStartedAt", app)
         panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
@@ -258,7 +247,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("animation: ticker-scroll 3600s linear infinite", css)
 
     def test_ghiel_intro_uses_photographic_bats_and_dense_smoke(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertNotIn('brand-bats-webgl', html)
@@ -306,7 +295,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
 
     def test_chat_panels_have_high_contrast_headers_and_contained_embeds(self):
-        for filename in ("index.html", "broadcast.html", "control-panel.html"):
+        for filename in ("broadcast.html", "control-panel.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn("chatPanel", source)
             self.assertNotIn("combinedChat", source)
@@ -403,7 +392,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
 
     def test_youtube_event_source_and_japanese_voice_are_removed(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn('id="youtubeEventAlert"', source)
 
@@ -430,7 +419,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertEqual(css.count("{"), css.count("}"), "Overlay CSS block braces must balance")
 
     def test_overlay_effect_presets_are_available_and_safely_configured(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn('id="effectLayer"', source)
 
@@ -463,7 +452,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("scheduledEvents", app)
         self.assertIn("180000", app)
         self.assertIn("AudioContext", app)
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",):
             html = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn('id="scheduledHorrorAlert"', html)
             self.assertIn('id="scheduledHorrorCopy"', html)

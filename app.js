@@ -1,7 +1,5 @@
 (() => {
   'use strict';
-  const overlayPageScene = document.getElementById('overlay')?.dataset.scene === 'broadcast' ? 'broadcast' : 'gaming';
-
   let activeMediaPlaylist = [];
   let activeMediaIndex = 0;
   let activeMediaSignature = '';
@@ -109,11 +107,9 @@
       setText('.game-window-label', settings.gameLabel, 40);
       setText('.ticker-title', settings.tickerLabel || 'THE GOTHIC GAZETTE', 32);
       setText('.camera-label', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1', 48);
-      const scene = settings.scene === 'broadcast' ? 'broadcast' : 'gaming';
+      const scene = 'broadcast';
       root.dataset.scene = scene;
-      document.title = scene === 'broadcast'
-        ? 'Victorian Gothic — Broadcast Studio'
-        : 'Victorian Gothic — Gaming Scene';
+      document.title = 'Victorian Gothic — Broadcast Studio';
       setMediaPlaylist(settings.mediaPlaylist);
       const cameraColumn = document.querySelector('.camera-column');
       const statusPanel = document.querySelector('.status-panel');
@@ -165,7 +161,7 @@
         effectLayer.hidden = effect === 'none' || Number(settings.effectIntensity ?? 65) === 0 || Number(settings.effectOpacity ?? 70) === 0;
       }
       const target = new URL(window.location.href);
-      target.pathname = new URL(scene === 'broadcast' ? 'broadcast.html' : 'index.html', target).pathname;
+      target.pathname = new URL('broadcast.html', target).pathname;
       const values = {
         scene, brand, gameLabel:settings.gameLabel || '', tickerLabel:settings.tickerLabel || 'THE GOTHIC GAZETTE',
         ticker:settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0,1000) || null),
@@ -215,8 +211,8 @@
 
   const params = new URLSearchParams(window.location.search);
   const root = document.getElementById('overlay');
-  const scene = params.get('scene') || root.dataset.scene || 'gaming';
-  root.dataset.scene = scene === 'broadcast' ? 'broadcast' : 'gaming';
+  const scene = 'broadcast';
+  root.dataset.scene = 'broadcast';
 
   // Optional atmospheric visual preset. The layer sits behind stream panels
   // and UI so effects decorate the scene without obscuring alerts.
@@ -1180,7 +1176,5 @@
     startThreeRenderer();
   }
 
-  document.title = root.dataset.scene === 'gaming'
-    ? 'Victorian Gothic — Gaming Scene'
-    : 'Victorian Gothic — Broadcast Studio';
+  document.title = 'Victorian Gothic — Broadcast Studio';
 })();

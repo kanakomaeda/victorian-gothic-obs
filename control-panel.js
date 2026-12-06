@@ -5,7 +5,7 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['scene','brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
+const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 const GITHUB_OWNER = 'kanakomaeda';
 const GITHUB_REPO = 'vampiric-media-library';
@@ -14,14 +14,14 @@ const GITHUB_PAGES_BASE = 'https://kanakomaeda.github.io/vampiric-media-library/
 const GITHUB_TOKEN_KEY = 'victorianGothicGitHubMediaToken';
 let githubToken = '';
 let mediaPlaylist = [];
-const defaults = {scene:'gaming',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
+const defaults = {scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
 let cloudWriteQueue = Promise.resolve();
 
 function read() {
-  const data = {};
+  const data = { scene: 'broadcast' };
   ids.forEach(id => {
     const el = $(id);
     data[id] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? Number(el.value) : el.value;
@@ -41,7 +41,7 @@ function apply(data) {
 }
 function paramsFor(d) {
   const p = new URLSearchParams();
-  p.set('scene', d.scene);
+  p.set('scene', 'broadcast');
   p.set('brand', d.brand);
   p.set('gameLabel', d.gameLabel);
   p.set('tickerLabel', d.tickerLabel);
@@ -60,7 +60,7 @@ function paramsFor(d) {
   return p;
 }
 function overlayUrl(d) {
-  const u = new URL(d.scene === 'broadcast' ? 'broadcast.html' : 'index.html', location.href);
+  const u = new URL('broadcast.html', location.href);
   u.search = paramsFor(d).toString();
   return u.href;
 }
