@@ -292,27 +292,8 @@ body {
 .effect-layer::before,.effect-layer::after {
   content:""; position:absolute; inset:-12%; pointer-events:none;
 }
-.effect-layer[data-effect="mist"]::before {
-  inset:-22% -18%;
-  background:
-    radial-gradient(ellipse 38% 20% at 8% 82%,rgba(207,216,228,.26),transparent 76%),
-    radial-gradient(ellipse 45% 22% at 42% 91%,rgba(166,181,198,.23),transparent 78%),
-    radial-gradient(ellipse 38% 19% at 88% 76%,rgba(213,218,229,.23),transparent 76%),
-    radial-gradient(ellipse 62% 27% at 62% 104%,rgba(132,148,169,.22),transparent 78%),
-    radial-gradient(ellipse 72% 20% at 48% 60%,rgba(175,186,202,.13),transparent 80%);
-  filter:blur(24px);
-  transform:translate3d(-2%,1%,0) scale(1.04);
-  animation:effect-mist-drift var(--effect-duration,42s) ease-in-out infinite alternate;
-}
-.effect-layer[data-effect="mist"]::after {
-  inset:-8% -28%;
-  background:
-    linear-gradient(176deg,transparent 36%,rgba(205,215,229,.10) 49%,transparent 62%),
-    radial-gradient(ellipse 62% 15% at 52% 76%,rgba(220,226,236,.18),transparent 76%),
-    radial-gradient(ellipse 48% 12% at 20% 92%,rgba(174,188,207,.16),transparent 78%);
-  filter:blur(19px);
-  animation:effect-mist-sweep var(--effect-secondary-duration,34s) ease-in-out infinite alternate;
-}
+
+
 .effect-layer[data-effect="embers"]::before {
   background-image:
     radial-gradient(circle,rgba(255,220,154,1) 0 3px,rgba(255,117,49,.82) 4px,transparent 9px),
@@ -418,8 +399,8 @@ body {
 .effect-layer[data-effect="cinematic"]::after {
   background:radial-gradient(ellipse at 50% 50%,transparent 48%,rgba(39,0,12,.20) 100%);
 }
-@keyframes effect-mist-drift { from{transform:translate3d(-3%,1%,0) scale(1.02)} to{transform:translate3d(4%,-2%,0) scale(1.08)} }
-@keyframes effect-mist-sweep { from{transform:translate3d(-5%,1%,0) scale(1)} to{transform:translate3d(5%,-1%,0) scale(1.04)} }
+ to{transform:translate3d(4%,-2%,0) scale(1.08)} }
+ to{transform:translate3d(5%,-1%,0) scale(1.04)} }
 @keyframes effect-embers-rise { from{background-position:12px 1080px,70px 1190px,35px 1140px} to{background-position:12px -220px,70px -180px,35px -250px} }
 @keyframes effect-blood-fall { from{transform:translateY(-8%)} to{transform:translateY(12%)} }
 @keyframes effect-moon-breathe { from{opacity:.58;transform:scale(.97)} to{opacity:1;transform:scale(1.06)} }
@@ -492,7 +473,7 @@ body {
   opacity:calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * 1.08);
   mix-blend-mode:normal;
 }
-.effect-layer[data-effect="mist"] { mix-blend-mode:screen; opacity:calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * .82); }
+
 .effect-layer[data-effect="embers"],
 .effect-layer[data-effect="moonlight"],
 .effect-layer[data-effect="arcane-runes"],
@@ -501,23 +482,8 @@ body {
 .effect-layer[data-effect="blood-rain"] { mix-blend-mode:normal; opacity:calc(var(--effect-opacity,.7) * var(--effect-intensity,.65) * .9); }
 .effect-layer[data-effect="cinematic"] { mix-blend-mode:normal; }
 
-.effect-layer[data-effect="mist"]::before {
-  background:
-    radial-gradient(ellipse 24% 13% at 4% 84%,rgba(202,211,224,.19),transparent 78%),
-    radial-gradient(ellipse 34% 17% at 27% 96%,rgba(169,181,199,.17),transparent 80%),
-    radial-gradient(ellipse 30% 14% at 55% 86%,rgba(218,222,232,.14),transparent 80%),
-    radial-gradient(ellipse 38% 18% at 88% 94%,rgba(158,173,194,.18),transparent 82%),
-    radial-gradient(ellipse 58% 12% at 48% 70%,rgba(191,201,216,.10),transparent 82%),
-    linear-gradient(177deg,transparent 53%,rgba(202,211,225,.055) 68%,transparent 82%);
-  filter:blur(30px) saturate(.58);
-}
-.effect-layer[data-effect="mist"]::after {
-  background:
-    radial-gradient(ellipse 42% 10% at 18% 76%,rgba(213,220,232,.12),transparent 80%),
-    radial-gradient(ellipse 48% 12% at 78% 82%,rgba(177,190,208,.13),transparent 82%),
-    linear-gradient(180deg,transparent 58%,rgba(205,213,226,.07) 78%,transparent 96%);
-  filter:blur(22px);
-}
+
+
 
 .effect-layer[data-effect="embers"]::before {
   background-image:
