@@ -172,7 +172,8 @@
         camera:settings.camera === false ? 'off' : null, status:settings.status === false ? 'off' : null,
         cameraWidth:settings.cameraWidth ?? 330, cameraHeight:settings.cameraHeight ?? 270,
         effect:settings.effect || 'none', effectIntensity:settings.effectIntensity ?? 65,
-        effectOpacity:settings.effectOpacity ?? 70, effectSpeed:settings.effectSpeed ?? 100
+        effectOpacity:settings.effectOpacity ?? 70, effectSpeed:settings.effectSpeed ?? 100,
+        scheduledEvents:Array.isArray(settings.scheduledEvents) && settings.scheduledEvents.length ? JSON.stringify(settings.scheduledEvents) : null
       };
       Object.entries(values).forEach(([key,value]) => {
         if (value === null || value === undefined || value === '') target.searchParams.delete(key);
