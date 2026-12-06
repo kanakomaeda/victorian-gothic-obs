@@ -394,7 +394,7 @@ function renderScheduledEvents() {
       $('scheduledMessage').focus();
     });
     const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary'; remove.textContent = 'Remove';
-    remove.addEventListener('click', () => { scheduledEvents.splice(index,1); if (editingScheduledIndex === index) editingScheduledIndex = -1; renderScheduledEvents(); update(); if (activeUser) scheduleCloudSave(); });
+    remove.addEventListener('click', () => { scheduledEvents.splice(index,1); if (editingScheduledIndex === index) editingScheduledIndex = -1; renderScheduledEvents(); update(); save(); });
     actions.append(edit,remove); item.append(details,actions); list.append(item);
   });
 }
