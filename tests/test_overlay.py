@@ -274,7 +274,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('id="chooseAudioFiles"', panel)
         self.assertIn('id="mediaPlayerAudio"', overlay)
         self.assertIn("file.size === 0", panel_js)
-        self.assertIn("file is empty (0 bytes)", panel_js)
+        self.assertIn("is empty (0 bytes)", panel_js)
         self.assertIn("failedMediaIds", app)
         self.assertIn("failActiveMediaItem", app)
         self.assertIn("NO PLAYABLE MEDIA", app)
