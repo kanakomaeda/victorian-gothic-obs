@@ -31,22 +31,23 @@ class OverlayParser(HTMLParser):
                 self.assets.append(value.split("?")[0])
 
 class OverlayFoundationTests(unittest.TestCase):
-    def test_both_scene_documents_exist_and_are_transparent(self):
-        for filename, scene in (("index.html", "gaming"), ("broadcast.html", "broadcast")):
-            source = (ROOT / filename).read_text(encoding="utf-8")
-            parser = OverlayParser()
-            parser.feed(source)
-            self.assertIn(f'data-scene="{scene}"', source)
-            self.assertIn('id="overlay"', source)
-            self.assertIn("./styles.css", parser.assets)
-            self.assertIn("./app.js", parser.assets)
+    def test_broadcast_document_is_the_only_overlay_scene(self):
+        source = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        parser = OverlayParser()
+        parser.feed(source)
+        self.assertIn('data-scene="broadcast"', source)
+        self.assertIn('id="overlay"', source)
+        self.assertIn("./styles.css", parser.assets)
+        self.assertIn("./app.js", parser.assets)
+        root_page = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        self.assertIn("broadcast.html", root_page)
+        self.assertNotIn('data-scene="gaming"', root_page)
 
     def test_local_assets_exist(self):
-        for filename in ("index.html", "broadcast.html"):
-            parser = OverlayParser()
-            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            for asset in parser.assets:
-                self.assertTrue((ROOT / asset).is_file(), f"{filename} references missing asset: {asset}")
+        parser = OverlayParser()
+        parser.feed((ROOT / "broadcast.html").read_text(encoding="utf-8"))
+        for asset in parser.assets:
+            self.assertTrue((ROOT / asset).is_file(), f"broadcast.html references missing asset: {asset}")
 
     def test_vampiric_theme_uses_deep_black_blood_wine_and_gothic_accents(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -67,7 +68,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn(".chat-panel", css)
         self.assertNotIn(".chat-hidden", css)
     def test_required_visual_components_exist(self):
-        for filename in ("index.html", "broadcast.html"):
+        for filename in ("broadcast.html",)
             html = (ROOT / filename).read_text(encoding="utf-8")
             for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
                 self.assertIn(f'id="{element_id}"', html)
@@ -125,25 +126,14 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertFalse(parser.duplicate_ids,
                              f"{filename} contains duplicate DOM ids: {sorted(parser.duplicate_ids)}")
 
-    def test_gaming_and_broadcast_scenes_keep_matching_dom_ids(self):
-        scene_ids = {}
-        for filename in ("index.html", "broadcast.html"):
-            parser = OverlayParser()
-            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            scene_ids[filename] = parser.ids
-        self.assertEqual(scene_ids["index.html"], scene_ids["broadcast.html"],
-                         "Gaming and Broadcast documents should expose the same script/UI targets")
-
-    def test_app_dom_id_references_exist_in_both_scenes(self):
+    def test_app_dom_id_references_exist_in_broadcast_scene(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        referenced_ids = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", app))
+        referenced_ids = set(re.findall(r"getElementById\\(['\"]([^'\"]+)['\"]\\)", app))
         self.assertTrue(referenced_ids)
-        for filename in ("index.html", "broadcast.html"):
-            parser = OverlayParser()
-            parser.feed((ROOT / filename).read_text(encoding="utf-8"))
-            missing = referenced_ids - parser.ids
-            self.assertFalse(missing, f"{filename} is missing app.js targets: {sorted(missing)}")
-
+        parser = OverlayParser()
+        parser.feed((ROOT / "broadcast.html").read_text(encoding="utf-8"))
+        missing = referenced_ids - parser.ids
+        self.assertFalse(missing, f"broadcast.html is missing app.js targets: {sorted(missing)}")
 
     def test_github_actions_are_sha_pinned_and_read_only(self):
         workflow = (ROOT / ".github/workflows/overlay-checks.yml").read_text(encoding="utf-8")
@@ -154,7 +144,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
     def test_no_installer_or_launcher_in_repository_source(self):
         forbidden = ("electron", "electron-builder", "nsis", "installer.exe")
-        for filename in ("index.html", "broadcast.html", "app.js", "news.js", "styles.css"):
+        for filename in ("broadcast.html", "app.js", "news.js", "styles.css"):
             source = (ROOT / filename).read_text(encoding="utf-8").lower()
             for term in forbidden:
                 self.assertNotIn(term, source)
@@ -234,9 +224,6 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('<span>VAMPIR</span>', html)
         self.assertNotIn("EST. IN SHADOW", html)
         self.assertIn('<span class="camera-label">LIVE FROM SAPPHIRE 1</span>', html)
-        self.assertIn('class="brand-logo" src="./assets/images/ghiel-logo.png"', gaming_html)
-        self.assertIn('<span>VAMPIR</span>', gaming_html)
-        self.assertNotIn("EST. IN SHADOW", gaming_html)
         self.assertIn("const streamStartedAt = Date.now()", app)
         self.assertIn("Date.now() - streamStartedAt", app)
         panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
@@ -306,7 +293,7 @@ class OverlayFoundationTests(unittest.TestCase):
 
 
     def test_chat_panels_have_high_contrast_headers_and_contained_embeds(self):
-        for filename in ("index.html", "broadcast.html", "control-panel.html"):
+        for filename in ("broadcast.html", "control-panel.html"):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn("chatPanel", source)
             self.assertNotIn("combinedChat", source)
