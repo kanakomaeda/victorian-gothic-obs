@@ -44,9 +44,9 @@ for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightnin
 }
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-mp3-media-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-mp3-media-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-error-skip-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-separate-playlists-40mb-v1'));
 assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
-assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-error-skip-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-separate-playlists-40mb-v1'));
 
 
 
@@ -62,8 +62,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-error-skip-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-error-skip-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-separate-playlists-40mb-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-separate-playlists-40mb-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
