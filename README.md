@@ -32,6 +32,7 @@ The Control Panel supports:
 - Custom Gazette message (up to 1,000 characters) or automatic official VAMPIR Global headlines.
 - Gazette scroll speed from **10 to 120 px/sec**, default **60 px/sec**, shared by automatic RSS and custom messages.
 - Visual effect preset, intensity, opacity, and animation speed.
+- Shared Media Player playlist with GitHub uploads for MP4/WebM/OGG video and MP3 audio (25 MB per file), plus direct video links. Playlist ordering and uploaded-file deletion are managed in the Control Panel; MP3 audio plays with sound in the OBS Browser Source.
 - Optional Japanese voice test routed through the existing Supabase sync to the selected OBS Browser Source, using built-in browser speech synthesis (no separate voice service). A Japanese voice must be exposed by the OBS browser runtime. This is a voice-path test only; automatic YouTube subscriber events are not connected.
 - Live preview, generated OBS URL, local browser backup, secure sign-in, and Supabase cloud sync.
 
