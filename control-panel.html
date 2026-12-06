@@ -56,8 +56,9 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <p class="hint">Videos are uploaded directly to the public GitHub media repository. Maximum file size: 25 MB per video. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
 <div id="mediaPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No videos added yet.</p></div>
 <h3>Scheduled Event Messages</h3>
-<p class="hint">Add up to 30 daily announcements. Each appears 3 minutes before its scheduled time, using your computer's local time.</p>
+<p class="hint">Add up to 30 daily announcements. Each appears 3 minutes before its scheduled time, using your computer's local time. Repeating messages continue at your chosen interval throughout that day.</p>
 <div class="grid2"><div><label for="scheduledTime">Event time</label><input id="scheduledTime" type="time"></div><div><label for="scheduledDuration">Display duration (seconds)</label><input id="scheduledDuration" type="number" min="5" max="120" value="30"></div></div>
+<label for="scheduledRepeatInterval">Repeat interval (minutes)</label><input id="scheduledRepeatInterval" type="number" min="0" max="1440" step="1" value="0" placeholder="0 = no repeat"><p class="hint">Enter 0 for one announcement per day, or enter 5–1440 minutes to repeat from the Event Time. The 3-minute warning is shown before every occurrence.</p>
 <label for="scheduledMessage">Event message</label><textarea id="scheduledMessage" maxlength="180" placeholder="Enter the announcement to display"></textarea>
 <div class="check"><input type="checkbox" id="scheduledSound" checked><label for="scheduledSound">Play announcement sound</label></div>
 <div class="actions"><button id="addScheduledEvent" type="button">Add Scheduled Message</button></div>
@@ -74,6 +75,6 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. </p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./control-panel.js?v=20261206-scheduled-events-no-smoke-v1"></script>
+<script src="./control-panel.js?v=20261206-scheduled-repeat-interval-v1"></script>
 </body>
 </html>
