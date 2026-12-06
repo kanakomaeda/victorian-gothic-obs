@@ -24,8 +24,6 @@ assert.match(panelJs, /signInWithOtp/);
 assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
-assert.match(read('styles.css'), /data-effect="mist"/);
-assert.match(read('styles.css'), /effect-mist-sweep/);
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
 assert.match(appJs, /from\('overlay_settings'\)/);
@@ -35,7 +33,7 @@ for (const html of [broadcastHtml]) {
 }
 
 const effectCss = read('styles.css');
-for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
+for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-full-width-v1'));
@@ -117,7 +115,7 @@ assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
 assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
-assert.ok(effectCss.includes('.brand-loop-running .brand-intro-smoke {'));
+assert.ok(!effectCss.includes('.brand-intro-smoke'), 'Header smoke layer must be removed.');
 assert.ok(effectCss.includes('display:none !important;'));
 assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
 assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
@@ -134,9 +132,9 @@ assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-base
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
 
 assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-billow'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-curl'));
-assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
+assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
+assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
+assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
 assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
 assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
 assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
