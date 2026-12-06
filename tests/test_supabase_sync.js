@@ -42,10 +42,11 @@ const effectCss = read('styles.css');
 for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261206-mp3-media-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261206-mp3-media-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-media-v1'));
+assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
+assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-media-v1'));
 
 
 
@@ -61,8 +62,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-media-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-mp3-media-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -158,6 +159,8 @@ assert.ok(broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-clean
 ;
 
 assert.match(panelHtml, /id="mediaFiles"/);
+assert.match(panelHtml, /id="audioFiles"/);
+assert.match(panelHtml, /id="chooseAudioFiles"/);
 assert.match(panelHtml, /id="mediaLink"/);
 assert.match(panelHtml, /id="mediaPlaylist"/);
 assert.match(panelHtml, /id="githubTokenInput"/);
@@ -169,16 +172,19 @@ assert.match(panelJs, /Authorization: 'Bearer ' \+ githubToken/);
 assert.match(panelJs, /method: 'PUT'/);
 assert.match(panelJs, /method: 'DELETE'/);
 assert.match(panelJs, /encodeBytesBase64/);
-assert.match(panelJs, /MAX_VIDEO_BYTES = 25 \* 1024 \* 1024/);
+assert.match(panelJs, /MAX_MEDIA_BYTES = 25 \* 1024 \* 1024/);
+assert.match(panelJs, /mediaKind: isAudio \? 'audio' : 'video'/);
+assert.match(panelJs, /\(isAudio \? 'audio\/' : 'videos\/'\)/);
 assert.match(panelJs, /mediaPlaylist\.push/);
 assert.match(panelJs, /moveMedia/);
 assert.match(panelJs, /removeMedia/);
 for (const html of [broadcastHtml, broadcastHtml]) {
   assert.match(html, /id="mediaPlayerPanel"/);
   assert.match(html, /id="mediaPlayerVideo"/);
+  assert.match(html, /id="mediaPlayerAudio"/);
 }
 assert.match(appJs, /setMediaPlaylist\(settings\.mediaPlaylist\)/);
 assert.match(appJs, /addEventListener\('ended'/);
-assert.match(appJs, /video\.muted = true/);
+assert.match(appJs, /player\.muted = !isAudio/);
 assert.match(effectCss, /\.media-player video/);
 console.log('Media upload/link playlist, autoplay loop, and overlay integration checks passed.');
