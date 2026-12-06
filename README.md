@@ -5,7 +5,6 @@ A transparent 1920 × 1080 browser overlay for the original OBS Studio. It uses 
 ## Current hosted files
 
 - **Control Panel:** https://kanakomaeda.github.io/victorian-gothic-obs/control-panel.html
-- **Gaming overlay:** https://kanakomaeda.github.io/victorian-gothic-obs/index.html
 - **Broadcast overlay:** https://kanakomaeda.github.io/victorian-gothic-obs/broadcast.html
 
 The hosted Control Panel uses Supabase Auth and Realtime to save settings and update connected OBS Browser Sources without manually refreshing them. Sign in using the designated administrator email. The preview remains local to the Control Panel and does not change the live overlay until settings are saved/synced.
@@ -27,7 +26,7 @@ No additional PC software is required for the hosted overlay and live settings s
 
 The Control Panel supports:
 
-- Gaming and Broadcast scene selection.
+- Broadcast Studio scene (the former Gaming scene has been retired).
 - Top Brand, Center Label, ticker title, and camera caption.
 - Camera frame, ON AIR strip, and Gazette visibility.
 - Custom Gazette message (up to 1,000 characters) or automatic official VAMPIR Global headlines.
@@ -48,7 +47,7 @@ The effect layer uses Three.js/WebGL where available, with CSS effects retained 
 
 The Control Panel generates the normal OBS URL. These parameters are available for manual use:
 
-- **scene=gaming|broadcast** — choose a scene.
+- **scene=broadcast** — identifies the single supported scene.
 - **brand=TEXT**, **gameLabel=TEXT**, **tickerLabel=TEXT**, **cameraLabel=TEXT** — customize labels.
 - **camera=off** — hide the camera column.
 - **cameraWidth=330** and **cameraHeight=270** — set camera-frame dimensions; values are clamped.
