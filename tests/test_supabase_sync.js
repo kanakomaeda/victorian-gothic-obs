@@ -25,7 +25,7 @@ assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
 assert.ok(panelJs.includes("JSON.stringify(d.scheduledEvents)"), 'Scheduled messages must be encoded into the control-panel URL.');
-assert.ok(panelHtml.includes('id="scheduledRepeatInterval"'), 'The Control Panel must expose a custom repeat interval.');
+assert.ok(panelHtml.includes('id="scheduledRepeatInterval"') && panelHtml.includes('Repeat interval (HH:MM)'), 'The Control Panel must expose an HH:MM repeat interval.');
 assert.ok(panelJs.includes('repeatInterval'), 'The Control Panel must save the selected repeat interval.');
 assert.ok(appJs.includes('const intervalMs = repeatMinutes >= 5'), 'The overlay must schedule repeated announcements using the saved interval.');
 assert.ok(appJs.includes('JSON.stringify(settings.scheduledEvents)'), 'Scheduled messages must sync from cloud settings to the live OBS overlay.');
