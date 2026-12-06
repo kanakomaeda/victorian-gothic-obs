@@ -159,6 +159,8 @@ assert.ok(broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-clean
 ;
 
 assert.match(panelHtml, /id="mediaFiles"/);
+assert.match(panelHtml, /id="audioFiles"/);
+assert.match(panelHtml, /id="chooseAudioFiles"/);
 assert.match(panelHtml, /id="mediaLink"/);
 assert.match(panelHtml, /id="mediaPlaylist"/);
 assert.match(panelHtml, /id="githubTokenInput"/);
@@ -170,13 +172,16 @@ assert.match(panelJs, /Authorization: 'Bearer ' \+ githubToken/);
 assert.match(panelJs, /method: 'PUT'/);
 assert.match(panelJs, /method: 'DELETE'/);
 assert.match(panelJs, /encodeBytesBase64/);
-assert.match(panelJs, /MAX_VIDEO_BYTES = 25 \* 1024 \* 1024/);
+assert.match(panelJs, /MAX_MEDIA_BYTES = 25 \* 1024 \* 1024/);
+assert.match(panelJs, /mediaKind: isAudio \? 'audio' : 'video'/);
+assert.match(panelJs, /\(isAudio \? 'audio\/' : 'videos\/'\)/);
 assert.match(panelJs, /mediaPlaylist\.push/);
 assert.match(panelJs, /moveMedia/);
 assert.match(panelJs, /removeMedia/);
 for (const html of [broadcastHtml, broadcastHtml]) {
   assert.match(html, /id="mediaPlayerPanel"/);
   assert.match(html, /id="mediaPlayerVideo"/);
+  assert.match(html, /id="mediaPlayerAudio"/);
 }
 assert.match(appJs, /setMediaPlaylist\(settings\.mediaPlaylist\)/);
 assert.match(appJs, /addEventListener\('ended'/);
