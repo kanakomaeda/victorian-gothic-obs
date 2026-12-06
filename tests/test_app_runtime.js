@@ -333,10 +333,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(logo.hidden, false, 'GHIEL logo is visible for the GHIEL brand');
   assert.equal(env.selectors['.brand-text'].hidden, true, 'GHIEL uses the logo rather than text fallback');
   assert.equal(env.timers.length, 1, 'GHIEL intro is scheduled once');
-  assert.equal(env.timers[0].delay, 4500, 'GHIEL logo reveal follows the four seconds of visible bats and smoke before GHIEL reveal');
+  assert.equal(env.timers[0].delay, 4500, 'GHIEL logo reveal follows the four-second bat intro before GHIEL reveal');
   env.timers[0].callback();
   assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), true,
-               'GHIEL bats and smoke enter their continuous loop after the intro');
+               'GHIEL bats enter their continuous loop after the intro');
   assert.equal(logo.animationCalls.length, 0, 'GHIEL reveal does not depend on the Web Animations API');
   assert.equal(env.elements.overlay.classList.contains('brand-reveal'), true,
                'GHIEL reveal is triggered by the CSS class after the four-second intro');
@@ -444,5 +444,5 @@ console.log('Overlay app runtime smoke tests passed.');
   assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), true,
                'the Top Brand intro starts when a brand is configured');
   assert.ok(env.timers.some(timer => timer.delay === 4500),
-            'the visible bats and smoke lead-in lasts at least four seconds before the wordmark reveal');
+            'the visible bats lead-in lasts at least four seconds before the wordmark reveal');
 }
