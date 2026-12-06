@@ -137,7 +137,7 @@ assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
 assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
 assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
 assert.ok(!broadcastHtml.includes('<i></i>'));
-assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
+assert.ok(!broadcastHtml.includes('<i></i>'));
 
 assert.ok(!appJs.includes('initGhielBats'), 'The unused legacy GHIEL WebGL renderer must stay removed.');
 assert.ok(!broadcastHtml.includes('brand-bats-webgl') && !broadcastHtml.includes('brand-bats-webgl'), 'The obsolete GHIEL WebGL canvas must stay removed from both scenes.');
