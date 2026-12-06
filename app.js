@@ -6,22 +6,33 @@
   function startMediaItem(index) {
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
+    const audio = document.getElementById('mediaPlayerAudio');
     const caption = document.getElementById('mediaPlayerCaption');
-    if (!panel || !video || !caption || !activeMediaPlaylist.length) return;
+    if (!panel || !video || !audio || !caption || !activeMediaPlaylist.length) return;
     activeMediaIndex = (index + activeMediaPlaylist.length) % activeMediaPlaylist.length;
     const item = activeMediaPlaylist[activeMediaIndex];
-    caption.textContent = item.title || 'MEDIA PLAYER';
-    if (video.dataset.mediaId === String(item.id || item.url)) {
-      video.play().catch(() => {});
+    const isAudio = item.mediaKind === 'audio';
+    const player = isAudio ? audio : video;
+    const otherPlayer = isAudio ? video : audio;
+    const mediaId = String(item.id || item.url);
+    video.hidden = isAudio;
+    audio.hidden = !isAudio;
+    caption.textContent = item.title || (isAudio ? 'MP3 AUDIO' : 'MEDIA PLAYER');
+    if (player.dataset.mediaId === mediaId) {
+      player.play().catch(() => {});
       return;
     }
-    video.pause();
-    video.dataset.mediaId = String(item.id || item.url);
-    video.src = item.url;
-    video.muted = true;
-    video.load();
-    video.play().catch(() => {
-      caption.textContent = (item.title || 'MEDIA PLAYER') + ' · PLAYBACK BLOCKED';
+    otherPlayer.pause();
+    otherPlayer.removeAttribute('src');
+    otherPlayer.dataset.mediaId = '';
+    otherPlayer.load();
+    player.pause();
+    player.dataset.mediaId = mediaId;
+    player.src = item.url;
+    player.muted = !isAudio;
+    player.load();
+    player.play().catch(() => {
+      caption.textContent = (item.title || 'MEDIA') + ' · PLAYBACK BLOCKED';
     });
   }
   function setMediaPlaylist(value) {
@@ -30,33 +41,39 @@
       try { const url = new URL(item.url); return url.protocol === 'http:' || url.protocol === 'https:'; }
       catch (_) { return false; }
     }).slice(0, 50) : [];
-    const signature = JSON.stringify(list.map(item => [item.id || '', item.url]));
+    const signature = JSON.stringify(list.map(item => [item.id || '', item.url, item.mediaKind || 'video']));
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
-    if (!panel || !video || signature === activeMediaSignature) return;
+    const audio = document.getElementById('mediaPlayerAudio');
+    if (!panel || !video || !audio || signature === activeMediaSignature) return;
     activeMediaSignature = signature;
     activeMediaPlaylist = list;
     if (!list.length) {
       panel.hidden = true;
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      video.dataset.mediaId = '';
+      [video, audio].forEach(player => {
+        player.pause();
+        player.removeAttribute('src');
+        player.dataset.mediaId = '';
+        player.load();
+      });
       return;
     }
     panel.hidden = false;
     startMediaItem(0);
   }
-  const mediaVideo = document.getElementById('mediaPlayerVideo');
-  if (mediaVideo) {
-    mediaVideo.addEventListener('ended', () => {
-      if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
-    });
-    mediaVideo.addEventListener('error', () => {
-      const caption = document.getElementById('mediaPlayerCaption');
-      if (caption) caption.textContent = 'VIDEO UNAVAILABLE · CHECK THE FILE OR LINK';
-    });
+  function advanceMediaPlaylist() {
+    if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
   }
+  const mediaVideo = document.getElementById('mediaPlayerVideo');
+  const mediaAudio = document.getElementById('mediaPlayerAudio');
+  [mediaVideo, mediaAudio].forEach(player => {
+    if (!player) return;
+    player.addEventListener('ended', advanceMediaPlaylist);
+    player.addEventListener('error', () => {
+      const caption = document.getElementById('mediaPlayerCaption');
+      if (caption) caption.textContent = 'MEDIA UNAVAILABLE · CHECK THE FILE OR LINK';
+    });
+  });
 
   const previewQuery = new URLSearchParams(window.location.search);
   if (previewQuery.get('preview') === '1') {
