@@ -290,6 +290,12 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("currentItem.mediaKind === 'audio'", app)
         self.assertIn(".media-player audio", css)
         self.assertIn("player.muted = isPreviewMode", app)
+        self.assertIn("player.loop = item.loop === true", app)
+        self.assertIn("if (currentItem.loop === true) return", app)
+        self.assertIn("Loop: ON", panel_js)
+        self.assertIn("Loop: OFF", panel_js)
+        self.assertIn("function toggleMediaLoop(kind, index)", panel_js)
+        self.assertIn("Use each file’s Loop control", panel)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
