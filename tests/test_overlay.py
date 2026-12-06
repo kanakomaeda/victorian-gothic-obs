@@ -263,6 +263,22 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("value=\"mist\"", (ROOT / "control-panel.html").read_text(encoding="utf-8"))
         self.assertIn("20261205-ghiel-dead-code-cleanup-v1", html)
 
+    def test_media_player_supports_uploaded_mp3_audio(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        overlay = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn('id="audioFiles"', panel)
+        self.assertIn('accept="audio/mpeg,.mp3"', panel)
+        self.assertIn('id="chooseAudioFiles"', panel)
+        self.assertIn('id="mediaPlayerAudio"', overlay)
+        self.assertIn("mediaKind: isAudio ? 'audio' : 'video'", panel_js)
+        self.assertIn("(isAudio ? 'audio/' : 'videos/')", panel_js)
+        self.assertIn("item.mediaKind === 'audio'", app)
+        self.assertIn(".media-player audio", css)
+        self.assertIn("player.muted = !isAudio", app)
+
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         camera_label = re.search(r"\.camera-label\s*\{([^}]*)\}", css)
