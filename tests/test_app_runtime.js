@@ -63,7 +63,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
-    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerCaption'
+    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerCaption'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
@@ -171,6 +171,17 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 1, 'the first playlist item is started automatically');
   media.elements.mediaPlayerVideo.eventListeners.ended[0]();
   assert.equal(media.elements.mediaPlayerVideo.playCalls, 2, 'the ended handler advances and starts the next loop item');
+  const mixedMedia = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([{id:'sample-audio',mediaKind:'audio',title:'Sample MP3',url:'https://media.example/sample.mp3'},{id:'sample-video',mediaKind:'video',title:'Sample video',url:'https://media.example/next.mp4'}])));
+  assert.equal(mixedMedia.elements.mediaPlayerPanel.hidden, false, 'the shared media panel is shown for an MP3 playlist item');
+  assert.equal(mixedMedia.elements.mediaPlayerAudio.hidden, false, 'the audio player is visible for MP3 items');
+  assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, true, 'the video player is hidden for MP3 items');
+  assert.equal(mixedMedia.elements.mediaPlayerAudio.src, 'https://media.example/sample.mp3', 'the MP3 URL is assigned to the audio player');
+  assert.equal(mixedMedia.elements.mediaPlayerAudio.muted, false, 'MP3 playback is not muted');
+  assert.equal(mixedMedia.elements.mediaPlayerAudio.playCalls, 1, 'the MP3 starts automatically');
+  mixedMedia.elements.mediaPlayerAudio.eventListeners.ended[0]();
+  assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, false, 'the next video becomes visible after the MP3 ends');
+  assert.equal(mixedMedia.elements.mediaPlayerVideo.src, 'https://media.example/next.mp4', 'the mixed playlist advances from MP3 to video');
+  assert.equal(mixedMedia.elements.mediaPlayerVideo.playCalls, 1, 'the next video starts automatically after the MP3');
   assert.equal(env.elements.tickerTrack.style['--ticker-window-width'], '500px', 'ticker travel includes the visible ticker window width');
   assert.ok(Number.parseFloat(env.elements.tickerTrack.style['--ticker-animation-duration']) > 0,
             'ticker duration is a positive value derived from segment width and configured pixel velocity');
