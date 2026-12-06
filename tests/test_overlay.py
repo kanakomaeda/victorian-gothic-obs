@@ -249,7 +249,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("left: 100%", css)
         self.assertIn("translateX(-50%)", css)
 
-    def test_ghiel_intro_uses_photographic_bats_and_dense_smoke(self):
+    def test_ghiel_intro_uses_bats_without_smoke(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -258,8 +258,9 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertNotIn("initGhielBats", app)
         self.assertNotIn("brand-bats-webgl", css)
         self.assertIn("brand-intro-running .brand-intro-bats", css)
-        self.assertIn("brand-intro-running .brand-intro-smoke", css)
-        self.assertEqual(html.count("<i></i>"), 10)
+        self.assertNotIn("brand-intro-smoke", css)
+        self.assertNotIn("brand-intro-smoke", html)
+        self.assertNotIn("value=\"mist\"", (ROOT / "control-panel.html").read_text(encoding="utf-8"))
         self.assertIn("20261205-ghiel-dead-code-cleanup-v1", html)
 
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
@@ -427,7 +428,7 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn('id="effectLayer"', source)
 
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        for effect in ("none", "mist", "embers", "blood-rain", "moonlight",
+        for effect in ("none", "embers", "blood-rain", "moonlight",
                        "arcane-runes", "lightning", "glitch", "snow", "cinematic"):
             self.assertIn(f"'{effect}'", app)
         self.assertIn("boundedEffectNumber", app)
@@ -435,7 +436,6 @@ class OverlayFoundationTests(unittest.TestCase):
 
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         for selector in (
-            '.effect-layer[data-effect="mist"]',
             '.effect-layer[data-effect="embers"]',
             '.effect-layer[data-effect="blood-rain"]',
             '.effect-layer[data-effect="moonlight"]',
@@ -453,6 +453,12 @@ class OverlayFoundationTests(unittest.TestCase):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         overlay_css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn("scheduledEvents", app)
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        panel_html = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        self.assertIn("id=\"scheduledTime\"", panel_html)
+        self.assertIn("id=\"scheduledMessage\"", panel_html)
+        self.assertIn("id=\"addScheduledEvent\"", panel_html)
+        self.assertIn("JSON.stringify(d.scheduledEvents)", panel_js)
         self.assertIn("180000", app)
         self.assertIn("AudioContext", app)
         for filename in ("broadcast.html",):

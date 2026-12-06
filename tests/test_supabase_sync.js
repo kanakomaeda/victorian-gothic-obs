@@ -24,8 +24,8 @@ assert.match(panelJs, /signInWithOtp/);
 assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
-assert.match(read('styles.css'), /data-effect="mist"/);
-assert.match(read('styles.css'), /effect-mist-sweep/);
+assert.ok(panelJs.includes("JSON.stringify(d.scheduledEvents)"), 'Scheduled messages must be encoded into the control-panel URL.');
+assert.ok(appJs.includes('JSON.stringify(settings.scheduledEvents)'), 'Scheduled messages must sync from cloud settings to the live OBS overlay.');
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
 assert.match(appJs, /from\('overlay_settings'\)/);
@@ -35,13 +35,13 @@ for (const html of [broadcastHtml]) {
 }
 
 const effectCss = read('styles.css');
-for (const preset of ['mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
+for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-full-width-v1'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261206-gazette-full-width-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
 
 
 
@@ -57,8 +57,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-gazette-full-width-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-events-no-smoke-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -116,8 +116,9 @@ assert.ok(appJs.includes("}, 4500);"));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
 assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
-assert.ok(effectCss.includes('.brand-loop-running .brand-intro-smoke {'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
+assert.ok(!effectCss.includes('.brand-intro-smoke'), 'Header smoke layer must be removed.');
+assert.ok(!effectCss.includes('data-effect=\"mist\"'), 'The retired fog preset must be removed.');
 assert.ok(effectCss.includes('display:none !important;'));
 assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
 assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
@@ -131,15 +132,15 @@ assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-atmosphere'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-billow'));
-assert.ok(effectCss.includes('@keyframes ghiel-smoke-curl'));
-assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
-assert.ok((broadcastHtml.match(/brand-intro-smoke"><i>/g) || []).length === 1);
-assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
-assert.ok(broadcastHtml.includes('<i></i><i></i><i></i><i></i><i></i><i></i></span>'));
+assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
+assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
+assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
+assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
+assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
+assert.ok(!broadcastHtml.includes('<i></i>'));
+assert.ok(!broadcastHtml.includes('<i></i>'));
 
 assert.ok(!appJs.includes('initGhielBats'), 'The unused legacy GHIEL WebGL renderer must stay removed.');
 assert.ok(!broadcastHtml.includes('brand-bats-webgl') && !broadcastHtml.includes('brand-bats-webgl'), 'The obsolete GHIEL WebGL canvas must stay removed from both scenes.');

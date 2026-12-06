@@ -14,7 +14,9 @@ const GITHUB_PAGES_BASE = 'https://kanakomaeda.github.io/vampiric-media-library/
 const GITHUB_TOKEN_KEY = 'victorianGothicGitHubMediaToken';
 let githubToken = '';
 let mediaPlaylist = [];
-const defaults = {scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
+let scheduledEvents = [];
+let editingScheduledIndex = -1;
+const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
@@ -27,6 +29,7 @@ function read() {
     data[id] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? Number(el.value) : el.value;
   });
   data.mediaPlaylist = mediaPlaylist.slice();
+  data.scheduledEvents = scheduledEvents.slice();
   return data;
 }
 function apply(data) {
@@ -37,7 +40,9 @@ function apply(data) {
     else el.value = data[id];
   });
   if (Array.isArray(data.mediaPlaylist)) mediaPlaylist = data.mediaPlaylist.filter(item => item && typeof item.url === 'string').slice(0, 50);
+  if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30);
   renderMediaPlaylist();
+  renderScheduledEvents();
 }
 function paramsFor(d) {
   const p = new URLSearchParams();
@@ -53,6 +58,7 @@ function paramsFor(d) {
   if (!d.status) p.set('status', 'off');
   if (!d.camera) p.set('camera', 'off');
   if (!d.ticker) p.set('ticker', 'off');
+  if (Array.isArray(d.scheduledEvents) && d.scheduledEvents.length) p.set('scheduledEvents', JSON.stringify(d.scheduledEvents));
   p.set('effect', d.effect);
   p.set('effectIntensity', d.effectIntensity);
   p.set('effectOpacity', d.effectOpacity);
@@ -364,6 +370,52 @@ function addMediaLink() {
   mediaStatus('Video link added to the playlist.');
 }
 
+function renderScheduledEvents() {
+  const list = $('scheduledEventList');
+  if (!list) return;
+  list.replaceChildren();
+  if (!scheduledEvents.length) {
+    const empty = document.createElement('p'); empty.className = 'hint';
+    empty.textContent = 'No scheduled messages added.'; list.append(empty); return;
+  }
+  scheduledEvents.forEach((event,index) => {
+    const item = document.createElement('div'); item.className = 'media-item';
+    const details = document.createElement('div'); details.className = 'media-item-title';
+    details.textContent = event.time + ' · ' + event.message + ' (' + event.duration + 's)' + (event.sound === false ? ' · silent' : '');
+    const actions = document.createElement('div'); actions.className = 'media-item-actions';
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary'; edit.textContent = 'Edit';
+    edit.addEventListener('click', () => {
+      editingScheduledIndex = index;
+      $('scheduledTime').value = event.time;
+      $('scheduledMessage').value = event.message;
+      $('scheduledDuration').value = event.duration || 30;
+      $('scheduledSound').checked = event.sound !== false;
+      $('addScheduledEvent').textContent = 'Save Scheduled Message';
+      $('scheduledMessage').focus();
+    });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary'; remove.textContent = 'Remove';
+    remove.addEventListener('click', () => { scheduledEvents.splice(index,1); if (editingScheduledIndex === index) editingScheduledIndex = -1; renderScheduledEvents(); update(); save(); });
+    actions.append(edit,remove); item.append(details,actions); list.append(item);
+  });
+}
+function addScheduledEvent() {
+  const time = $('scheduledTime').value;
+  const message = $('scheduledMessage').value.trim();
+  const duration = Math.max(5,Math.min(120,Number($('scheduledDuration').value) || 30));
+  if (!time || !message) { setSaveStatus('Enter an event time and message first.'); return; }
+  if (editingScheduledIndex < 0 && scheduledEvents.length >= 30) { setSaveStatus('The limit is 30 scheduled messages.'); return; }
+  const eventData = {time,message:message.slice(0,180),duration,sound:$('scheduledSound').checked};
+  if (editingScheduledIndex >= 0 && editingScheduledIndex < scheduledEvents.length) scheduledEvents[editingScheduledIndex] = eventData;
+  else scheduledEvents.push(eventData);
+  editingScheduledIndex = -1;
+  scheduledEvents.sort((a,b) => a.time.localeCompare(b.time));
+  $('scheduledMessage').value = '';
+  $('addScheduledEvent').textContent = 'Add Scheduled Message';
+  renderScheduledEvents();
+  update();
+  save();
+  setSaveStatus('Scheduled message saved. OBS will display it 3 minutes before the set time.');
+}
 function restore() {
   try {
     const data = JSON.parse(localStorage.getItem('victorianGothicControlPanel') || 'null');
@@ -376,6 +428,7 @@ ids.forEach(id => $(id).addEventListener('input', () => {
   update();
   if (activeUser) scheduleCloudSave();
 }));
+$('addScheduledEvent').addEventListener('click', addScheduledEvent);
 $('chooseMediaFiles').addEventListener('click', () => $('mediaFiles').click());
 $('saveGithubToken').addEventListener('click', connectGitHub);
 $('clearGithubToken').addEventListener('click', disconnectGitHub);

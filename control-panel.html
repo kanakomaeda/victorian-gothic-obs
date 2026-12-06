@@ -55,8 +55,15 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <div class="actions"><button id="addMediaLink" type="button">Add Video Link</button></div>
 <p class="hint">Videos are uploaded directly to the public GitHub media repository. Maximum file size: 25 MB per video. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
 <div id="mediaPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No videos added yet.</p></div>
+<h3>Scheduled Event Messages</h3>
+<p class="hint">Add up to 30 daily announcements. Each appears 3 minutes before its scheduled time, using your computer's local time.</p>
+<div class="grid2"><div><label for="scheduledTime">Event time</label><input id="scheduledTime" type="time"></div><div><label for="scheduledDuration">Display duration (seconds)</label><input id="scheduledDuration" type="number" min="5" max="120" value="30"></div></div>
+<label for="scheduledMessage">Event message</label><textarea id="scheduledMessage" maxlength="180" placeholder="Enter the announcement to display"></textarea>
+<div class="check"><input type="checkbox" id="scheduledSound" checked><label for="scheduledSound">Play announcement sound</label></div>
+<div class="actions"><button id="addScheduledEvent" type="button">Add Scheduled Message</button></div>
+<div id="scheduledEventList" class="media-playlist" aria-live="polite"><p class="hint">No scheduled messages added.</p></div>
 <h3>Visual Effects</h3>
-<label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="mist">Realistic Gothic Fog</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
+<label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
 <div class="grid2"><div><label for="effectIntensity">Intensity <output id="intensityOut">65</output>%</label><input type="range" id="effectIntensity" min="0" max="100" value="65"></div><div><label for="effectOpacity">Opacity <output id="opacityOut">70</output>%</label><input type="range" id="effectOpacity" min="0" max="100" value="70"></div></div>
 <label for="effectSpeed">Animation speed <output id="speedOut">100</output>%</label><input type="range" id="effectSpeed" min="25" max="300" value="100">
 <div class="actions"><button id="save">Save Settings</button></div>
@@ -67,6 +74,6 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. </p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./control-panel.js?v=20261206-github-media-upload-v1"></script>
+<script src="./control-panel.js?v=20261206-scheduled-events-no-smoke-v1"></script>
 </body>
 </html>

@@ -141,7 +141,7 @@
       }
       const effectLayer = document.getElementById('effectLayer');
       if (effectLayer) {
-        const allowed = ['none','mist','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic'];
+        const allowed = ['none','embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic'];
         const effect = allowed.includes(settings.effect) ? settings.effect : 'none';
         const oldEffect = effectLayer.dataset.effect;
         effectLayer.dataset.effect = effect;
@@ -149,7 +149,7 @@
         effectLayer.style.setProperty('--effect-opacity', String(Math.max(0,Math.min(100,Number(settings.effectOpacity ?? 70)))/100));
         const liveSpeed = Math.max(25,Math.min(300,Number(settings.effectSpeed ?? 100)))/100;
         effectLayer.style.setProperty('--effect-speed', String(liveSpeed));
-        const effectDurations = {mist:[32,24],embers:[16,16],'blood-rain':[2.7,2.7],moonlight:[12,12],'arcane-runes':[48,6],lightning:[7,7],glitch:[4,5],snow:[18,18],cinematic:[9,9]};
+        const effectDurations = {embers:[16,16],'blood-rain':[2.7,2.7],moonlight:[12,12],'arcane-runes':[48,6],lightning:[7,7],glitch:[4,5],snow:[18,18],cinematic:[9,9]};
         const duration = effectDurations[effect] || [16,16];
         effectLayer.style.setProperty('--effect-duration',(duration[0]/liveSpeed)+'s');
         effectLayer.style.setProperty('--effect-secondary-duration',(duration[1]/liveSpeed)+'s');
@@ -172,7 +172,8 @@
         camera:settings.camera === false ? 'off' : null, status:settings.status === false ? 'off' : null,
         cameraWidth:settings.cameraWidth ?? 330, cameraHeight:settings.cameraHeight ?? 270,
         effect:settings.effect || 'none', effectIntensity:settings.effectIntensity ?? 65,
-        effectOpacity:settings.effectOpacity ?? 70, effectSpeed:settings.effectSpeed ?? 100
+        effectOpacity:settings.effectOpacity ?? 70, effectSpeed:settings.effectSpeed ?? 100,
+        scheduledEvents:Array.isArray(settings.scheduledEvents) && settings.scheduledEvents.length ? JSON.stringify(settings.scheduledEvents) : null
       };
       Object.entries(values).forEach(([key,value]) => {
         if (value === null || value === undefined || value === '') target.searchParams.delete(key);
@@ -220,7 +221,7 @@
   // and UI so effects decorate the scene without obscuring alerts.
   const effectLayer = document.getElementById('effectLayer');
   const allowedOverlayEffects = [
-    'none', 'mist', 'embers', 'blood-rain', 'moonlight',
+    'none', 'embers', 'blood-rain', 'moonlight',
     'arcane-runes', 'lightning', 'glitch', 'snow', 'cinematic'
   ];
   const requestedEffect = params.get('effect') || 'none';
@@ -239,7 +240,7 @@
     effectLayer.style.setProperty('--effect-speed', String(effectSpeed));
     effectLayer.style.setProperty('--effect-opacity', String(effectOpacity));
     const effectDurations = {
-      mist:[32,24], embers:[16,16], 'blood-rain':[2.7,2.7],
+      embers:[16,16], 'blood-rain':[2.7,2.7],
       moonlight:[12,12], 'arcane-runes':[48,6], lightning:[7,7],
       glitch:[4,5], snow:[18,18], cinematic:[9,9]
     };
@@ -647,7 +648,7 @@
         const intensity = effectIntensity / 100;
         const opacity = effectOpacity;
         const speed = effectSpeed;
-        const particleCount = Math.round((overlayEffect === 'mist' ? 240 : overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 180 : 190) * (0.5 + intensity));
+        const particleCount = Math.round((overlayEffect === 'snow' ? 520 : overlayEffect === 'blood-rain' ? 420 : overlayEffect === 'embers' ? 180 : 190) * (0.5 + intensity));
         const world = { width: 48, height: 27, depth: 34 };
 
         // Custom point shader gives each real 3D particle a soft, lit volume.
@@ -948,7 +949,7 @@
           }
         `;
         const fogMeshes=[];
-        if (overlayEffect === 'mist' || overlayEffect === 'cinematic') {
+        if (overlayEffect === 'cinematic') {
           for(let i=0;i<5;i++){
             const material=new THREE.ShaderMaterial({
               uniforms:{uTime:{value:0},uOpacity:{value:opacity*intensity},uScale:{value:0.65+i*.22},uTint:{value:new THREE.Color(i%2?0x9da8ba:0xc0c9d9)}},

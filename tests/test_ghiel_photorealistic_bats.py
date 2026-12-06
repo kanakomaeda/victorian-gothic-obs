@@ -18,7 +18,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
             self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"', html)
             self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
 
-    def test_bat_layer_replaces_webgl_and_starts_with_smoke_intro(self):
+    def test_bat_layer_replaces_webgl_and_starts_with_bat_intro(self):
         script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
         self.assertNotIn("brand-bats-webgl", script)
         self.assertIn("ghiel-bat-flight.gif", script)
@@ -27,7 +27,7 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn("brand-photo-bat", script)
         self.assertIn("3.85s", script)
 
-    def test_ghiel_bats_have_a_continuous_loop_after_the_intro(self):
+    def test_ghiel_bats_have_a_continuous_loop_without_smoke(self):
         script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
@@ -38,13 +38,9 @@ class GhielPhotorealisticBatIntroTests(unittest.TestCase):
         self.assertIn("overlayRoot.classList.add('brand-reveal')", app)
         self.assertNotIn("element.animate(", app)
         self.assertIn("if (loop) overlayRoot.classList.add('brand-loop-running')", app)
-        self.assertIn(".brand-loop-running .brand-intro-smoke {", css)
-        self.assertIn("display:block !important;", css)
-        self.assertIn("visibility:visible !important;", css)
-        self.assertIn("animation:ghiel-smoke-atmosphere 7s ease-in-out infinite", css)
-        self.assertIn("animation:ghiel-smoke-billow 7s cubic-bezier(.18,.62,.28,1) infinite", css)
+        self.assertNotIn("brand-intro-smoke", css)
+        self.assertNotIn("ghiel-smoke-", css)
         self.assertIn(".brand-loop-running .brand-intro-bats { opacity:1; animation:none; }", css)
-        self.assertNotIn(".brand-loop-running .brand-intro-smoke {\n  display:none", css)
         self.assertIn("brand-loop-running .brand-photo-bat", script)
         self.assertIn("animation-duration: 7s", script)
         self.assertIn(".brand-loop-running .brand-logo,.brand-loop-running .brand-text", css)
