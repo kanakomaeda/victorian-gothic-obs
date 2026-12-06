@@ -25,9 +25,10 @@ assert.match(panelJs, /emailRedirectTo:\s*CONTROL_PANEL_URL/);
 assert.match(panelJs, /from\('overlay_settings'\)\.upsert/);
 assert.match(panelJs, /preview\.searchParams\.set\('preview', '1'\)/);
 assert.ok(panelJs.includes("JSON.stringify(d.scheduledEvents)"), 'Scheduled messages must be encoded into the control-panel URL.');
-assert.ok(panelHtml.includes('id="scheduledRepeatInterval"') && panelHtml.includes('Repeat interval (HH:MM)'), 'The Control Panel must expose an HH:MM repeat interval.');
-assert.ok(panelJs.includes('repeatInterval'), 'The Control Panel must save the selected repeat interval.');
-assert.ok(appJs.includes('const intervalMs = repeatMinutes >= 5'), 'The overlay must schedule repeated announcements using the saved interval.');
+assert.ok(!panelHtml.includes('scheduledRepeatInterval') && !panelHtml.includes('Repeat interval'), 'The Control Panel must not expose a repeat interval.');
+assert.ok(panelJs.includes('repeatInterval'), 'Legacy repeat settings must be stripped when restoring saved scheduled events.');
+assert.ok(!appJs.includes('repeatMinutes') && !appJs.includes('intervalMs'), 'The overlay must not repeat scheduled announcements.');
+assert.ok(appJs.includes('const target = anchor'), 'The overlay must schedule each announcement once at its configured daily time.');
 assert.ok(appJs.includes('JSON.stringify(settings.scheduledEvents)'), 'Scheduled messages must sync from cloud settings to the live OBS overlay.');
 assert.match(appJs, /postgres_changes/);
 assert.match(appJs, /victorian-gothic-overlay-settings/);
@@ -43,7 +44,7 @@ for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightnin
 }
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
 assert.ok(broadcastHtml.includes('styles.css?v=20261206-scheduled-events-no-smoke-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-no-repeat-v1'));
 assert.ok(broadcastHtml.includes('app.js?v=20261206-scheduled-repeat-interval-v1'));
 
 
