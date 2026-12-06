@@ -191,7 +191,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   mixedMedia.elements.mediaPlayerAudio.eventListeners.ended[0]();
   assert.equal(mixedMedia.elements.mediaPlayerVideo.hidden, false, 'the next video becomes visible after the MP3 ends');
   assert.equal(mixedMedia.elements.mediaPlayerVideo.src, 'https://media.example/next.mp4', 'the mixed playlist advances from MP3 to video');
-  assert.equal(mixedMedia.elements.mediaPlayerVideo.playCalls, 1, 'the next video starts automatically after the MP3');
+  assert.equal(mixedMedia.elements.mediaPlayerVideo.playCalls, 2, 'the next video starts after manual navigation and again when the MP3 ends');
   assert.equal(env.elements.tickerTrack.style['--ticker-window-width'], '500px', 'ticker travel includes the visible ticker window width');
   assert.ok(Number.parseFloat(env.elements.tickerTrack.style['--ticker-animation-duration']) > 0,
             'ticker duration is a positive value derived from segment width and configured pixel velocity');
