@@ -287,7 +287,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("NO PLAYABLE MEDIA", app)
         self.assertIn("mediaKind: isAudio ? 'audio' : 'video'", panel_js)
         self.assertIn("(isAudio ? 'audio/' : 'videos/')", panel_js)
-        self.assertIn("item.mediaKind === 'audio'", app)
+        self.assertIn("currentItem.mediaKind === 'audio'", app)
         self.assertIn(".media-player audio", css)
         self.assertIn("player.muted = !isAudio", app)
 
