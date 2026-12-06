@@ -291,6 +291,14 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn(".media-player audio", css)
         self.assertIn("player.muted = isPreviewMode", app)
 
+    def test_broadcast_camera_column_is_positioned_at_upper_left(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn('.overlay[data-scene="broadcast"] .stage { grid-template-columns: minmax(0, var(--camera-width)) minmax(0, 1fr); }', css)
+        self.assertIn('.overlay[data-scene="broadcast"] .camera-column { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; width: 100%; max-width: var(--camera-width); }', css)
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        self.assertIn("styles.css?v=20261206-camera-upper-left-v1", html)
+
+
     def test_camera_caption_is_clipped_inside_resizable_frame(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         camera_label = re.search(r"\.camera-label\s*\{([^}]*)\}", css)
