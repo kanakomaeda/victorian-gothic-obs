@@ -409,7 +409,7 @@
   const scene = 'broadcast';
   root.dataset.scene = 'broadcast';
 
-  // Three editable Control Panel messages rotate in the animated upper-left frame.
+  // Three editable Control Panel messages rotate in the animated upper-right frame.
   const rotatingMessageDisplay = document.getElementById('rotatingMessageDisplay');
   const rotatingMessageText = document.getElementById('rotatingMessageText');
   let rotatingMessages = [];
@@ -432,7 +432,7 @@
         if (!rotatingMessageText) return;
         rotatingMessageText.classList.add('is-changing');
         rotatingMessageText.textContent = rotatingMessages[rotatingMessageIndex];
-        window.setTimeout(() => rotatingMessageText.classList.remove('is-changing'), 350);
+        window.setTimeout(() => rotatingMessageText.classList.remove('is-changing'), 3000);
       }, 8000);
     } else if (rotatingMessages.length <= 1 && rotatingMessageTimer !== null) {
       window.clearInterval(rotatingMessageTimer);
