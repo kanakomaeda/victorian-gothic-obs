@@ -431,9 +431,12 @@
         rotatingMessageIndex = (rotatingMessageIndex + 1) % rotatingMessages.length;
         if (!rotatingMessageText) return;
         rotatingMessageText.classList.add('is-changing');
-        rotatingMessageText.textContent = rotatingMessages[rotatingMessageIndex];
-        window.setTimeout(() => rotatingMessageText.classList.remove('is-changing'), 3000);
-      }, 8000);
+        // Fade the outgoing message for 1.5s, swap while hidden, then fade in for 1.5s.
+        window.setTimeout(() => {
+          rotatingMessageText.textContent = rotatingMessages[rotatingMessageIndex];
+          rotatingMessageText.classList.remove('is-changing');
+        }, 1500);
+      }, 4000);
     } else if (rotatingMessages.length <= 1 && rotatingMessageTimer !== null) {
       window.clearInterval(rotatingMessageTimer);
       rotatingMessageTimer = null;

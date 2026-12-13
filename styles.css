@@ -58,7 +58,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
   width:100%; max-height:66px; overflow:hidden; overflow-wrap:anywhere;
   color:#fff1f5; font:700 25px/1.16 Georgia,"Times New Roman",serif;
   letter-spacing:.5px; text-shadow:0 2px 3px #000,0 0 12px rgba(193,37,84,.72);
-  transition:opacity 3s ease,transform 3s ease;
+  transition:opacity 1.5s ease,transform 1.5s ease;
 }
 .rotating-message-copy.is-changing { opacity:0; transform:translateY(7px); }
 .rotating-message-footer { font-size:8px; letter-spacing:4px; opacity:.78; }
