@@ -168,8 +168,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   const rotating = createEnvironment('?message1=First%20message&message2=Second%20message&message3=Third%20message');
   assert.equal(rotating.elements.rotatingMessageDisplay.hidden, false, 'message frame appears when messages are configured');
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'First message', 'first message is shown immediately');
-  const rotationTimer = rotating.intervals[2];
-  assert.equal(rotationTimer.delay, 8000, 'message rotation uses the eight-second interval');
+  const rotationTimer = rotating.intervals.find(timer => timer.delay === 8000);
+  assert.ok(rotationTimer, 'message rotation uses the eight-second interval');
   rotationTimer.callback();
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'Second message', 'second message appears after one interval');
   rotationTimer.callback();
