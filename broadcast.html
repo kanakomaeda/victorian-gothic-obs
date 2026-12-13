@@ -51,6 +51,7 @@
         </section>
         <section class="media-player panel" id="mediaPlayerPanel" hidden aria-label="Media player">
           <video id="mediaPlayerVideo" muted playsinline controls preload="metadata"></video>
+          <div class="media-player-youtube-frame" id="mediaPlayerYouTubeFrame" hidden><div id="mediaPlayerYouTube"></div></div>
           <audio id="mediaPlayerAudio" controls preload="metadata" hidden></audio>
           <div class="media-player-navigation" aria-label="Media playlist controls">
             <button id="mediaPlayerPrevious" type="button" class="media-player-nav-button" aria-label="Previous media" disabled>◀ Previous</button>
@@ -75,8 +76,8 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261207-per-file-loop-v1"></script>
+  <script src="./app.js?v=20261213-youtube-url-support-v1"></script>
   <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
-  <script src="./update-check.js?v=20261207-per-file-media-loop-v1"></script>
+  <script src="./update-check.js?v=20261213-youtube-url-support-v1"></script>
 </body>
 </html>
