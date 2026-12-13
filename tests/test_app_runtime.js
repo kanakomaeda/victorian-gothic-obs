@@ -179,8 +179,10 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'Second message', 'new message appears at the crossfade midpoint');
   assert.equal(rotating.elements.rotatingMessageText.classList.contains('is-changing'), false, 'new message fades in during the second half of the transition');
   rotationTimer.callback();
+  rotating.timers.filter(timer => timer.delay === 1500).at(-1).callback();
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'Third message', 'third message appears after two intervals');
   rotationTimer.callback();
+  rotating.timers.filter(timer => timer.delay === 1500).at(-1).callback();
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'First message', 'message rotation loops back to the first message');
   const noMessages = createEnvironment();
   assert.equal(noMessages.elements.rotatingMessageDisplay.hidden, true, 'message frame stays hidden when all three messages are blank');
