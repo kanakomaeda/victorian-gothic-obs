@@ -63,7 +63,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
-    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerCaption', 'mediaPlayerPrevious', 'mediaPlayerNext'
+    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerYouTubeFrame', 'mediaPlayerCaption', 'mediaPlayerPrevious', 'mediaPlayerNext'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
@@ -121,10 +121,30 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
       assert.ok(selectors[selector], 'Unexpected selector: ' + selector);
       return selectors[selector];
     },
-    createElement(tag) { return new MockElement(tag); }
+    createElement(tag) { return new MockElement(tag); },
+    head: { append() { window.onYouTubeIframeAPIReady(); } }
   };
   const window = {
     location: { search, origin: 'null' },
+    YT: {
+      PlayerState: { ENDED: 0 },
+      Player: function (mount, options) {
+        this.videoId = '';
+        this.loadCalls = [];
+        this.playCalls = 0;
+        this.pauseCalls = 0;
+        this.muted = false;
+        this.getVideoData = () => ({ video_id: this.videoId });
+        this.loadVideoById = data => { this.videoId = data.videoId; this.loadCalls.push(data); };
+        this.playVideo = () => { this.playCalls += 1; };
+        this.pauseVideo = () => { this.pauseCalls += 1; };
+        this.mute = () => { this.muted = true; };
+        this.unMute = () => { this.muted = false; };
+        this.seekTo = () => {};
+        this.events = options.events;
+        window.youtubeMockPlayer = this;
+      }
+    },
     parent: parentWindow,
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
     clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
@@ -185,6 +205,17 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(videoOnly.elements.mediaPlayerAudio.hidden, true, 'the audio player is hidden for video playlist');
   assert.equal(videoOnly.elements.mediaPlayerAudio.paused, true, 'MP3 remains paused while video playlist is active');
   assert.equal(videoOnly.elements.mediaPlayerAudio.src, undefined, 'MP3 source is cleared while video playlist is active');
+  const youtube = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
+    {id:'youtube-item',type:'youtube',youtubeId:'FL1VJLFYRbg',title:'YouTube test',url:'https://www.youtube.com/watch?v=FL1VJLFYRbg'}
+  ])));
+  assert.equal(youtube.elements.mediaPlayerYouTubeFrame.hidden, false, 'YouTube iframe frame is shown for a YouTube playlist item');
+  assert.equal(youtube.elements.mediaPlayerVideo.hidden, true, 'native video player is hidden while YouTube is active');
+  assert.equal(youtube.elements.mediaPlayerVideo.src, undefined, 'native video source is cleared while YouTube is active');
+  youtube.window.youtubeMockPlayer.events.onReady();
+  assert.equal(youtube.window.youtubeMockPlayer.muted, true, 'YouTube Control Panel preview is muted');
+  assert.equal(youtube.window.youtubeMockPlayer.loadCalls[0].videoId, 'FL1VJLFYRbg', 'YouTube IFrame API receives the selected video ID');
+  assert.equal(youtube.elements.mediaPlayerCaption.textContent, 'YouTube test');
+
   const brokenFirstMp3 = createEnvironment('?preview=1&mediaType=audio&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
     {id:'empty-audio',mediaKind:'audio',title:'Empty MP3',url:'https://media.example/empty.mp3'},
     {id:'valid-audio',mediaKind:'audio',title:'Valid MP3',url:'https://media.example/valid.mp3'}
