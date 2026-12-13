@@ -5,7 +5,7 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
+const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','message1','message2','message3','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024;
 const GITHUB_OWNER = 'kanakomaeda';
 const GITHUB_REPO = 'vampiric-media-library';
@@ -18,7 +18,7 @@ let audioPlaylist = [];
 let activeMediaType = 'video';
 let scheduledEvents = [];
 let editingScheduledIndex = -1;
-const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
+const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
@@ -63,6 +63,10 @@ function paramsFor(d) {
   p.set('tickerLabel', d.tickerLabel);
   if (d.tickerMessage.trim() && d.ticker) p.set('ticker', d.tickerMessage.trim().slice(0, 1000));
   p.set('tickerPixelsPerSecond', d.tickerPixelsPerSecond);
+  ['message1','message2','message3'].forEach(id => {
+    const message = String(d[id] || '').trim().slice(0, 140);
+    if (message) p.set(id, message);
+  });
   p.set('cameraLabel', d.cameraLabel);
   p.set('cameraWidth', d.cameraWidth);
   p.set('cameraHeight', d.cameraHeight);

@@ -1,8 +1,8 @@
 # Unresolved Items
 
-Updated: 2026-12-06
+Updated: 2026-12-13
 
-Items remain unresolved until the required evidence exists. The 2026-12-05 source cleanup removes the unused GHIEL WebGL bat renderer and its obsolete canvas/span CSS; it does not change the app version. Passing source checks is not proof of a successful OBS runtime test.
+User-confirmed pass: YouTube links in the existing Direct Video URL field were tested and accepted by the user on 2026-12-13; this support remains unchanged. Items remain unresolved until the required evidence exists. The 2026-12-05 source cleanup removes the unused GHIEL WebGL bat renderer and its obsolete canvas/span CSS; it does not change the app version. Passing source checks is not proof of a successful OBS runtime test.
 
 | Item | Current state | What is still needed |
 |---|---|---|
@@ -19,7 +19,7 @@ Items remain unresolved until the required evidence exists. The 2026-12-05 sourc
 | ON AIR label and timer | The label is decorative; the timer measures time since the Browser Source page loads, not actual OBS stream duration. It resets after a Browser Source reload. The Browser Source cannot reliably detect OBS Start/Stop Streaming state on its own. | The ON AIR timer itself remains unsynchronized. The update checker now uses the OBS Browser Source getStatus API and fails closed if status is unavailable. Runtime confirmation in OBS is still needed, including Page Permissions set to Read access to OBS status information. |
 | Visual effects | Fog preview, Floating Embers appearance, and Blood Rain have been user-confirmed. Moonlight revision now uses a smaller, softer NASA-textured moon, a narrow low-opacity broken-glint reflection, and no floating dust or hard light beams. Automated source checks are pending; visual/runtime verification in OBS is still required. Other presets have source-level coverage. | Verify moon detail, subtle reflection alignment/motion, and GPU performance in OBS; then review the remaining presets and CSS fallback. |
 | Supabase Auth leaked-password protection | Accepted limitation: disabled because it is a paid feature on the current plan, per user decision on 2026-12-05. | No action planned unless the user changes plan or preference. |
-| Documentation and release state | README and this tracker are aligned with the current deployed overlay and Control Panel. | Keep the tracker current as additional user runtime checks are completed. |
+| Rotating message display | Three editable Control Panel messages are wired to an animated upper-left Victorian frame, rotating every 8 seconds; URL preview and Supabase settings sync are implemented. | Confirm the frame's position, readability, animation, and message rotation in Windows OBS at 1920×1080. |\n| Documentation and release state | README and this tracker are aligned with the current deployed overlay and Control Panel. | Keep the tracker current as additional user runtime checks are completed. |
 
 - GHIEL brand intro uses a 4.5-second timer from intro start before the CSS zoom-in reveal. GHIEL, photographic bats, and smoke repeat together on a synchronized seven-second cycle. The user confirmed this behavior working in OBS on 2026-12-05.\n\n## Fixed project constraints
 

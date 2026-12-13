@@ -73,10 +73,25 @@ class OverlayFoundationTests(unittest.TestCase):
     def test_required_visual_components_exist(self):
         for filename in ("broadcast.html",):
             html = (ROOT / filename).read_text(encoding="utf-8")
-            for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer"):
+            for element_id in ("breakingNews", "streamAlert", "streamAlertCopy", "gameWindow", "cameraFrame", "ticker", "clock", "flashLayer", "rotatingMessageDisplay", "rotatingMessageText"):
                 self.assertIn(f'id="{element_id}"', html)
             for removed_id in ("chatPanel", "combinedChat"):
                 self.assertNotIn(f'id="{removed_id}"', html)
+    def test_three_editable_rotating_messages_are_wired_to_the_overlay(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for message_id in ("message1", "message2", "message3"):
+            self.assertIn(f'id="{message_id}"', panel)
+            self.assertIn(f"'{message_id}'", panel_js)
+        self.assertIn("['message1', 'message2', 'message3'].map(id => params.get(id))", app)
+        self.assertIn("setRotatingMessages", app)
+        self.assertIn("window.victorianGothicSetRotatingMessages", app)
+        self.assertIn("}, 8000);", app)
+        self.assertIn(".rotating-message-display", css)
+        self.assertIn("rotating-message-frame-glow", css)
+
     def test_social_chat_and_image_flash_hooks_exist(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
