@@ -85,7 +85,7 @@ class OverlayFoundationTests(unittest.TestCase):
         for message_id in ("message1", "message2", "message3"):
             self.assertIn(f'id="{message_id}"', panel)
             self.assertIn(f"'{message_id}'", panel_js)
-            self.assertIn(f"params.get('{message_id}')", app)
+        self.assertIn("['message1', 'message2', 'message3'].map(id => params.get(id))", app)
         self.assertIn("setRotatingMessages", app)
         self.assertIn("window.victorianGothicSetRotatingMessages", app)
         self.assertIn("}, 8000);", app)
