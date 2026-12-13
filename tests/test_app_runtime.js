@@ -62,7 +62,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'overlay', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
-    'scheduledHorrorAlert', 'scheduledHorrorCopy',
+    'scheduledHorrorAlert', 'scheduledHorrorCopy', 'rotatingMessageDisplay', 'rotatingMessageText',
     'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerYouTubeFrame', 'mediaPlayerYouTube', 'mediaPlayerCaption', 'mediaPlayerPrevious', 'mediaPlayerNext'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
@@ -148,6 +148,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     parent: parentWindow,
     setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
     clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cancelled = true; },
+    clearInterval(id) { if (intervals[id - 1]) intervals[id - 1].cancelled = true; },
     setInterval(callback, delay) { intervals.push({ callback, delay }); return intervals.length; },
     addEventListener(name, callback) { listeners.push({ name, callback }); },
     matchMedia(query) {
@@ -164,6 +165,20 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
+  const rotating = createEnvironment('?message1=First%20message&message2=Second%20message&message3=Third%20message');
+  assert.equal(rotating.elements.rotatingMessageDisplay.hidden, false, 'message frame appears when messages are configured');
+  assert.equal(rotating.elements.rotatingMessageText.textContent, 'First message', 'first message is shown immediately');
+  const rotationTimer = rotating.intervals[2];
+  assert.equal(rotationTimer.delay, 8000, 'message rotation uses the eight-second interval');
+  rotationTimer.callback();
+  assert.equal(rotating.elements.rotatingMessageText.textContent, 'Second message', 'second message appears after one interval');
+  rotationTimer.callback();
+  assert.equal(rotating.elements.rotatingMessageText.textContent, 'Third message', 'third message appears after two intervals');
+  rotationTimer.callback();
+  assert.equal(rotating.elements.rotatingMessageText.textContent, 'First message', 'message rotation loops back to the first message');
+  const noMessages = createEnvironment();
+  assert.equal(noMessages.elements.rotatingMessageDisplay.hidden, true, 'message frame stays hidden when all three messages are blank');
+
   const env = createEnvironment();
   assert.equal(env.elements.overlay.dataset.scene, 'broadcast');
   assert.equal(env.document.title, 'Victorian Gothic — Broadcast Studio');
