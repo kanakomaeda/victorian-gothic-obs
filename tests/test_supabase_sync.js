@@ -205,4 +205,4 @@ assert.match(appJs, /loadVideoById/);
 assert.match(appJs, /youtubePlayer\.seekTo\(0, true\)/);
 assert.match(appJs, /stopYoutubePlayer\(\)/);
 assert.match(broadcastHtml, /id="mediaPlayerYouTubeFrame"/);
-assert.match(broadcastHtml, /app\.js\?v=20261213-youtube-url-support-v1/);
+assert.match(broadcastHtml, /app\.js\?v=20261213-rotating-message-display-v1/);
