@@ -441,6 +441,11 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("top: 78px", breaking)
         self.assertIn("height: 44px", breaking)
 
+        # The later cascade override must also keep the banner raised above rotating messages.
+        self.assertIn(".breaking-news { top: 78px; }", css)
+        self.assertIn(".top-ornament { top: 8px; width: 940px; min-height: 64px; gap: 22px; }", css)
+        self.assertIn("max-height:64px", re.search(r"\.brand-logo\s*\{([^}]*)\}", css).group(1))
+
         alert = declarations(".stream-alert")
         self.assertIn("top: 140px", alert)
         self.assertIn("height: 66px", alert)
