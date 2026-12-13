@@ -63,7 +63,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
     'scheduledHorrorAlert', 'scheduledHorrorCopy',
-    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerYouTubeFrame', 'mediaPlayerCaption', 'mediaPlayerPrevious', 'mediaPlayerNext'
+    'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerYouTubeFrame', 'mediaPlayerYouTube', 'mediaPlayerCaption', 'mediaPlayerPrevious', 'mediaPlayerNext'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
     id === 'tickerTrack' ? 'GAMING • TECHNOLOGY • LIVE UPDATES' : ''
