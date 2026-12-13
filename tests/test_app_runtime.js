@@ -172,6 +172,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.ok(rotationTimer, 'message rotation uses the eight-second interval');
   rotationTimer.callback();
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'Second message', 'second message appears after one interval');
+  assert.ok(rotating.elements.rotatingMessageText.classList.contains('is-changing'), 'message enters its transition state');
+  const transitionTimer = rotating.timers.find(timer => timer.delay === 3000);
+  assert.ok(transitionTimer, 'message transition cleanup uses three seconds');
+  transitionTimer.callback();
+  assert.equal(rotating.elements.rotatingMessageText.classList.contains('is-changing'), false, 'message transition completes after three seconds');
   rotationTimer.callback();
   assert.equal(rotating.elements.rotatingMessageText.textContent, 'Third message', 'third message appears after two intervals');
   rotationTimer.callback();
