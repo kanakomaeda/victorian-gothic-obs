@@ -91,6 +91,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("}, 8000);", app)
         self.assertIn(".rotating-message-display", css)
         self.assertIn("rotating-message-frame-glow", css)
+        self.assertRegex(css, r"\.rotating-message-display\s*\{[^}]*top:\s*215px; right:\s*420px; left:\s*auto;")
 
     def test_social_chat_and_image_flash_hooks_exist(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
