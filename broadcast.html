@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d10">
   <title>Victorian Gothic — Broadcast Studio</title>
-  <link rel="stylesheet" href="./styles.css?v=20261206-mp3-media-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261213-rotating-message-display-v1">
 </head>
 <body>
   <main id="overlay" class="overlay" data-scene="broadcast">
@@ -19,6 +19,12 @@
       <span class="crest">✦</span>
       <span class="ornament-line"></span>
     </header>
+
+    <aside class="rotating-message-display" id="rotatingMessageDisplay" aria-live="polite" aria-atomic="true" hidden>
+      <div class="rotating-message-kicker"><span>✦</span> A MESSAGE FROM THE NIGHT <span>✦</span></div>
+      <div class="rotating-message-copy" id="rotatingMessageText"></div>
+      <div class="rotating-message-footer">VAMPIRIC TRANSMISSION</div>
+    </aside>
 
     <section class="breaking-news" id="breakingNews" aria-live="polite">
       <span class="news-label">BREAKING NEWS</span>
@@ -76,7 +82,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261213-youtube-url-support-v1"></script>
+  <script src="./app.js?v=20261213-rotating-message-display-v1"></script>
   <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
   <script src="./update-check.js?v=20261213-youtube-url-support-v1"></script>
 </body>
