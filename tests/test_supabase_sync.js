@@ -197,8 +197,8 @@ console.log('Media upload/link playlist, autoplay loop, and overlay integration 
 
 assert.match(panelJs, /youtubeId/);
 assert.match(panelJs, /const isYoutubeHost =/);
-assert.match(panelJs, /youtube-nocookie\\.com/);
-assert.match(panelJs, /shorts\\|live/);
+assert.match(panelJs, /youtube-nocookie\.com/);
+assert.match(panelJs, /shorts|live/);
 assert.match(panelJs, /type: youtubeId \? 'youtube' : 'link'/);
 assert.match(appJs, /function ensureYoutubePlayer\(\)/);
 assert.match(appJs, /loadVideoById/);
