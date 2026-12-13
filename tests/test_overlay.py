@@ -94,7 +94,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("transition:opacity 1.5s ease,transform 1.5s ease;", css)
         self.assertIn(".rotating-message-display", css)
         self.assertIn("rotating-message-frame-glow", css)
-        self.assertRegex(css, r"\.rotating-message-display\s*\{[^}]*top:\s*150px; right:\s*68px; left:\s*auto;")
+        self.assertRegex(css, r"\.rotating-message-display\s*\{[^}]*top:\s*128px; right:\s*68px; left:\s*auto;")
         self.assertIn(".camera-column { padding-top: 156px; }", css)
 
     def test_social_chat_and_image_flash_hooks_exist(self):
