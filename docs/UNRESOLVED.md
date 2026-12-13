@@ -2,7 +2,7 @@
 
 Updated: 2026-12-13
 
-Items remain unresolved until the required evidence exists. The 2026-12-05 source cleanup removes the unused GHIEL WebGL bat renderer and its obsolete canvas/span CSS; it does not change the app version. Passing source checks is not proof of a successful OBS runtime test.
+User-confirmed pass: YouTube links in the existing Direct Video URL field were tested and accepted by the user on 2026-12-13; this support remains unchanged. Items remain unresolved until the required evidence exists. The 2026-12-05 source cleanup removes the unused GHIEL WebGL bat renderer and its obsolete canvas/span CSS; it does not change the app version. Passing source checks is not proof of a successful OBS runtime test.
 
 | Item | Current state | What is still needed |
 |---|---|---|
