@@ -402,6 +402,7 @@ function addMediaLink() {
     return;
   }
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  const isYoutubeHost = host === 'youtu.be' || host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com';
   let youtubeId = '';
   if (host === 'youtu.be') {
     youtubeId = url.pathname.split('/').filter(Boolean)[0] || '';
@@ -412,7 +413,7 @@ function addMediaLink() {
       if (match) youtubeId = match[1];
     }
   }
-  if (youtubeId && !/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
+  if (isYoutubeHost && !/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
     mediaStatus('That YouTube link does not contain a valid video ID.');
     return;
   }
@@ -422,7 +423,7 @@ function addMediaLink() {
     id: crypto.randomUUID(),
     type: youtubeId ? 'youtube' : 'link',
     mediaKind: 'video',
-    title: safeMediaTitle(youtubeId ? 'YouTube · ' + fallback : fallback.replace(/\.[^.]+$/, ''), youtubeId ? 'YouTube video' : 'Linked video'),
+    title: safeMediaTitle(youtubeId ? 'YouTube video' : fallback.replace(/\.[^.]+$/, ''), youtubeId ? 'YouTube video' : 'Linked video'),
     url: url.href,
     ...(youtubeId ? { youtubeId } : {})
   });
