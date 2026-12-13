@@ -205,9 +205,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(videoOnly.elements.mediaPlayerAudio.hidden, true, 'the audio player is hidden for video playlist');
   assert.equal(videoOnly.elements.mediaPlayerAudio.paused, true, 'MP3 remains paused while video playlist is active');
   assert.equal(videoOnly.elements.mediaPlayerAudio.src, undefined, 'MP3 source is cleared while video playlist is active');
-  const youtube = createEnvironment('?preview=1&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
+  const youtube = createEnvironment('?preview=1&mediaType=video&mediaPlaylist=' + encodeURIComponent(JSON.stringify([
     {id:'youtube-item',type:'youtube',youtubeId:'FL1VJLFYRbg',title:'YouTube test',url:'https://www.youtube.com/watch?v=FL1VJLFYRbg'}
   ])));
+  assert.equal(youtube.elements.mediaPlayerPanel.hidden, false, 'YouTube playlist item is accepted by the preview player');
+  assert.equal(youtube.elements.mediaPlayerCaption.textContent, 'YouTube test', 'YouTube item title is applied');
   assert.equal(youtube.elements.mediaPlayerYouTubeFrame.hidden, false, 'YouTube iframe frame is shown for a YouTube playlist item');
   assert.equal(youtube.elements.mediaPlayerVideo.hidden, true, 'native video player is hidden while YouTube is active');
   assert.equal(youtube.elements.mediaPlayerVideo.src, undefined, 'native video source is cleared while YouTube is active');
