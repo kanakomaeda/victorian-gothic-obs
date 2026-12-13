@@ -264,6 +264,9 @@
       if (timestamp && timestamp < newestSettingsTimestamp) return;
       if (timestamp) newestSettingsTimestamp = timestamp;
       const settings = row.settings;
+      if (typeof window.victorianGothicSetRotatingMessages === 'function') {
+        window.victorianGothicSetRotatingMessages([settings.message1, settings.message2, settings.message3]);
+      }
       if (typeof window.victorianGothicSetScheduledEvents === 'function') {
         window.victorianGothicSetScheduledEvents(settings.scheduledEvents);
       }
@@ -405,6 +408,39 @@
   const root = document.getElementById('overlay');
   const scene = 'broadcast';
   root.dataset.scene = 'broadcast';
+
+  // Three editable Control Panel messages rotate in the animated upper-left frame.
+  const rotatingMessageDisplay = document.getElementById('rotatingMessageDisplay');
+  const rotatingMessageText = document.getElementById('rotatingMessageText');
+  let rotatingMessages = [];
+  let rotatingMessageIndex = 0;
+  let rotatingMessageTimer = null;
+  const setRotatingMessages = values => {
+    rotatingMessages = (Array.isArray(values) ? values : [])
+      .map(value => String(value || '').trim().slice(0, 140))
+      .filter(Boolean)
+      .slice(0, 3);
+    rotatingMessageIndex = 0;
+    if (rotatingMessageDisplay && rotatingMessageText) {
+      rotatingMessageDisplay.hidden = rotatingMessages.length === 0;
+      rotatingMessageText.textContent = rotatingMessages[0] || '';
+      rotatingMessageText.classList.remove('is-changing');
+    }
+    if (rotatingMessages.length > 1 && rotatingMessageTimer === null) {
+      rotatingMessageTimer = window.setInterval(() => {
+        rotatingMessageIndex = (rotatingMessageIndex + 1) % rotatingMessages.length;
+        if (!rotatingMessageText) return;
+        rotatingMessageText.classList.add('is-changing');
+        rotatingMessageText.textContent = rotatingMessages[rotatingMessageIndex];
+        window.setTimeout(() => rotatingMessageText.classList.remove('is-changing'), 350);
+      }, 8000);
+    } else if (rotatingMessages.length <= 1 && rotatingMessageTimer !== null) {
+      window.clearInterval(rotatingMessageTimer);
+      rotatingMessageTimer = null;
+    }
+  };
+  window.victorianGothicSetRotatingMessages = setRotatingMessages;
+  setRotatingMessages(['message1', 'message2', 'message3'].map(id => params.get(id)));
 
   // Optional atmospheric visual preset. The layer sits behind stream panels
   // and UI so effects decorate the scene without obscuring alerts.
