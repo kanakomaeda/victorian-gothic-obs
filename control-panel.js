@@ -401,20 +401,36 @@ function addMediaLink() {
     mediaStatus('The video playlist limit is 50 items.');
     return;
   }
-  let fallback = 'Linked video';
-  try { fallback = decodeURIComponent(url.pathname.split('/').pop() || 'Linked video'); } catch (_) {}
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  let youtubeId = '';
+  if (host === 'youtu.be') {
+    youtubeId = url.pathname.split('/').filter(Boolean)[0] || '';
+  } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+    if (url.pathname === '/watch') youtubeId = url.searchParams.get('v') || '';
+    else {
+      const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+      if (match) youtubeId = match[1];
+    }
+  }
+  if (youtubeId && !/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
+    mediaStatus('That YouTube link does not contain a valid video ID.');
+    return;
+  }
+  let fallback = youtubeId ? 'YouTube video' : 'Linked video';
+  try { fallback = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || fallback); } catch (_) {}
   videoPlaylist.push({
     id: crypto.randomUUID(),
-    type: 'link',
+    type: youtubeId ? 'youtube' : 'link',
     mediaKind: 'video',
-    title: safeMediaTitle(fallback.replace(/\.[^.]+$/, ''), 'Linked video'),
-    url: url.href
+    title: safeMediaTitle(youtubeId ? 'YouTube · ' + fallback : fallback.replace(/\.[^.]+$/, ''), youtubeId ? 'YouTube video' : 'Linked video'),
+    url: url.href,
+    ...(youtubeId ? { youtubeId } : {})
   });
   $('mediaLink').value = '';
   renderMediaPlaylist();
   update();
   save();
-  mediaStatus('Video link added to the playlist.');
+  mediaStatus(youtubeId ? 'YouTube video added to the playlist.' : 'Direct video link added to the playlist.');
 }
 
 function renderScheduledEvents() {
