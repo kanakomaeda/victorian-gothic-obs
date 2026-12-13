@@ -28,7 +28,7 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .news-label { height: 100%; display: flex; align-items: center; padding: 0 20px; background: linear-gradient(90deg, #65182a, #3b0d1a); border-right: 1px solid var(--line); font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
 .news-copy { padding: 0 20px; font-size: 13px; letter-spacing: 1.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rotating-message-display {
-  position:absolute; top:150px; left:68px; z-index:6;
+  position:absolute; top:150px; right:68px; left:auto; z-index:6;
   width:420px; min-height:132px; padding:14px 20px 11px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   overflow:hidden; text-align:center; color:#f0e8ed;
