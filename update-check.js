@@ -2,7 +2,7 @@
   'use strict';
 
   // Keep this value in sync with version.json for each published overlay release.
-  const BUILD_VERSION = '20261207-per-file-media-loop-v1';
+  const BUILD_VERSION = '20261213-youtube-url-support-v1';
   const CHECK_INTERVAL_MS = 60 * 1000;
   const SAFE_STATE_CHECK_INTERVAL_MS = 5 * 1000;
   const IDLE_BEFORE_RELOAD_MS = 15 * 1000;
@@ -18,7 +18,8 @@
     const breakingNews = document.getElementById('breakingNews');
     const scheduledAlert = document.getElementById('scheduledHorrorAlert');
 
-    const mediaPlaying = (video && !video.paused) || (audio && !audio.paused);
+    const youtubeFrame = document.getElementById('mediaPlayerYouTubeFrame');
+    const mediaPlaying = (video && !video.paused) || (audio && !audio.paused) || (youtubeFrame && !youtubeFrame.hidden);
     const alertVisible = (streamAlert && streamAlert.classList.contains('is-visible')) ||
       (breakingNews && breakingNews.classList.contains('is-visible')) ||
       (scheduledAlert && !scheduledAlert.hidden);
