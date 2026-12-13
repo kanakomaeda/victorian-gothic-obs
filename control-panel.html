@@ -52,9 +52,9 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <input id="mediaFiles" type="file" accept="video/mp4,video/webm,video/ogg" multiple hidden>
 <input id="audioFiles" type="file" accept="audio/mpeg,.mp3" multiple hidden>
 <div class="actions"><button id="chooseMediaFiles" type="button">Upload Video Files</button><button id="chooseAudioFiles" type="button">Upload MP3 Files</button></div>
-<label for="mediaLink">Direct video URL</label><input id="mediaLink" type="url" placeholder="https://example.com/video.mp4">
+<label for="mediaLink">Direct video URL</label><input id="mediaLink" type="url" placeholder="MP4 URL or https://www.youtube.com/watch?v=...">
 <div class="actions"><button id="addMediaLink" type="button">Add Video Link</button></div>
-<p class="hint">Uploads go to the public GitHub media repository. Maximum file size: 40 MB per file. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file; YouTube watch-page links are not direct video URLs.</p>
+<p class="hint">Uploads go to the public GitHub media repository. Maximum file size: 40 MB per file. GitHub Pages may take a short time to publish a new upload. Direct links must point to a playable video file. YouTube watch, Shorts, youtu.be, and embed links are also supported. Some videos may block embedding.</p>
 <h3>Video Playlist</h3>
 <div class="actions"><button id="playVideoPlaylist" type="button">Play Video Playlist in OBS</button></div>
 <div id="videoPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No videos added yet.</p></div>
