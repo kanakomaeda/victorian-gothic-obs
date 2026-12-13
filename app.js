@@ -5,11 +5,93 @@
   let activeMediaSignature = '';
   let activeMediaType = 'video';
   let failedMediaIds = new Set();
+  let youtubePlayer = null;
+  let youtubeApiLoading = false;
+  let youtubeApiReady = false;
+  let pendingYoutubeItem = null;
+  let activeYoutubeId = '';
   const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+
+  function ensureYoutubePlayer() {
+    if (youtubePlayer || youtubeApiLoading) return;
+    youtubeApiLoading = true;
+    window.onYouTubeIframeAPIReady = () => {
+      youtubeApiReady = true;
+      const mount = document.getElementById('mediaPlayerYouTube');
+      if (!mount || !window.YT || !window.YT.Player) return;
+      youtubePlayer = new window.YT.Player(mount, {
+        width: '100%',
+        height: '100%',
+        videoId: '',
+        playerVars: { autoplay: 0, controls: 1, playsinline: 1, rel: 0, origin: window.location.origin },
+        events: {
+          onReady: () => {
+            if (pendingYoutubeItem) playYoutubeItem(pendingYoutubeItem);
+          },
+          onStateChange: event => {
+            if (!window.YT || !event || event.data !== window.YT.PlayerState.ENDED) return;
+            const item = activeMediaPlaylist[activeMediaIndex];
+            if (!item || !item.youtubeId) return;
+            if (item.loop === true) {
+              youtubePlayer.seekTo(0, true);
+              youtubePlayer.playVideo();
+            } else {
+              advanceMediaPlaylist();
+            }
+          },
+          onError: () => {
+            const item = activeMediaPlaylist[activeMediaIndex];
+            if (item && item.youtubeId) failActiveMediaItem(String(item.id || item.url));
+          }
+        }
+      });
+    };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => {
+      youtubeApiLoading = false;
+      const caption = document.getElementById('mediaPlayerCaption');
+      if (caption) caption.textContent = 'YOUTUBE PLAYER UNAVAILABLE · CHECK INTERNET ACCESS';
+    };
+    document.head.append(script);
+  }
+
+  function playYoutubeItem(item) {
+    pendingYoutubeItem = item;
+    if (!youtubePlayer || !youtubeApiReady) {
+      ensureYoutubePlayer();
+      return;
+    }
+    const youtubeId = String(item.youtubeId || '');
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
+      failActiveMediaItem(String(item.id || item.url));
+      return;
+    }
+    activeYoutubeId = youtubeId;
+    const frame = document.getElementById('mediaPlayerYouTubeFrame');
+    if (frame) frame.hidden = false;
+    if (isPreviewMode) youtubePlayer.mute();
+    else youtubePlayer.unMute();
+    if (youtubePlayer.getVideoData && youtubePlayer.getVideoData().video_id === youtubeId) {
+      youtubePlayer.playVideo();
+    } else {
+      youtubePlayer.loadVideoById({ videoId: youtubeId, suggestedQuality: 'large' });
+    }
+  }
+
+  function stopYoutubePlayer() {
+    pendingYoutubeItem = null;
+    if (youtubePlayer && typeof youtubePlayer.pauseVideo === 'function') youtubePlayer.pauseVideo();
+    const frame = document.getElementById('mediaPlayerYouTubeFrame');
+    if (frame) frame.hidden = true;
+  }
+
   function startMediaItem(index) {
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
     const audio = document.getElementById('mediaPlayerAudio');
+    const youtubeFrame = document.getElementById('mediaPlayerYouTubeFrame');
     const caption = document.getElementById('mediaPlayerCaption');
     if (!panel || !video || !audio || !caption || !activeMediaPlaylist.length) return;
     const requestedIndex = (index + activeMediaPlaylist.length) % activeMediaPlaylist.length;
@@ -23,6 +105,7 @@
       }
     }
     if (selectedIndex < 0) {
+      stopYoutubePlayer();
       [video, audio].forEach(element => element.pause());
       caption.textContent = 'NO PLAYABLE MEDIA · REMOVE EMPTY OR INVALID FILES';
       return;
@@ -30,46 +113,57 @@
     activeMediaIndex = selectedIndex;
     const item = activeMediaPlaylist[activeMediaIndex];
     const isAudio = activeMediaType === 'audio';
+    const isYoutube = !isAudio && Boolean(item.youtubeId || item.type === 'youtube');
     const player = isAudio ? audio : video;
     const otherPlayer = isAudio ? video : audio;
-    player.loop = item.loop === true;
-    otherPlayer.loop = false;
     const mediaId = String(item.id || item.url);
-    // Keep the two media elements mutually exclusive. Both are paused before
-    // switching, and the inactive element has no source to autoplay.
     [video, audio].forEach(element => element.pause());
-    video.hidden = isAudio;
+    player.loop = !isYoutube && item.loop === true;
+    otherPlayer.loop = false;
+    video.hidden = isAudio || isYoutube;
     audio.hidden = !isAudio;
-    caption.textContent = item.title || (isAudio ? 'MP3 AUDIO' : 'MEDIA PLAYER');
-    if (player.dataset.mediaId !== mediaId) {
-      player.removeAttribute('src');
-      player.dataset.mediaId = mediaId;
-      player.src = item.url;
-      player.muted = isPreviewMode;
-      player.load();
-    }
-    otherPlayer.removeAttribute('src');
-    otherPlayer.dataset.mediaId = '';
-    otherPlayer.load();
-    player.play().catch(error => {
-      if (error && error.name === 'NotSupportedError') {
-        failActiveMediaItem(mediaId);
-        return;
+    if (youtubeFrame) youtubeFrame.hidden = !isYoutube;
+    caption.textContent = item.title || (isAudio ? 'MP3 AUDIO' : isYoutube ? 'YOUTUBE VIDEO' : 'MEDIA PLAYER');
+    if (isYoutube) {
+      [video, audio].forEach(element => {
+        element.removeAttribute('src');
+        element.dataset.mediaId = '';
+        element.load();
+      });
+      playYoutubeItem(item);
+    } else {
+      stopYoutubePlayer();
+      if (player.dataset.mediaId !== mediaId) {
+        player.removeAttribute('src');
+        player.dataset.mediaId = mediaId;
+        player.src = item.url;
+        player.muted = isPreviewMode;
+        player.load();
       }
-      caption.textContent = (item.title || 'MEDIA') + ' · PLAYBACK BLOCKED';
-    });
+      otherPlayer.removeAttribute('src');
+      otherPlayer.dataset.mediaId = '';
+      otherPlayer.load();
+      player.play().catch(error => {
+        if (error && error.name === 'NotSupportedError') {
+          failActiveMediaItem(mediaId);
+          return;
+        }
+        caption.textContent = (item.title || 'MEDIA') + ' · PLAYBACK BLOCKED';
+      });
+    }
     const previous = document.getElementById('mediaPlayerPrevious');
     const next = document.getElementById('mediaPlayerNext');
     if (previous) previous.disabled = activeMediaPlaylist.length < 2;
     if (next) next.disabled = activeMediaPlaylist.length < 2;
   }
+
   function setMediaPlaylist(value, mediaType = 'video') {
     const list = Array.isArray(value) ? value.filter(item => {
       if (!item || typeof item.url !== 'string') return false;
       try { const url = new URL(item.url); return url.protocol === 'http:' || url.protocol === 'https:'; }
       catch (_) { return false; }
     }).slice(0, 50) : [];
-    const signature = mediaType + ':' + JSON.stringify(list.map(item => [item.id || '', item.url, item.mediaKind || mediaType]));
+    const signature = mediaType + ':' + JSON.stringify(list.map(item => [item.id || '', item.url, item.youtubeId || '', item.mediaKind || mediaType]));
     const panel = document.getElementById('mediaPlayerPanel');
     const video = document.getElementById('mediaPlayerVideo');
     const audio = document.getElementById('mediaPlayerAudio');
@@ -79,7 +173,7 @@
       activeMediaType = mediaType === 'audio' ? 'audio' : 'video';
       const currentItem = activeMediaPlaylist[activeMediaIndex];
       const currentPlayer = activeMediaType === 'audio' ? audio : video;
-      if (currentItem) currentPlayer.loop = currentItem.loop === true;
+      if (currentItem && !currentItem.youtubeId) currentPlayer.loop = currentItem.loop === true;
       return;
     }
     activeMediaSignature = signature;
@@ -88,6 +182,7 @@
     failedMediaIds = new Set();
     if (!list.length) {
       panel.hidden = true;
+      stopYoutubePlayer();
       [video, audio].forEach(player => {
         player.pause();
         player.removeAttribute('src');
@@ -99,6 +194,7 @@
     panel.hidden = false;
     startMediaItem(0);
   }
+
   function advanceMediaPlaylist() {
     if (activeMediaPlaylist.length) startMediaItem((activeMediaIndex + 1) % activeMediaPlaylist.length);
   }
@@ -115,13 +211,13 @@
     if (!player) return;
     player.addEventListener('ended', () => {
       const currentItem = activeMediaPlaylist[activeMediaIndex];
-      if (!currentItem || currentItem.mediaKind !== (player === mediaAudio ? 'audio' : 'video')) return;
+      if (!currentItem || currentItem.youtubeId || currentItem.mediaKind !== (player === mediaAudio ? 'audio' : 'video')) return;
       if (currentItem.loop === true) return;
       advanceMediaPlaylist();
     });
     player.addEventListener('error', () => {
       const currentItem = activeMediaPlaylist[activeMediaIndex];
-      if (!currentItem) return;
+      if (!currentItem || currentItem.youtubeId) return;
       const expectedPlayer = currentItem.mediaKind === 'audio' ? mediaAudio : mediaVideo;
       if (player !== expectedPlayer) return;
       failActiveMediaItem(String(currentItem.id || currentItem.url));
@@ -138,6 +234,7 @@
       const video = document.getElementById('mediaPlayerVideo');
       const audio = document.getElementById('mediaPlayerAudio');
       [video, audio].forEach(player => player && player.pause());
+      stopYoutubePlayer();
       const caption = document.getElementById('mediaPlayerCaption');
       if (caption) caption.textContent = 'NO PLAYABLE MEDIA · REMOVE EMPTY OR INVALID FILES';
       return;
