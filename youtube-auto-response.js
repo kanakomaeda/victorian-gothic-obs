@@ -227,7 +227,7 @@ function init() {
     setStatus('Supabase client failed to load. Reload the Control Panel.');
     return;
   }
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  supabase = window.victorianGothicSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   ['ytAutoResponseEnabled','ytGoogleClientId','ytAutoResponseText','ytAutoResponseCooldown'].forEach(id => {
     $(id)?.addEventListener('change', saveConfig);
     $(id)?.addEventListener('input', saveConfig);
