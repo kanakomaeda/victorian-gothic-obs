@@ -16,7 +16,7 @@ class YouTubeAIAutoResponseTests(unittest.TestCase):
     def test_browser_code_uses_google_oauth_and_youtube_live_chat_api(self):
         source = (ROOT / "youtube-auto-response.js").read_text(encoding="utf-8")
         self.assertIn("youtube.force-ssl", source)
-        self.assertIn("liveBroadcasts?part=snippet%2Cstatus&mine=true&broadcastStatus=active", source)
+        self.assertIn("liveBroadcasts?part=snippet%2Cstatus&mine=true&maxResults=50", source)
         self.assertIn("liveChat/messages?part=snippet%2CauthorDetails%2Cid", source)
         self.assertIn("youtube-auto-response-classify", source)
         self.assertIn("liveChat/messages?part=snippet", source)
