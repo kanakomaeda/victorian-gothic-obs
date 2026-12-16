@@ -356,11 +356,13 @@ class OverlayFoundationTests(unittest.TestCase):
 
 
     def test_chat_panels_have_high_contrast_headers_and_contained_embeds(self):
-        for filename in ("broadcast.html", "control-panel.html"):
+        for filename in ("broadcast.html",):
             source = (ROOT / filename).read_text(encoding="utf-8")
             self.assertNotIn("chatPanel", source)
             self.assertNotIn("combinedChat", source)
             self.assertNotIn("YouTube Live Chat", source)
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        self.assertIn("YouTube AI Auto Response", panel)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         for selector in (".chat-panel", ".chat-embed", ".social-column", ".platform-mark"):
             self.assertNotIn(selector, css)
@@ -568,7 +570,7 @@ class OverlayFoundationTests(unittest.TestCase):
         panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
         self.assertIn("60 px/sec", readme)
         self.assertIn("10–120 px/sec", readme)
-        for stale in ("chat=off", "chatWidth", "YouTube Live Chat", "Philippine time"):
+        for stale in ("chat=off", "chatWidth", "Philippine time"):
             self.assertNotIn(stale, readme)
         self.assertNotIn("GitHub Pages is currently disabled", tracker)
         self.assertNotIn("browser-local save", tracker)
