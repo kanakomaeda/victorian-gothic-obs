@@ -216,9 +216,9 @@ assert.match(panelHtml, /youtube-auto-response\.js\?v=20261216-ai-personal-info-
 const youtubeResponder = read('youtube-auto-response.js');
 assert.match(youtubeResponder, /youtube\.force-ssl/);
 assert.match(youtubeResponder, /liveBroadcasts\?part=snippet%2Cstatus&mine=true&broadcastStatus=active/);
-assert.match(youtubeResponder, /liveChatMessages\?part=snippet%2CauthorDetails%2Cid/);
+assert.match(youtubeResponder, /liveChat\/messages\?part=snippet%2CauthorDetails%2Cid/);
 assert.match(youtubeResponder, /youtube-auto-response-classify/);
-assert.match(youtubeResponder, /liveChatMessages\?part=snippet/);
+assert.match(youtubeResponder, /liveChat\/messages\?part=snippet/);
 assert.match(youtubeResponder, /authorDetails\.channelId/);
 assert.match(youtubeResponder, /localStorage/);
 assert.ok(!youtubeResponder.includes('OPENAI_API_KEY'), 'OpenAI API key must never appear in browser code.');
