@@ -38,6 +38,17 @@ The Control Panel supports:
 
 The automatic Gazette feed prioritizes Clan War / War of Occupation, then Skirmish, then other verified VAMPIR Global notices. RSS results are cached and refreshed every five minutes by default. Only verified official VAMPIR Global links are shown; if publisher metadata cannot be verified, an item is intentionally rejected.
 
+## YouTube AI personal-information auto response
+
+The Control Panel includes an optional AI responder for YouTube Live Chat. It checks incoming messages in Tagalog, English, and Taglish for questions seeking the streamer's private personal information, then posts the configured reply (default: `(hmmm😖)`). It ignores unrelated chat. The Control Panel tab must remain open during the livestream because it performs the live-chat polling.
+
+This feature requires:
+- A Google Cloud Web application OAuth Client ID with the YouTube Data API v3 enabled and `https://kanakomaeda.github.io` registered as an authorized JavaScript origin.
+- An `OPENAI_API_KEY` stored as a Supabase Edge Function secret (never in browser code).
+- Deployment of `supabase/functions/youtube-auto-response-classify/index.ts` as the `youtube-auto-response-classify` Edge Function.
+
+The Google OAuth access token is held only in browser memory. The responder skips the channel owner's messages, ignores the initial chat backlog, and applies a per-viewer cooldown. The feature remains inactive until the required credentials and Edge Function are configured. AI classification uses OpenAI Structured Outputs and fails closed (no reply) on errors.
+
 ## Visual effects
 
 Available presets: None, Realistic Gothic Fog, Floating Embers, Blood Rain, Moonlight, Arcane Runes, Storm Lightning, Digital Glitch, Falling Snow, and Cinematic Vignette.

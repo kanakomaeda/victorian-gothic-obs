@@ -543,6 +543,7 @@ if (!window.supabase || typeof window.supabase.createClient !== 'function') {
   $('loginButton').disabled = true;
 } else {
   client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.victorianGothicSupabaseClient = client;
   client.auth.onAuthStateChange((_event, session) => {
     window.setTimeout(() => handleSession(session), 0);
   });

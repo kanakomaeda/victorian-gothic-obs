@@ -206,3 +206,19 @@ assert.match(appJs, /youtubePlayer\.seekTo\(0, true\)/);
 assert.match(appJs, /stopYoutubePlayer\(\)/);
 assert.match(broadcastHtml, /id="mediaPlayerYouTubeFrame"/);
 assert.match(broadcastHtml, /app\.js\?v=20261213-rotating-message-display-v8/);
+
+
+assert.match(panelHtml, /id="ytAutoResponseEnabled"/);
+assert.match(panelHtml, /id="ytGoogleClientId"/);
+assert.match(panelHtml, /id="ytAutoResponseText"/);
+assert.match(panelHtml, /value="\(hmmm😖\)"/);
+assert.match(panelHtml, /youtube-auto-response\.js\?v=20261216-ai-personal-info-v1/);
+const youtubeResponder = read('youtube-auto-response.js');
+assert.match(youtubeResponder, /youtube\.force-ssl/);
+assert.match(youtubeResponder, /liveBroadcasts\?part=snippet%2Cstatus&mine=true&broadcastStatus=active/);
+assert.match(youtubeResponder, /liveChat\/messages\?part=snippet%2CauthorDetails%2Cid/);
+assert.match(youtubeResponder, /youtube-auto-response-classify/);
+assert.match(youtubeResponder, /liveChat\/messages\?part=snippet/);
+assert.match(youtubeResponder, /author\.channelId/);
+assert.match(youtubeResponder, /localStorage/);
+assert.ok(!youtubeResponder.includes('OPENAI_API_KEY'), 'OpenAI API key must never appear in browser code.');
