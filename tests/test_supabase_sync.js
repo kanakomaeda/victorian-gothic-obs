@@ -219,6 +219,6 @@ assert.match(youtubeResponder, /liveBroadcasts\?part=snippet%2Cstatus&mine=true&
 assert.match(youtubeResponder, /liveChat\/messages\?part=snippet%2CauthorDetails%2Cid/);
 assert.match(youtubeResponder, /youtube-auto-response-classify/);
 assert.match(youtubeResponder, /liveChat\/messages\?part=snippet/);
-assert.match(youtubeResponder, /authorDetails\.channelId/);
+assert.match(youtubeResponder, /author\.channelId/);
 assert.match(youtubeResponder, /localStorage/);
 assert.ok(!youtubeResponder.includes('OPENAI_API_KEY'), 'OpenAI API key must never appear in browser code.');
