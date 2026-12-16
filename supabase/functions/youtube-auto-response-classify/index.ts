@@ -24,7 +24,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "";
+    let supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    if (!supabaseAnonKey && publishableKeysRaw) {
+      try { supabaseAnonKey = JSON.parse(publishableKeysRaw).default || ""; } catch (_) {}
+    }
     if (!supabaseUrl || !supabaseAnonKey) {
       return Response.json({ error: "Supabase authentication is not configured" }, { status: 503, headers: corsHeaders });
     }
