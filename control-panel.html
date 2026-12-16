@@ -73,6 +73,16 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <div class="check"><input type="checkbox" id="scheduledSound" checked><label for="scheduledSound">Play announcement sound</label></div>
 <div class="actions"><button id="addScheduledEvent" type="button">Add Scheduled Message</button></div>
 <div id="scheduledEventList" class="media-playlist" aria-live="polite"><p class="hint">No scheduled messages added.</p></div>
+<h3>YouTube AI Auto Response</h3>
+<p class="hint">AI checks new live-chat messages for questions about the streamer's private personal information. The Control Panel browser tab must remain open during the livestream. Replies are sent only when the AI detects a personal-information question.</p>
+<div class="check"><input type="checkbox" id="ytAutoResponseEnabled"><label for="ytAutoResponseEnabled">Enable AI personal-information auto response</label></div>
+<label for="ytGoogleClientId">Google OAuth Client ID</label><input id="ytGoogleClientId" type="text" autocomplete="off" placeholder="Your Google Cloud Web application Client ID">
+<p class="hint">Use a Web application OAuth client. Add https://kanakomaeda.github.io as an authorized JavaScript origin and enable YouTube Data API v3 in Google Cloud.</p>
+<label for="ytAutoResponseText">Automatic reply</label><input id="ytAutoResponseText" value="(hmmm😖)" maxlength="80">
+<label for="ytAutoResponseCooldown">Per-viewer reply cooldown</label><select id="ytAutoResponseCooldown"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select>
+<div class="actions"><button id="ytConnectButton" type="button">Connect YouTube</button><button id="ytStartButton" type="button">Start Auto Response</button><button id="ytStopButton" type="button" class="secondary" disabled>Stop</button></div>
+<p id="ytAutoResponseStatus" class="auth-state" role="status" aria-live="polite">Not connected. Configure your Google OAuth Client ID, then connect your YouTube channel.</p>
+<p class="hint">The Google access token stays in memory in this browser and is not saved to Control Panel settings. Never paste an OpenAI API key here; it belongs only in Supabase Edge Function secrets.</p>
 <h3>Visual Effects</h3>
 <label for="effect">Effect preset</label><select id="effect"><option value="none">None</option><option value="embers">Floating Embers</option><option value="blood-rain">Blood Rain</option><option value="moonlight">Moonlight</option><option value="arcane-runes">Arcane Runes</option><option value="lightning">Storm Lightning</option><option value="glitch">Digital Glitch</option><option value="snow">Falling Snow</option><option value="cinematic">Cinematic Vignette</option></select>
 <div class="grid2"><div><label for="effectIntensity">Intensity <output id="intensityOut">65</output>%</label><input type="range" id="effectIntensity" min="0" max="100" value="65"></div><div><label for="effectOpacity">Opacity <output id="opacityOut">70</output>%</label><input type="range" id="effectOpacity" min="0" max="100" value="70"></div></div>
@@ -86,5 +96,7 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="./control-panel.js?v=20261213-rotating-message-display-v1"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="./youtube-auto-response.js?v=20261216-ai-personal-info-v1"></script>
 </body>
 </html>
