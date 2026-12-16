@@ -40,7 +40,7 @@ class YouTubeAIAutoResponseTests(unittest.TestCase):
         unresolved = (ROOT / "docs/UNRESOLVED.md").read_text(encoding="utf-8")
         self.assertIn("OPENAI_API_KEY", readme)
         self.assertIn("Control Panel tab must remain open", readme)
-        self.assertIn("Not deployed or runtime-verified", unresolved)
+        self.assertIn("Not runtime-verified", unresolved)
 
 if __name__ == "__main__":
     unittest.main()
