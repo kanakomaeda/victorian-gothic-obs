@@ -47,7 +47,7 @@ This feature requires:
 - An `OPENAI_API_KEY` stored as a Supabase Edge Function secret (never in browser code).
 - Deployment of `supabase/functions/youtube-auto-response-classify/index.ts` as the `youtube-auto-response-classify` Edge Function.
 
-The Google OAuth access token is held only in browser memory. The responder skips the channel owner's messages, ignores the initial chat backlog, and applies a per-viewer cooldown. The feature remains inactive until the required credentials and Edge Function are configured. AI classification uses OpenAI Structured Outputs and fails closed (no reply) on errors.
+The Google OAuth access token is held only in browser memory. The responder skips the channel owner's messages, ignores the initial chat backlog, and applies a per-viewer cooldown. The Supabase Edge Function has been deployed and is active with JWT verification enabled. Live use remains pending the Google OAuth Client ID and the OPENAI_API_KEY secret, followed by an end-to-end YouTube livestream test. AI classification uses OpenAI Structured Outputs and fails closed (no reply) on errors.
 
 ## Visual effects
 
