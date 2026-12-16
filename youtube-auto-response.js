@@ -99,7 +99,7 @@ async function youtubeRequest(url, options = {}) {
   return payload;
 }
 async function findLiveChat() {
-  const data = await youtubeRequest('https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=snippet%2Cstatus&mine=true&broadcastStatus=active&maxResults=10');
+  const data = await youtubeRequest('https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=snippet%2Cstatus&mine=true&maxResults=50');
   const live = (data.items || []).find(item =>
     ['live','testing'].includes(item.status?.lifeCycleStatus) && item.snippet?.liveChatId
   );
