@@ -20,7 +20,7 @@ class YouTubeAIAutoResponseTests(unittest.TestCase):
         self.assertIn("liveChat/messages?part=snippet%2CauthorDetails%2Cid", source)
         self.assertIn("youtube-auto-response-classify", source)
         self.assertIn("liveChat/messages?part=snippet", source)
-        self.assertIn("authorDetails.channelId", source)
+        self.assertIn("author.channelId", source)
         self.assertIn("viewerCooldowns", source)
         self.assertIn("seenMessageIds", source)
         self.assertNotIn("OPENAI_API_KEY", source)
