@@ -395,6 +395,7 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn('id="kanakoBanner"', html)
         self.assertIn("./kanako-banner.js", html)
         self.assertIn("kanako-crimson-moon-banner.webp.b64", loader)
+        self.assertTrue((ROOT / "assets/images/kanako-crimson-moon-banner.webp.b64").is_file())
         self.assertIn("data:image/webp;base64,", loader)
         self.assertIn("bottom: 118px", css)
         self.assertIn("left: 50%", css)
