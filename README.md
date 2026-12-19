@@ -31,6 +31,7 @@ The Control Panel supports:
 - Camera frame, ON AIR strip, and Gazette visibility.
 - Custom Gazette message (up to 1,000 characters) or automatic official VAMPIR Global headlines.
 - Gazette scroll speed from **10 to 120 px/sec**, default **60 px/sec**, shared by automatic RSS and custom messages.
+- Kanako Crimson Moon banner: show/hide, Bottom Center/Bottom Left/Bottom Right position, width, and distance from the bottom; changes preview immediately and sync to the live OBS overlay.
 - Visual effect preset, intensity, opacity, and animation speed.
 - Separate Video and MP3 playlists with GitHub uploads for MP4/WebM/OGG video and MP3 audio (40 MB per file), plus direct video links. Playlist ordering and uploaded-file deletion are managed in the Control Panel; MP4 and MP3 audio play with sound in the OBS Browser Source. The Control Panel preview mutes media playback to avoid duplicate sound while OBS is playing. Media uploaded to the public GitHub media repository is publicly accessible.
 - Optional Japanese voice test routed through the existing Supabase sync to the selected OBS Browser Source, using built-in browser speech synthesis (no separate voice service). A Japanese voice must be exposed by the OBS browser runtime. This is a voice-path test only; automatic YouTube subscriber events are not connected.
