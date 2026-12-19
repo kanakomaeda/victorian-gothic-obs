@@ -738,8 +738,8 @@ body {
   bottom: 118px;
   transform: translateX(-50%);
   display: block;
-  width: min(760px, 48vw);
-  max-height: 256px;
+  width: min(540px, 36vw);
+  max-height: 182px;
   height: auto;
   object-fit: contain;
   pointer-events: none;
