@@ -734,15 +734,17 @@ body {
 .kanako-banner {
   position: absolute;
   z-index: 3;
-  left: 50%;
-  bottom: 118px;
-  transform: translateX(-50%);
+  bottom: var(--kanako-banner-bottom, 118px);
   display: block;
-  width: min(540px, 36vw);
-  max-height: 182px;
+  width: var(--kanako-banner-width, 540px);
+  max-width: 46vw;
+  max-height: 240px;
   height: auto;
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .72));
 }
+.kanako-banner[data-position="bottom-center"] { left: 50%; right: auto; transform: translateX(-50%); }
+.kanako-banner[data-position="bottom-left"] { left: 68px; right: auto; transform: none; }
+.kanako-banner[data-position="bottom-right"] { right: 68px; left: auto; transform: none; }
 .kanako-banner[hidden] { display: none !important; }
