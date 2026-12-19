@@ -388,6 +388,19 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("overflow: hidden", status)
         self.assertNotIn("--chat-width", css)
         self.assertNotIn("chatWidth", css)
+    def test_kanako_banner_is_loaded_and_positioned_bottom_center(self):
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        loader = (ROOT / "kanako-banner.js").read_text(encoding="utf-8")
+        self.assertIn('id="kanakoBanner"', html)
+        self.assertIn("./kanako-banner.js", html)
+        self.assertIn("kanako-crimson-moon-banner.webp.b64", loader)
+        self.assertIn("data:image/webp;base64,", loader)
+        self.assertIn("bottom: 118px", css)
+        self.assertIn("left: 50%", css)
+        self.assertIn("width: min(760px, 48vw)", css)
+        self.assertIn("pointer-events: none", css)
+
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertEqual(css.count("{"), css.count("}"), "CSS block braces must balance")
