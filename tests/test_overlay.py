@@ -424,9 +424,9 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertTrue(encoded_asset.startswith("UklGR"))
         self.assertTrue(encoded_asset.endswith("=="))
         self.assertIn("data:image/webp;base64,", loader)
-        self.assertIn("bottom: 118px", css)
-        self.assertIn("left: 50%", css)
-        self.assertIn("width: min(540px, 36vw)", css)
+        self.assertIn("bottom: var(--kanako-banner-bottom, 118px)", css)
+        self.assertIn('.kanako-banner[data-position="bottom-center"] { left: 50%', css)
+        self.assertIn("width: var(--kanako-banner-width, 540px)", css)
         self.assertIn("pointer-events: none", css)
 
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
