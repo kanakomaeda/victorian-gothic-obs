@@ -728,3 +728,21 @@ body {
   12% { opacity:1; transform:scale(1.12); filter:blur(0); }
   16%,100% { opacity:1; transform:scale(1); filter:blur(0); }
 }
+
+
+/* Kanako Crimson Moon banner: centered in the lower clear area, above the Gazette. */
+.kanako-banner {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  display: block;
+  width: min(760px, 48vw);
+  max-height: 256px;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .72));
+}
+.kanako-banner[hidden] { display: none !important; }
