@@ -97,6 +97,30 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertRegex(css, r"\.rotating-message-display\s*\{[^}]*top:\s*128px; right:\s*68px; left:\s*auto;")
         self.assertIn(".camera-column { padding-top: 156px; }", css)
 
+    def test_kanako_banner_is_controlled_by_panel_and_overlay_url(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        overlay = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        loader = (ROOT / "kanako-banner.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for element_id in ("kanakoBannerEnabled", "kanakoBannerPosition", "kanakoBannerWidth", "kanakoBannerBottom"):
+            self.assertIn(f'id="{element_id}"', panel)
+            self.assertIn("'" + element_id + "'", panel_js)
+        self.assertIn("kanakoBannerEnabled:true", panel_js)
+        self.assertIn("p.set('kanakoBanner', d.kanakoBannerEnabled ? '1' : '0')", panel_js)
+        self.assertIn("p.set('kanakoBannerPosition'", panel_js)
+        self.assertIn("p.set('kanakoBannerWidth'", panel_js)
+        self.assertIn("p.set('kanakoBannerBottom'", panel_js)
+        self.assertIn('id="kanakoBanner"', overlay)
+        self.assertIn("params.get('kanakoBanner') !== '0'", loader)
+        self.assertIn("bottom-center", loader)
+        self.assertIn("bottom-left", loader)
+        self.assertIn("bottom-right", loader)
+        self.assertIn("--kanako-banner-width", css)
+        self.assertIn("--kanako-banner-bottom", css)
+        self.assertIn('.kanako-banner[data-position="bottom-center"]', css)
+        self.assertIn("pointer-events: none", css)
+
     def test_social_chat_and_image_flash_hooks_exist(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
