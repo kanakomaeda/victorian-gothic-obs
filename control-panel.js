@@ -5,7 +5,7 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','message1','message2','message3','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed'];
+const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','message1','message2','message3','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','kanakoBannerEnabled','kanakoBannerPosition','kanakoBannerWidth','kanakoBannerBottom'];
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024;
 const GITHUB_OWNER = 'kanakomaeda';
 const GITHUB_REPO = 'vampiric-media-library';
@@ -18,7 +18,7 @@ let audioPlaylist = [];
 let activeMediaType = 'video';
 let scheduledEvents = [];
 let editingScheduledIndex = -1;
-const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100};
+const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,kanakoBannerEnabled:true,kanakoBannerPosition:'bottom-center',kanakoBannerWidth:540,kanakoBannerBottom:118};
 let client = null;
 let activeUser = null;
 let cloudWriteTimer = null;
@@ -58,6 +58,10 @@ function apply(data) {
 function paramsFor(d) {
   const p = new URLSearchParams();
   p.set('scene', 'broadcast');
+  p.set('kanakoBanner', d.kanakoBannerEnabled ? '1' : '0');
+  p.set('kanakoBannerPosition', ['bottom-center','bottom-left','bottom-right'].includes(d.kanakoBannerPosition) ? d.kanakoBannerPosition : 'bottom-center');
+  p.set('kanakoBannerWidth', Math.max(280, Math.min(900, Number(d.kanakoBannerWidth) || 540)));
+  p.set('kanakoBannerBottom', Math.max(0, Math.min(300, Number(d.kanakoBannerBottom) || 0)));
   p.set('brand', d.brand);
   p.set('gameLabel', d.gameLabel);
   p.set('tickerLabel', d.tickerLabel);
@@ -102,6 +106,8 @@ function update() {
   $('opacityOut').textContent = d.effectOpacity;
   $('speedOut').textContent = d.effectSpeed;
   $('tickerSpeedOut').textContent = d.tickerPixelsPerSecond;
+  $('kanakoBannerWidthOut').textContent = d.kanakoBannerWidth;
+  $('kanakoBannerBottomOut').textContent = d.kanakoBannerBottom;
   const url = overlayUrl(d);
   $('generatedUrl').textContent = url;
   const preview = new URL(url);
