@@ -42,8 +42,17 @@ const effectCss = read('styles.css');
 for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261213-rotating-message-display-v8'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261213-rotating-message-display-v8'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261220-kanako-banner-v1'));
+assert.ok(panelHtml.includes('id="kanakoBannerEnabled"'));
+assert.ok(panelHtml.includes('id="kanakoBannerPosition"'));
+assert.ok(panelHtml.includes('id="kanakoBannerWidth"'));
+assert.ok(panelHtml.includes('id="kanakoBannerBottom"'));
+assert.ok(panelJs.includes("p.set('kanakoBanner', d.kanakoBannerEnabled ? '1' : '0')"));
+assert.ok(panelJs.includes("p.set('kanakoBannerPosition'"));
+assert.ok(appJs.includes('window.victorianGothicSetKanakoBannerSettings({'));
+assert.ok(appJs.includes("kanakoBanner:settings.kanakoBannerEnabled === false ? '0' : '1'"));
+
+assert.ok(broadcastHtml.includes('styles.css?v=20261220-kanako-banner-v1'));
 assert.ok(broadcastHtml.includes('app.js?v=20261213-rotating-message-display-v8'));
 assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
 assert.ok(broadcastHtml.includes('app.js?v=20261213-rotating-message-display-v8'));

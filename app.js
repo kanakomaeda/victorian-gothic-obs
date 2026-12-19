@@ -270,6 +270,14 @@
       if (typeof window.victorianGothicSetScheduledEvents === 'function') {
         window.victorianGothicSetScheduledEvents(settings.scheduledEvents);
       }
+      if (typeof window.victorianGothicSetKanakoBannerSettings === 'function') {
+        window.victorianGothicSetKanakoBannerSettings({
+          enabled: settings.kanakoBannerEnabled !== false,
+          position: settings.kanakoBannerPosition || 'bottom-center',
+          width: settings.kanakoBannerWidth ?? 540,
+          bottom: settings.kanakoBannerBottom ?? 118
+        });
+      }
       const root = document.getElementById('overlay');
       if (!root) return;
       const setText = (selector, value, limit = 48) => {
@@ -365,6 +373,10 @@
         cameraWidth:settings.cameraWidth ?? 330, cameraHeight:settings.cameraHeight ?? 270,
         effect:settings.effect || 'none', effectIntensity:settings.effectIntensity ?? 65,
         effectOpacity:settings.effectOpacity ?? 70, effectSpeed:settings.effectSpeed ?? 100,
+        kanakoBanner:settings.kanakoBannerEnabled === false ? '0' : '1',
+        kanakoBannerPosition:settings.kanakoBannerPosition || 'bottom-center',
+        kanakoBannerWidth:Math.max(280,Math.min(900,Number(settings.kanakoBannerWidth) || 540)),
+        kanakoBannerBottom:Math.max(0,Math.min(300,Number(settings.kanakoBannerBottom ?? 118))),
         scheduledEvents:Array.isArray(settings.scheduledEvents) && settings.scheduledEvents.length ? JSON.stringify(settings.scheduledEvents) : null
       };
       Object.entries(values).forEach(([key,value]) => {
