@@ -42,8 +42,8 @@ const effectCss = read('styles.css');
 for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261213-rotating-message-display-v8'));
-assert.ok(broadcastHtml.includes('styles.css?v=20261213-rotating-message-display-v8'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261220-kanako-banner-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261220-kanako-banner-v1'));
 assert.ok(broadcastHtml.includes('app.js?v=20261213-rotating-message-display-v8'));
 assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
 assert.ok(broadcastHtml.includes('app.js?v=20261213-rotating-message-display-v8'));
