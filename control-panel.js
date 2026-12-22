@@ -283,13 +283,19 @@ function prepareKanakoBannerFile(file) {
   const contentType = kanakoBannerFileType(file);
   if (!contentType) {
     pendingKanakoBannerFile = null;
+    if (pendingKanakoBannerPreviewUrl) URL.revokeObjectURL(pendingKanakoBannerPreviewUrl);
+    pendingKanakoBannerPreviewUrl = '';
     $('saveKanakoBanner').disabled = true;
+    renderKanakoBannerImagePreview();
     setKanakoBannerUploadStatus('Unsupported image. Use PNG, JPG, WEBP, or GIF.');
     return;
   }
   if (!file.size || file.size > MAX_KANAKO_BANNER_BYTES) {
     pendingKanakoBannerFile = null;
+    if (pendingKanakoBannerPreviewUrl) URL.revokeObjectURL(pendingKanakoBannerPreviewUrl);
+    pendingKanakoBannerPreviewUrl = '';
     $('saveKanakoBanner').disabled = true;
+    renderKanakoBannerImagePreview();
     setKanakoBannerUploadStatus('Choose a valid image up to 10 MB.');
     return;
   }
@@ -361,6 +367,7 @@ async function restoreKanakoBannerDefault() {
   pendingKanakoBannerFile = null;
   if (pendingKanakoBannerPreviewUrl) URL.revokeObjectURL(pendingKanakoBannerPreviewUrl);
   pendingKanakoBannerPreviewUrl = '';
+  $('kanakoBannerFile').value = '';
   $('saveKanakoBanner').disabled = true;
   kanakoBannerImageUrl = '';
   update();
@@ -368,6 +375,7 @@ async function restoreKanakoBannerDefault() {
   if (!saved) {
     kanakoBannerImageUrl = previousUrl;
     update();
+    await renderKanakoBannerImagePreview();
     setKanakoBannerUploadStatus('Could not restore the original banner because cloud save failed.');
     return;
   }
