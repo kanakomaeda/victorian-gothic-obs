@@ -10,6 +10,7 @@ class KanakoBannerUploadTests(unittest.TestCase):
         for element_id in (
             "kanakoBannerFile",
             "uploadKanakoBanner",
+            "saveKanakoBanner",
             "restoreKanakoBannerDefault",
             "kanakoBannerImagePreview",
             "kanakoBannerUploadStatus",
@@ -21,6 +22,8 @@ class KanakoBannerUploadTests(unittest.TestCase):
         panel = (ROOT / "control-panel.js").read_text(encoding="utf-8")
         self.assertIn("client.storage.from('overlay-media').upload", panel)
         self.assertIn("upsert: false", panel)
+        self.assertIn("Review the image, then click Save New Banner", panel)
+        self.assertIn("function prepareKanakoBannerFile(file)", panel)
         self.assertIn("MAX_KANAKO_BANNER_BYTES = 10 * 1024 * 1024", panel)
         self.assertIn("kanakoBannerImageUrl = publicData.publicUrl", panel)
         self.assertIn("await saveCloudNow()", panel)
