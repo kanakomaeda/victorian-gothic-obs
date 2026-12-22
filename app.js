@@ -275,7 +275,8 @@
           enabled: settings.kanakoBannerEnabled !== false,
           position: settings.kanakoBannerPosition || 'bottom-center',
           width: settings.kanakoBannerWidth ?? 540,
-          bottom: settings.kanakoBannerBottom ?? 118
+          bottom: settings.kanakoBannerBottom ?? 118,
+          imageUrl: settings.kanakoBannerImageUrl || ''
         });
       }
       const root = document.getElementById('overlay');
