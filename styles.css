@@ -748,3 +748,7 @@ body {
 .kanako-banner[data-position="bottom-left"] { left: 68px; right: auto; transform: none; }
 .kanako-banner[data-position="bottom-right"] { right: 68px; left: auto; transform: none; }
 .kanako-banner[hidden] { display: none !important; }
+
+
+/* Kanako Banner image picker preview in the Control Panel. */
+#kanakoBannerImagePreview { background: rgba(12, 9, 12, .75); }
