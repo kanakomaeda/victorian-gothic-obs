@@ -7,6 +7,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
 const ids = ['brand','gameLabel','tickerLabel','tickerMessage','tickerPixelsPerSecond','message1','message2','message3','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','kanakoBannerEnabled','kanakoBannerPosition','kanakoBannerWidth','kanakoBannerBottom'];
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024;
+const MAX_KANAKO_BANNER_BYTES = 10 * 1024 * 1024;
 const GITHUB_OWNER = 'kanakomaeda';
 const GITHUB_REPO = 'vampiric-media-library';
 const GITHUB_BRANCH = 'main';
@@ -18,9 +19,12 @@ let audioPlaylist = [];
 let activeMediaType = 'video';
 let scheduledEvents = [];
 let editingScheduledIndex = -1;
-const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,kanakoBannerEnabled:true,kanakoBannerPosition:'bottom-center',kanakoBannerWidth:540,kanakoBannerBottom:118};
+const defaults = {scheduledEvents:[],scene:'broadcast',brand:'',gameLabel:'',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,kanakoBannerEnabled:true,kanakoBannerImageUrl:'',kanakoBannerPosition:'bottom-center',kanakoBannerWidth:540,kanakoBannerBottom:118};
 let client = null;
 let activeUser = null;
+let kanakoBannerImageUrl = '';
+let defaultKanakoBannerPreview = null;
+let kanakoBannerPreviewRequest = 0;
 let cloudWriteTimer = null;
 let cloudWriteQueue = Promise.resolve();
 
@@ -34,6 +38,7 @@ function read() {
   data.audioPlaylist = audioPlaylist.slice();
   data.activeMediaType = activeMediaType;
   data.scheduledEvents = scheduledEvents.slice();
+  data.kanakoBannerImageUrl = kanakoBannerImageUrl;
   return data;
 }
 function apply(data) {
@@ -51,6 +56,8 @@ function apply(data) {
     audioPlaylist = data.mediaPlaylist.filter(item => item && item.mediaKind === 'audio' && typeof item.url === 'string').slice(0, 50);
   }
   activeMediaType = data.activeMediaType === 'audio' ? 'audio' : 'video';
+  kanakoBannerImageUrl = typeof data.kanakoBannerImageUrl === 'string' ? data.kanakoBannerImageUrl : '';
+  renderKanakoBannerImagePreview();
   if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30).map(({ repeatInterval, ...item }) => item);
   renderMediaPlaylist();
   renderScheduledEvents();
@@ -62,6 +69,7 @@ function paramsFor(d) {
   p.set('kanakoBannerPosition', ['bottom-center','bottom-left','bottom-right'].includes(d.kanakoBannerPosition) ? d.kanakoBannerPosition : 'bottom-center');
   p.set('kanakoBannerWidth', Math.max(280, Math.min(900, Number(d.kanakoBannerWidth) || 540)));
   p.set('kanakoBannerBottom', Math.max(0, Math.min(300, Number(d.kanakoBannerBottom) || 0)));
+  if (d.kanakoBannerImageUrl) p.set('kanakoBannerImage', d.kanakoBannerImageUrl);
   p.set('brand', d.brand);
   p.set('gameLabel', d.gameLabel);
   p.set('tickerLabel', d.tickerLabel);
@@ -152,7 +160,7 @@ function saveLocal() {
   }
 }
 async function saveCloudNow() {
-  if (!client || !activeUser) return;
+  if (!client || !activeUser) return false;
   const settings = read();
   cloudWriteQueue = cloudWriteQueue.catch(() => {}).then(async () => {
     const { error } = await client.from('overlay_settings').upsert(
@@ -164,8 +172,10 @@ async function saveCloudNow() {
   try {
     await cloudWriteQueue;
     setSaveStatus('✓ Saved to Supabase. OBS is receiving the update.');
+    return true;
   } catch (error) {
     setSaveStatus('Cloud save failed: ' + (error.message || 'Please sign in again.'));
+    return false;
   }
 }
 function scheduleCloudSave() {
@@ -231,6 +241,106 @@ async function requestLogin() {
     return;
   }
   setAuthStatus('Login link sent. Open the email for ' + OWNER_EMAIL + ' and click the link on this computer.');
+}
+
+async function loadDefaultKanakoBannerPreview() {
+  if (defaultKanakoBannerPreview) return defaultKanakoBannerPreview;
+  const response = await fetch('./assets/images/kanako-crimson-moon-banner.webp.b64', { cache: 'force-cache' });
+  if (!response.ok) throw new Error('Could not load the original banner preview.');
+  const encoded = (await response.text()).trim();
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) throw new Error('The original banner image is invalid.');
+  defaultKanakoBannerPreview = 'data:image/webp;base64,' + encoded;
+  return defaultKanakoBannerPreview;
+}
+async function renderKanakoBannerImagePreview() {
+  const image = $('kanakoBannerImagePreview');
+  if (!image) return;
+  const request = ++kanakoBannerPreviewRequest;
+  try {
+    const source = kanakoBannerImageUrl || await loadDefaultKanakoBannerPreview();
+    if (request !== kanakoBannerPreviewRequest) return;
+    image.src = source;
+    image.alt = kanakoBannerImageUrl ? 'Uploaded Kanako Banner preview' : 'Original Kanako Banner preview';
+  } catch (error) {
+    if (request === kanakoBannerPreviewRequest) setKanakoBannerUploadStatus(error.message);
+  }
+}
+function setKanakoBannerUploadStatus(message) {
+  const status = $('kanakoBannerUploadStatus');
+  if (status) status.textContent = message;
+}
+async function uploadKanakoBanner(file) {
+  if (!file) return;
+  if (!activeUser || !client) {
+    setKanakoBannerUploadStatus('Sign in to the Control Panel before uploading a shared banner.');
+    $('kanakoBannerFile').value = '';
+    return;
+  }
+  const extension = String(file.name.split('.').pop() || '').toLowerCase();
+  const mimeByExtension = { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif' };
+  const contentType = ['image/png','image/jpeg','image/webp','image/gif'].includes(file.type) ? file.type : mimeByExtension[extension];
+  if (!contentType) {
+    setKanakoBannerUploadStatus('Unsupported image. Use PNG, JPG, WEBP, or GIF.');
+    $('kanakoBannerFile').value = '';
+    return;
+  }
+  if (!file.size || file.size > MAX_KANAKO_BANNER_BYTES) {
+    setKanakoBannerUploadStatus('Choose a valid image up to 10 MB.');
+    $('kanakoBannerFile').value = '';
+    return;
+  }
+  const preview = $('kanakoBannerImagePreview');
+  if (preview) {
+    preview.src = URL.createObjectURL(file);
+    preview.alt = 'Selected replacement Kanako Banner preview';
+  }
+  const extensionForType = { 'image/png':'png', 'image/jpeg':'jpg', 'image/webp':'webp', 'image/gif':'gif' }[contentType];
+  const path = 'kanako-banner/' + Date.now() + '-' + crypto.randomUUID() + '.' + extensionForType;
+  const previousUrl = kanakoBannerImageUrl;
+  setKanakoBannerUploadStatus('Uploading ' + file.name + ' to shared cloud storage…');
+  try {
+    const { data, error } = await client.storage.from('overlay-media').upload(path, file, {
+      cacheControl: '3600',
+      contentType,
+      upsert: false
+    });
+    if (error) throw error;
+    const { data: publicData } = client.storage.from('overlay-media').getPublicUrl(data.path);
+    if (!publicData || !publicData.publicUrl) throw new Error('Cloud storage did not return a public image URL.');
+    kanakoBannerImageUrl = publicData.publicUrl;
+    update();
+    const saved = await saveCloudNow();
+    if (!saved) {
+      kanakoBannerImageUrl = previousUrl;
+      update();
+      throw new Error('The image uploaded, but its shared setting could not be saved. The previous banner remains active.');
+    }
+    await renderKanakoBannerImagePreview();
+    setKanakoBannerUploadStatus('✓ Banner uploaded and saved. The Control Panel, OBS, and other signed-in devices will use this image.');
+  } catch (error) {
+    setKanakoBannerUploadStatus('Banner upload failed: ' + (error.message || 'Unknown error'));
+    await renderKanakoBannerImagePreview();
+  } finally {
+    $('kanakoBannerFile').value = '';
+  }
+}
+async function restoreKanakoBannerDefault() {
+  if (!activeUser) {
+    setKanakoBannerUploadStatus('Sign in before changing the shared banner.');
+    return;
+  }
+  const previousUrl = kanakoBannerImageUrl;
+  kanakoBannerImageUrl = '';
+  update();
+  const saved = await saveCloudNow();
+  if (!saved) {
+    kanakoBannerImageUrl = previousUrl;
+    update();
+    setKanakoBannerUploadStatus('Could not restore the original banner because cloud save failed.');
+    return;
+  }
+  await renderKanakoBannerImagePreview();
+  setKanakoBannerUploadStatus('✓ Original Kanako Banner restored for the Control Panel and OBS.');
 }
 
 function mediaStatus(message) {
@@ -503,6 +613,9 @@ ids.forEach(id => $(id).addEventListener('input', () => {
   if (activeUser) scheduleCloudSave();
 }));
 $('addScheduledEvent').addEventListener('click', addScheduledEvent);
+$('uploadKanakoBanner').addEventListener('click', () => $('kanakoBannerFile').click());
+$('kanakoBannerFile').addEventListener('change', event => uploadKanakoBanner(event.target.files && event.target.files[0]));
+$('restoreKanakoBannerDefault').addEventListener('click', restoreKanakoBannerDefault);
 $('chooseMediaFiles').addEventListener('click', () => $('mediaFiles').click());
 $('chooseAudioFiles').addEventListener('click', () => $('audioFiles').click());
 $('playVideoPlaylist').addEventListener('click', () => selectMediaPlaylist('video'));
