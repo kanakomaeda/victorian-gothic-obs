@@ -458,14 +458,14 @@ function renderOnePlaylist(hostId, playlist, kind) {
     const title = document.createElement('div'); title.className = 'media-item-title';
     title.textContent = (index + 1) + '. ' + (item.title || (kind === 'audio' ? 'Untitled MP3' : 'Untitled video')) + ' · ' + (item.type === 'upload' ? 'Uploaded to GitHub' : 'Link');
     const actions = document.createElement('div'); actions.className = 'media-item-actions';
-    const makeButton = (label, action, disabled = false) => {
+    const makeButton = (label, action, disabled = false, requiresAuth = true) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = label;
-      button.disabled = disabled || !activeUser; button.addEventListener('click', action); return button;
+      button.disabled = disabled || (requiresAuth && !activeUser); button.addEventListener('click', action); return button;
     };
     actions.append(makeButton(item.loop === true ? 'Loop: ON' : 'Loop: OFF', () => toggleMediaLoop(kind, index), false));
     actions.append(makeButton('↑', () => moveMedia(kind, index, -1), index === 0));
     actions.append(makeButton('↓', () => moveMedia(kind, index, 1), index === playlist.length - 1));
-    actions.append(makeButton('Remove', () => removeMedia(kind, index)));
+    actions.append(makeButton('Remove', () => removeMedia(kind, index), false, Boolean(item.githubPath)));
     row.append(title, actions); host.append(row);
   });
 }
@@ -492,17 +492,57 @@ function moveMedia(kind, index, delta) {
 }
 async function removeMedia(kind, index) {
   const playlist = playlistFor(kind);
-  const item = playlist[index]; if (!item || !activeUser) return;
+  const item = playlist[index];
+  if (!item) return;
+  if (item.githubPath && !activeUser) {
+    mediaStatus('Sign in as the administrator before deleting uploaded media.');
+    return;
+  }
+  if (item.githubPath && !githubToken) {
+    mediaStatus('Connect GitHub with Contents: Read and write permission before deleting this uploaded file.');
+    return;
+  }
+  playlist.splice(index, 1);
+  renderMediaPlaylist();
+  update();
+  saveLocal();
+  if (activeUser) {
+    const cloudSaved = await saveCloudNow();
+    if (!cloudSaved) {
+      playlist.splice(index, 0, item);
+      renderMediaPlaylist();
+      update();
+      saveLocal();
+      mediaStatus('Removal was not synced to OBS. The playlist item has been restored; check your sign-in and cloud connection.');
+      return;
+    }
+  } else {
+    mediaStatus('Link removed from this browser only. Sign in to sync the change to OBS.');
+    return;
+  }
   if (item.githubPath) {
-    if (!githubToken) { mediaStatus('Connect GitHub before deleting uploaded media.'); return; }
     try {
       const path = encodedGitHubPath(item.githubPath);
       const current = await githubRequest('/contents/' + path);
-      await githubRequest('/contents/' + path, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Remove media: ' + (item.title || item.githubPath), sha: current.sha, branch: GITHUB_BRANCH }) });
-    } catch (error) { mediaStatus('Could not delete media from GitHub: ' + (error.message || 'Unknown error')); return; }
+      await githubRequest('/contents/' + path, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Remove media: ' + (item.title || item.githubPath), sha: current.sha, branch: GITHUB_BRANCH })
+      });
+    } catch (error) {
+      playlist.splice(index, 0, item);
+      renderMediaPlaylist();
+      update();
+      saveLocal();
+      const restored = await saveCloudNow();
+      mediaStatus('GitHub deletion failed: ' + (error.message || 'Unknown error') +
+        (restored ? ' The playlist item was restored.' : ' Cloud rollback also failed; reload and check the playlist.'));
+      return;
+    }
   }
-  playlist.splice(index, 1); renderMediaPlaylist(); update(); await saveCloudNow();
-  mediaStatus('Media removed from its playlist and GitHub repository.');
+  mediaStatus(item.githubPath
+    ? 'Uploaded video removed from the playlist and GitHub repository.'
+    : 'Video link removed from the playlist and synced to OBS.');
 }
 function selectMediaPlaylist(kind) {
   const playlist = playlistFor(kind);
