@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d10">
   <title>Victorian Gothic — Broadcast Studio</title>
-  <link rel="stylesheet" href="./styles.css?v=20261220-kanako-banner-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261227-scheduled-countdown-v1">
 </head>
 <body>
   <main id="overlay" class="overlay" data-scene="broadcast">
@@ -31,6 +31,12 @@
       <span class="news-copy" id="breakingCopy">THE NIGHT IS YOUNG — WELCOME TO THE BROADCAST</span>
     </section>
 
+
+    <section class="scheduled-countdown panel" id="scheduledCountdown" aria-live="off" hidden>
+      <div class="scheduled-countdown-heading"><span>✦</span> NEXT SCHEDULED EVENT <span>✦</span></div>
+      <time class="scheduled-countdown-time" id="scheduledCountdownTime" aria-label="Time until next scheduled event">00:00:00</time>
+      <div class="scheduled-countdown-at" id="scheduledCountdownAt"></div>
+    </section>
 
     <section class="stream-alert" id="streamAlert" role="status" aria-live="polite">
       <span class="stream-alert-label">LIVE ALERT</span>
@@ -83,7 +89,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261213-rotating-message-display-v8"></script>
+  <script src="./app.js?v=20261227-scheduled-countdown-v1"></script>
   <script src="./kanako-banner.js?v=20261220-kanako-banner-v1"></script>
   <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
   <script src="./update-check.js?v=20261213-youtube-url-support-v1"></script>
