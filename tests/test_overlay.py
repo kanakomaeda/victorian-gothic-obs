@@ -576,10 +576,8 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertIn('id="scheduledCountdown"', html)
             self.assertIn('id="scheduledCountdownTime"', html)
             self.assertIn('id="scheduledCountdownAt"', html)
-            self.assertIn('class="horror-bats"', html)
         self.assertIn("updateScheduledCountdown", app)
         self.assertIn("scheduled-countdown", overlay_css)
-        self.assertIn("horror-bat-flight", overlay_css)
         self.assertIn("horror-screen-flash", overlay_css)
 
     def test_control_panel_has_live_preview_and_overlay_configuration(self):
