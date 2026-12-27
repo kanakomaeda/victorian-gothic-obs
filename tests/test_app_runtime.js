@@ -505,7 +505,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'the countdown appears when a scheduled event is configured');
   assert.equal(env.elements.scheduledCountdownAt.textContent, 'AT ' + time,
                'the countdown identifies the next scheduled event time');
-  assert.match(env.elements.scheduledCountdownTime.textContent, /^\\d{2}:\\d{2}:\\d{2}$/,
+  assert.match(env.elements.scheduledCountdownTime.textContent, /^\d{2}:\d{2}:\d{2}$/,
                'the countdown uses an HH:MM:SS display');
 }
 
