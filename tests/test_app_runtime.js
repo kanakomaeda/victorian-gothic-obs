@@ -553,14 +553,18 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'empty center-label overrides hide the label element');
 }
 
-console.log('Overlay app runtime smoke tests passed.');
-
 {
   const env = createEnvironment('?brand=GHIEL');
-  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), true,
-               'the Top Brand intro starts when a brand is configured');
-  assert.ok(env.timers.some(timer => timer.delay === 4500),
-            'the visible bats lead-in lasts at least four seconds before the wordmark reveal');
+  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), false,
+               'the configured brand remains static without an intro animation');
+  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), false,
+               'the configured brand does not start a looping animation');
+  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), false,
+               'the configured brand does not use an animated reveal');
+  assert.equal(env.timers.some(timer => timer.delay === 4500), false,
+               'no bat lead-in timer is scheduled for the static brand');
 }
+
+console.log('Overlay app runtime smoke tests passed.');
 
 // Scheduled countdown regression coverage is included above.
