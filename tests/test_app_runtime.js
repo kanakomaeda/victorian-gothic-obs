@@ -470,8 +470,8 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   env.window.victorianGothicSetScheduledEvents([{time,message:'Countdown event',duration:5,sound:false}]);
   assert.equal(env.elements.scheduledCountdown.hidden, false,
                'the countdown appears when a scheduled event is configured');
-  assert.equal(env.elements.scheduledCountdownAt.textContent, 'AT ' + time,
-               'the countdown identifies the next scheduled event time');
+  assert.equal(env.elements.scheduledCountdownAt.textContent, 'Countdown event',
+               'the countdown identifies the next scheduled event by its Event message');
   assert.match(env.elements.scheduledCountdownTime.textContent, /^\d{2}:\d{2}:\d{2}$/,
                'the countdown uses an HH:MM:SS display');
 }
