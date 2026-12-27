@@ -29,10 +29,10 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .news-copy { padding: 0 20px; font-size: 13px; letter-spacing: 1.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Compact upper-middle countdown for the next Scheduled Event Message. */
 .scheduled-countdown {
-  position:relative; z-index:7; top:auto; left:auto; transform:none; flex:0 1 660px;
-  width:660px; min-width:0; min-height:64px; padding:5px 16px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  text-align:center; pointer-events:none; overflow:hidden;
+  position:relative; z-index:7; top:auto; left:auto; transform:none; flex:0 1 1180px;
+  width:1180px; max-width:calc(100% - 120px); min-width:0; min-height:88px; padding:10px 24px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  text-align:center; pointer-events:none; overflow:visible;
   border:1px solid rgba(190,163,174,.78);
   background:linear-gradient(135deg,rgba(7,5,9,.94),rgba(43,8,22,.92) 50%,rgba(8,5,10,.95));
   box-shadow:inset 0 0 0 3px rgba(6,4,8,.72),inset 0 0 20px rgba(131,23,55,.28),0 6px 20px rgba(0,0,0,.5);
@@ -53,10 +53,11 @@ body { color: #e8e0e1; font-family: var(--serif); }
   text-shadow:0 2px 3px #000,0 0 12px rgba(193,37,84,.65);
 }
 .scheduled-countdown-at {
-  width:100%; min-width:0; color:#f0e3e8;
-  font:700 10px/1.2 Georgia,"Times New Roman",serif;
-  letter-spacing:.5px; text-transform:none; white-space:normal;
-  overflow-wrap:anywhere; word-break:normal;
+  display:block; width:100%; min-width:0; color:#fff0f4;
+  font:700 18px/1.3 Georgia,"Times New Roman",serif;
+  letter-spacing:.25px; text-transform:none; white-space:normal;
+  overflow:visible; overflow-wrap:anywhere; word-break:normal;
+  text-shadow:0 2px 4px #000,0 0 10px rgba(193,37,84,.55);
 }
 .rotating-message-display {
   position:absolute; top:128px; right:68px; left:auto; z-index:6;
@@ -706,7 +707,7 @@ body {
 
 
 /* GHIEL logo and cinematic four-second intro. */
-.top-ornament { top: 8px; width: 1100px; min-height: 64px; gap: 22px; }
+.top-ornament { top: 8px; width: 1500px; min-height: 96px; gap: 22px; }
 .brand[hidden],.brand-logo[hidden],.brand-text[hidden]{display:none!important;}
 .breaking-news { top: 78px; }
 .stage { top: 202px; }
