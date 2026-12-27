@@ -574,7 +574,12 @@ class OverlayFoundationTests(unittest.TestCase):
             html = (ROOT / filename).read_text(encoding="utf-8")
             self.assertIn('id="scheduledHorrorAlert"', html)
             self.assertIn('id="scheduledHorrorCopy"', html)
+            self.assertIn('id="scheduledCountdown"', html)
+            self.assertIn('id="scheduledCountdownTime"', html)
+            self.assertIn('id="scheduledCountdownAt"', html)
             self.assertIn('class="horror-bats"', html)
+        self.assertIn("updateScheduledCountdown", app)
+        self.assertIn("scheduled-countdown", overlay_css)
         self.assertIn("horror-bat-flight", overlay_css)
         self.assertIn("horror-screen-flash", overlay_css)
 

@@ -62,7 +62,7 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
     'overlay', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
-    'scheduledHorrorAlert', 'scheduledHorrorCopy', 'rotatingMessageDisplay', 'rotatingMessageText',
+    'scheduledHorrorAlert', 'scheduledHorrorCopy', 'scheduledCountdown', 'scheduledCountdownTime', 'scheduledCountdownAt', 'rotatingMessageDisplay', 'rotatingMessageText',
     'effectLayer', 'mediaPlayerPanel', 'mediaPlayerVideo', 'mediaPlayerAudio', 'mediaPlayerYouTubeFrame', 'mediaPlayerYouTube', 'mediaPlayerCaption', 'mediaPlayerPrevious', 'mediaPlayerNext'
   ];
   const elements = Object.fromEntries(ids.map(id => [id, new MockElement(
@@ -488,6 +488,26 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 
+
+{
+  const env = createEnvironment();
+  assert.equal(env.elements.scheduledCountdown.hidden, true,
+               'the countdown stays hidden when no Scheduled Event Messages are configured');
+}
+
+{
+  const env = createEnvironment();
+  const nextMinute = new Date();
+  nextMinute.setMinutes(nextMinute.getMinutes() + 1);
+  const time = [String(nextMinute.getHours()).padStart(2,'0'),String(nextMinute.getMinutes()).padStart(2,'0')].join(':');
+  env.window.victorianGothicSetScheduledEvents([{time,message:'Countdown event',duration:5,sound:false}]);
+  assert.equal(env.elements.scheduledCountdown.hidden, false,
+               'the countdown appears when a scheduled event is configured');
+  assert.equal(env.elements.scheduledCountdownAt.textContent, 'AT ' + time,
+               'the countdown identifies the next scheduled event time');
+  assert.match(env.elements.scheduledCountdownTime.textContent, /^\\d{2}:\\d{2}:\\d{2}$/,
+               'the countdown uses an HH:MM:SS display');
+}
 
 {
   const env = createEnvironment();
