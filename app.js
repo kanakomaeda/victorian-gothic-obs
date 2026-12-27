@@ -639,7 +639,7 @@
       const seconds = remaining % 60;
       countdownTime.textContent = [hours,minutes,seconds]
         .map(value => String(value).padStart(2,'0')).join(':');
-      countdownAt.textContent = 'AT ' + next.event.time;
+      countdownAt.textContent = String(next.event.message).slice(0, 180);
       countdownPanel.hidden = false;
     };
     const checkScheduledEvents = () => {
