@@ -52,10 +52,10 @@ assert.ok(panelJs.includes("p.set('kanakoBannerPosition'"));
 assert.ok(appJs.includes('window.victorianGothicSetKanakoBannerSettings({'));
 assert.ok(appJs.includes("kanakoBanner:settings.kanakoBannerEnabled === false ? '0' : '1'"));
 
-assert.ok(broadcastHtml.includes('styles.css?v=20261227-static-brand-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261227-timer-ghiel-position-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-timer-ghiel-position-v1'));
 assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
-assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-timer-ghiel-position-v1'));
 
 
 
@@ -71,8 +71,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-timer-ghiel-position-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-timer-ghiel-position-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -207,7 +207,7 @@ assert.match(appJs, /loadVideoById/);
 assert.match(appJs, /youtubePlayer\.seekTo\(0, true\)/);
 assert.match(appJs, /stopYoutubePlayer\(\)/);
 assert.match(broadcastHtml, /id="mediaPlayerYouTubeFrame"/);
-assert.match(broadcastHtml, /app\.js\?v=20261227-static-brand-v1/);
+assert.match(broadcastHtml, /app\.js\?v=20261227-timer-ghiel-position-v1/);
 
 
 assert.match(panelHtml, /id="ytAutoResponseEnabled"/);
