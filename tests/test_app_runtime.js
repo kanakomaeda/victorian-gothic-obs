@@ -412,34 +412,14 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 
 
 {
-  const env = createEnvironment('?brand=GHIEL');
-  const logo = env.selectors['.brand-logo'];
-  assert.equal(logo.hidden, false, 'GHIEL logo remains visible as a static brand mark');
-  assert.equal(env.selectors['.brand-text'].hidden, true, 'GHIEL uses the logo rather than text fallback');
-  assert.equal(env.timers.length, 0, 'Static GHIEL branding must not schedule an intro or animation timer');
-  assert.equal(logo.animationCalls.length, 0, 'Static GHIEL branding does not use the Web Animations API');
-  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), false);
-  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), false);
-  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), false);
+  const env = createEnvironment('?brand=GHIEL&gameLabel=Legacy');
+  assert.equal(env.selectors['.brand-text'].textContent, '',
+               'legacy Top Brand URL parameters are ignored after permanent removal');
+  assert.equal(env.selectors['.game-window-label'].textContent, '',
+               'legacy Center Label URL parameters are ignored after permanent removal');
+  assert.equal(env.timers.length, 0,
+               'removed branding does not schedule animation timers');
 }
-
-{
-  const env = createEnvironment(
-    '?brand=%20%3Csvg%3EBrand%3C%2Fsvg%3E' +
-    '&tickerLabel=%3Cb%3ENews%3C%2Fb%3E' +
-    '&gameLabel=%3Cimg%3EGame' +
-    '&cameraLabel=' + 'C'.repeat(60)
-  );
-  assert.equal(env.selectors['.brand-text'].textContent, '<svg>Brand</svg>',
-               'brand labels remain literal text rather than HTML');
-  assert.equal(env.selectors['.ticker-title'].textContent, '<b>News</b>',
-               'ticker labels remain literal text rather than HTML');
-  assert.equal(env.selectors['.game-window-label'].textContent, '<img>Game',
-               'game labels remain literal text rather than HTML');
-  assert.equal(env.selectors['.camera-label'].textContent, 'C'.repeat(48),
-               'camera labels are bounded to 48 characters');
-}
-
 
 {
   const env = createEnvironment('?effect=embers&effectIntensity=80&effectSpeed=150&effectOpacity=55');
@@ -541,28 +521,6 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
   assert.equal(env.elements.scheduledHorrorAlert.hidden,false);
   assert.ok(env.timers.some(timer => timer.delay === 7000),
             'the second event uses its own configured seven-second duration');
-}
-
-{
-  const env = createEnvironment('?brand=%20&gameLabel=');
-  assert.equal(env.selectors['.brand-text'].textContent, '');
-  assert.equal(env.selectors['.brand'].hidden, true,
-               'whitespace-only brand overrides hide the brand element');
-  assert.equal(env.selectors['.game-window-label'].textContent, '');
-  assert.equal(env.selectors['.game-window-label'].hidden, true,
-               'empty center-label overrides hide the label element');
-}
-
-{
-  const env = createEnvironment('?brand=GHIEL');
-  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), false,
-               'the configured brand remains static without an intro animation');
-  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), false,
-               'the configured brand does not start a looping animation');
-  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), false,
-               'the configured brand does not use an animated reveal');
-  assert.equal(env.timers.some(timer => timer.delay === 4500), false,
-               'no bat lead-in timer is scheduled for the static brand');
 }
 
 console.log('Overlay app runtime smoke tests passed.');
