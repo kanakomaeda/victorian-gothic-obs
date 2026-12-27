@@ -524,29 +524,10 @@
     if (brandLogo) brandLogo.hidden = !useGhielLogo;
   }
 
-  let brandIntroTimer = 0;
-  let brandRevealTimer = 0;
-  const playBrandIntro = (overlayRoot, enabled, loop = false) => {
+  // GHIEL brand is intentionally static: no intro, zoom, fade, or looping animation.
+  const playBrandIntro = (overlayRoot) => {
     if (!overlayRoot) return;
-    window.clearTimeout(brandIntroTimer);
-    window.clearTimeout(brandRevealTimer);
-    overlayRoot.classList.remove('brand-intro-running');
-    overlayRoot.classList.remove('brand-loop-running');
-    overlayRoot.classList.remove('brand-reveal');
-    if (!enabled || !document.querySelector('.brand-intro')) return;
-    // Use a CSS class for the reveal instead of the Web Animations API.
-    // The CSS class path is more reliable in OBS Browser Source for this logo.
-    void overlayRoot.offsetWidth;
-    overlayRoot.classList.add('brand-intro-running');
-    brandIntroTimer = window.setTimeout(() => {
-      overlayRoot.classList.remove('brand-intro-running');
-      if (loop) overlayRoot.classList.add('brand-loop-running');
-      void overlayRoot.offsetWidth;
-      overlayRoot.classList.add('brand-reveal');
-      brandRevealTimer = window.setTimeout(() => {
-        overlayRoot.classList.remove('brand-reveal');
-      }, 1200);
-    }, 4500);
+    overlayRoot.classList.remove('brand-intro-running', 'brand-loop-running', 'brand-reveal');
   };
   if (brandValue) playBrandIntro(root, true, useGhielLogo);
   setLabel('.ticker-title', 'tickerLabel', 32);

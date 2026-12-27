@@ -529,19 +529,11 @@ body {
   animation:horror-text-pulse 1.6s ease-in-out infinite alternate;
 }
 .horror-warning { font-size:16px; letter-spacing:6px; color:#a94a62; }
-.horror-bats { position:absolute; inset:0; pointer-events:none; }
-.horror-bats span { position:absolute; top:-15%; font-size:clamp(32px,5vw,72px); filter:grayscale(1) brightness(.25) drop-shadow(0 0 10px #b00032); animation:horror-bat-flight 7s linear infinite; }
-.horror-bats span:nth-child(1){left:5%;animation-delay:-1s}
-.horror-bats span:nth-child(2){left:27%;animation-delay:-5s;animation-duration:9s}
-.horror-bats span:nth-child(3){left:58%;animation-delay:-3s;animation-duration:8s}
-.horror-bats span:nth-child(4){left:82%;animation-delay:-6s;animation-duration:10s}
-.horror-bats span:nth-child(5){left:45%;animation-delay:-2s;animation-duration:11s}
 @keyframes horror-screen-flash { 0%,100%{background-color:rgba(5,2,5,.97)} 50%{background-color:rgba(88,0,22,.9)} }
 @keyframes horror-alert-enter { from{opacity:0} to{opacity:1} }
 @keyframes horror-text-pulse { from{transform:scale(.985);filter:brightness(.75)} to{transform:scale(1.015);filter:brightness(1.25)} }
-@keyframes horror-bat-flight { 0%{transform:translate3d(-35px,-15vh,0) rotate(-12deg)} 50%{transform:translate3d(45px,55vh,0) rotate(12deg)} 100%{transform:translate3d(-20px,115vh,0) rotate(-8deg)} }
 @media(prefers-reduced-motion:reduce) {
- .scheduled-horror-alert.is-visible,.horror-message,.horror-bats span { animation:none !important; }
+ .scheduled-horror-alert.is-visible,.horror-message { animation:none !important; }
  .scheduled-horror-alert.is-visible { opacity:1; visibility:visible; }
 }
 
@@ -719,46 +711,6 @@ body {
 .brand { display:flex; align-items:center; justify-content:center; min-width:0; }
 .brand-logo { display:block; width:min(420px,42vw); max-height:64px; object-fit:contain; filter:drop-shadow(0 0 7px rgba(175,12,38,.55)); }
 .brand-text { font-size:21px; letter-spacing:7px; white-space:nowrap; }
-.brand-intro { position:absolute; inset:-18px -210px -20px; z-index:5; pointer-events:none; overflow:visible; opacity:0; visibility:hidden; }
-.brand-intro-bats { position:absolute; inset:0; display:block; opacity:0; perspective:900px; transform-style:preserve-3d; }
-.brand-intro-bats::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 35%,rgba(5,3,7,.16) 100%); }
-.brand-intro-running .brand-intro-bats { animation:ghiel-bat-atmosphere 4s ease-out both; }
-.brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:0 !important; visibility:hidden !important; transform:scale(1.25); filter:blur(2px); }
-.brand-reveal .brand-logo,.brand-reveal .brand-text { visibility:visible !important; transform-origin:center; animation:ghiel-brand-zoom-in .95s cubic-bezier(.18,.78,.22,1) both !important; }
-@keyframes ghiel-bat-atmosphere {
-  0%{opacity:0;filter:contrast(1.05)}
-  5%{opacity:1}
-  42%{opacity:1;filter:contrast(1.38)}
-  78%{opacity:.9}
-  100%{opacity:0;filter:contrast(1.05)}
-}
-
-
-@keyframes ghiel-brand-zoom-in { 0%{opacity:0;transform:scale(.18);filter:blur(5px)} 68%{opacity:1;transform:scale(1.12);filter:blur(0)} 100%{opacity:1;transform:scale(1);filter:blur(0)} }
-/* The requested GHIEL intro must retain its four-second reveal delay even when
-   the operating system requests reduced motion; other page motion remains respected. */
-
-
-.brand-loop-running .brand-intro { opacity:1; visibility:visible; }
-.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }
-@media(prefers-reduced-motion:reduce) { .brand-loop-running .brand-intro-bats { animation:none !important; } }
-
-.effect-layer[data-effect="moonlight"] .webgl-effect-canvas { mix-blend-mode:normal !important; opacity:.72 !important; }
-
-
-/* Repeat the complete GHIEL wordmark reveal and bat flight on a synchronized seven-second cycle. */
-.brand-loop-running .brand-logo,.brand-loop-running .brand-text {
-  visibility:visible !important;
-  transform-origin:center;
-  animation:ghiel-brand-loop 7s cubic-bezier(.18,.78,.22,1) infinite !important;
-}
-@keyframes ghiel-brand-loop {
-  0% { opacity:0; transform:scale(.18); filter:blur(5px); }
-  12% { opacity:1; transform:scale(1.12); filter:blur(0); }
-  16%,100% { opacity:1; transform:scale(1); filter:blur(0); }
-}
-
-
 /* Kanako Crimson Moon banner: centered in the lower clear area, above the Gazette. */
 .kanako-banner {
   position: absolute;
@@ -781,3 +733,41 @@ body {
 
 /* Kanako Banner image picker preview in the Control Panel. */
 #kanakoBannerImagePreview { background: rgba(12, 9, 12, .75); }
+
+/* Static-brand override: bats and all GHIEL logo intro/loop animations are disabled. */
+.brand-intro,
+.brand-intro-bats,
+.brand-photo-bat { display:none !important; animation:none !important; opacity:0 !important; visibility:hidden !important; }
+.brand-logo,
+.brand-text,
+.brand-loop-running .brand-logo,
+.brand-loop-running .brand-text,
+.brand-intro-running .brand-logo,
+.brand-intro-running .brand-text,
+.brand-reveal .brand-logo,
+.brand-reveal .brand-text {
+  animation:none !important;
+  transition:none !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  transform:none !important;
+  filter:drop-shadow(0 0 7px rgba(175,12,38,.55)) !important;
+}
+
+/* User-requested static branding: remove every bat animation and keep GHIEL motionless. */
+.brand-intro, .brand-intro-bats, .brand-photo-bat, .horror-bats { display:none !important; animation:none !important; opacity:0 !important; visibility:hidden !important; }
+.brand-logo,
+.brand-text,
+.brand-loop-running .brand-logo,
+.brand-loop-running .brand-text,
+.brand-intro-running .brand-logo,
+.brand-intro-running .brand-text,
+.brand-reveal .brand-logo,
+.brand-reveal .brand-text {
+  animation:none !important;
+  transition:none !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  transform:none !important;
+  filter:drop-shadow(0 0 7px rgba(175,12,38,.55)) !important;
+}

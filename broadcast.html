@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d10">
   <title>Victorian Gothic — Broadcast Studio</title>
-  <link rel="stylesheet" href="./styles.css?v=20261227-scheduled-countdown-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261227-static-brand-v1">
 </head>
 <body>
   <main id="overlay" class="overlay" data-scene="broadcast">
@@ -15,7 +15,6 @@
       <span class="ornament-line"></span>
       <span class="crest">✦</span>
       <span class="brand" aria-label="Top brand" hidden><img class="brand-logo" src="./assets/images/ghiel-logo.png" alt="GHIEL" hidden><span class="brand-text" hidden></span></span>
-      <span class="brand-intro" aria-hidden="true"><span class="brand-intro-bats" aria-hidden="true"></span></span>
       <span class="crest">✦</span>
       <span class="ornament-line"></span>
     </header>
@@ -44,7 +43,6 @@
     </section>
 
     <section class="scheduled-horror-alert" id="scheduledHorrorAlert" role="alert" aria-live="assertive" hidden>
-      <div class="horror-bats" aria-hidden="true"><span>🦇</span><span>🦇</span><span>🦇</span><span>🦇</span><span>🦇</span></div>
       <div class="horror-kicker">A MESSAGE FROM THE SHADOWS</div>
       <div class="horror-message" id="scheduledHorrorCopy"></div>
       <div class="horror-warning">THE HOUR IS NEAR</div>
@@ -88,8 +86,7 @@
     <div class="flash-layer" id="flashLayer" aria-hidden="true"><img id="flashImage" alt=""></div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-  <script src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"></script>
-  <script src="./app.js?v=20261227-scheduled-countdown-v1"></script>
+  <script src="./app.js?v=20261227-static-brand-v1"></script>
   <script src="./kanako-banner.js?v=20261220-kanako-banner-v1"></script>
   <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
   <script src="./update-check.js?v=20261213-youtube-url-support-v1"></script>

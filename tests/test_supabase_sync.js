@@ -42,7 +42,7 @@ const effectCss = read('styles.css');
 for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261227-scheduled-countdown-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261227-static-brand-v1'));
 assert.ok(panelHtml.includes('id="kanakoBannerEnabled"'));
 assert.ok(panelHtml.includes('id="kanakoBannerPosition"'));
 assert.ok(panelHtml.includes('id="kanakoBannerWidth"'));
@@ -52,10 +52,10 @@ assert.ok(panelJs.includes("p.set('kanakoBannerPosition'"));
 assert.ok(appJs.includes('window.victorianGothicSetKanakoBannerSettings({'));
 assert.ok(appJs.includes("kanakoBanner:settings.kanakoBannerEnabled === false ? '0' : '1'"));
 
-assert.ok(broadcastHtml.includes('styles.css?v=20261227-scheduled-countdown-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261227-scheduled-countdown-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261227-static-brand-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
 assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
-assert.ok(broadcastHtml.includes('app.js?v=20261227-scheduled-countdown-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
 
 
 
@@ -71,8 +71,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261227-scheduled-countdown-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261227-scheduled-countdown-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20261227-static-brand-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -119,36 +119,27 @@ assert.ok(!appJs.includes('const moonDustCount='), 'Moonlight should avoid decor
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight reflection should animate subtly.');
 assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should use a soft radial glow.');
 
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
-assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-running')"));
-assert.ok(appJs.includes("overlayRoot.classList.add('brand-reveal')"));
-assert.ok(!appJs.includes('element.animate('), 'GHIEL reveal must use the CSS class path consistently in OBS.');
-assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
-assert.ok(appJs.includes("}, 4500);"));
-assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
-assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
-assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
-assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
+assert.ok(!broadcastHtml.includes('brand-intro-bats'));
+assert.ok(!broadcastHtml.includes('horror-bats'));
+assert.ok(appJs.includes('GHIEL brand is intentionally static'));
+assert.ok(!appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
+assert.ok(!appJs.includes("overlayRoot.classList.add('brand-loop-running')"));
+assert.ok(!appJs.includes("overlayRoot.classList.add('brand-reveal')"));
+assert.ok(!effectCss.includes('ghiel-brand-loop'));
+assert.ok(!effectCss.includes('ghiel-brand-zoom-in'));
+assert.ok(!effectCss.includes('ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('.brand-intro-smoke'), 'Header smoke layer must be removed.');
 assert.ok(!effectCss.includes('data-effect=\"mist\"'), 'The retired fog preset must be removed.');
-assert.ok(effectCss.includes('display:none !important;'));
-assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
 assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
 
 assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
 assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
-assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 
-assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
 assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
@@ -159,7 +150,7 @@ assert.ok(!broadcastHtml.includes('<i></i>'));
 assert.ok(!appJs.includes('initGhielBats'), 'The unused legacy GHIEL WebGL renderer must stay removed.');
 assert.ok(!broadcastHtml.includes('brand-bats-webgl') && !broadcastHtml.includes('brand-bats-webgl'), 'The obsolete GHIEL WebGL canvas must stay removed from both scenes.');
 assert.ok(!effectCss.includes('brand-bats-webgl') && !effectCss.includes('ghiel-bats-cloud'), 'Unused GHIEL canvas and bat keyframe CSS must stay removed.');
-assert.ok(broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1') && broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1'));
+assert.ok(!broadcastHtml.includes('ghiel-bats.js'), 'The retired GHIEL bat script must not load.');
 
 
 
@@ -214,7 +205,7 @@ assert.match(appJs, /loadVideoById/);
 assert.match(appJs, /youtubePlayer\.seekTo\(0, true\)/);
 assert.match(appJs, /stopYoutubePlayer\(\)/);
 assert.match(broadcastHtml, /id="mediaPlayerYouTubeFrame"/);
-assert.match(broadcastHtml, /app\.js\?v=20261227-scheduled-countdown-v1/);
+assert.match(broadcastHtml, /app\.js\?v=20261227-static-brand-v1/);
 
 
 assert.match(panelHtml, /id="ytAutoResponseEnabled"/);

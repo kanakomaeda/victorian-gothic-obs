@@ -414,17 +414,13 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 {
   const env = createEnvironment('?brand=GHIEL');
   const logo = env.selectors['.brand-logo'];
-  assert.equal(logo.hidden, false, 'GHIEL logo is visible for the GHIEL brand');
+  assert.equal(logo.hidden, false, 'GHIEL logo remains visible as a static brand mark');
   assert.equal(env.selectors['.brand-text'].hidden, true, 'GHIEL uses the logo rather than text fallback');
-  assert.equal(env.timers.length, 1, 'GHIEL intro is scheduled once');
-  assert.equal(env.timers[0].delay, 4500, 'GHIEL logo reveal follows the four-second bat intro before GHIEL reveal');
-  env.timers[0].callback();
-  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), true,
-               'GHIEL bats enter their continuous loop after the intro');
-  assert.equal(logo.animationCalls.length, 0, 'GHIEL reveal does not depend on the Web Animations API');
-  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), true,
-               'GHIEL reveal is triggered by the CSS class after the four-second intro');
-  assert.equal(env.timers[1].delay, 1200, 'The CSS reveal class is removed after the zoom-in completes');
+  assert.equal(env.timers.length, 0, 'Static GHIEL branding must not schedule an intro or animation timer');
+  assert.equal(logo.animationCalls.length, 0, 'Static GHIEL branding does not use the Web Animations API');
+  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), false);
+  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), false);
+  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), false);
 }
 
 {
@@ -557,14 +553,18 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
                'empty center-label overrides hide the label element');
 }
 
-console.log('Overlay app runtime smoke tests passed.');
-
 {
   const env = createEnvironment('?brand=GHIEL');
-  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), true,
-               'the Top Brand intro starts when a brand is configured');
-  assert.ok(env.timers.some(timer => timer.delay === 4500),
-            'the visible bats lead-in lasts at least four seconds before the wordmark reveal');
+  assert.equal(env.elements.overlay.classList.contains('brand-intro-running'), false,
+               'the configured brand remains static without an intro animation');
+  assert.equal(env.elements.overlay.classList.contains('brand-loop-running'), false,
+               'the configured brand does not start a looping animation');
+  assert.equal(env.elements.overlay.classList.contains('brand-reveal'), false,
+               'the configured brand does not use an animated reveal');
+  assert.equal(env.timers.some(timer => timer.delay === 4500), false,
+               'no bat lead-in timer is scheduled for the static brand');
 }
+
+console.log('Overlay app runtime smoke tests passed.');
 
 // Scheduled countdown regression coverage is included above.

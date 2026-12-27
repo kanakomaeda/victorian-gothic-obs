@@ -4,56 +4,29 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class GhielPhotorealisticBatIntroTests(unittest.TestCase):
-    def test_photographic_bat_asset_is_animated_gif(self):
-        asset = ROOT / "assets" / "images" / "ghiel-bat-flight.gif"
-        self.assertTrue(asset.exists())
-        data = asset.read_bytes()
-        self.assertTrue(data.startswith((b"GIF87a", b"GIF89a")))
-        self.assertGreater(len(data), 1000)
+class StaticBrandTests(unittest.TestCase):
+    def test_broadcast_does_not_load_bat_animation_script(self):
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        self.assertNotIn("ghiel-bats.js", html)
+        self.assertNotIn("brand-intro-bats", html)
+        self.assertNotIn("horror-bats", html)
 
-    def test_broadcast_loads_bat_layer_before_overlay_runtime(self):
-        for page in ("broadcast.html",):
-            html = (ROOT / page).read_text(encoding="utf-8")
-            self.assertIn('src="./ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1"', html)
-            self.assertLess(html.index("ghiel-bats.js"), html.index("./app.js"))
-
-    def test_bat_layer_replaces_webgl_and_starts_with_bat_intro(self):
-        script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
-        self.assertNotIn("brand-bats-webgl", script)
-        self.assertIn("ghiel-bat-flight.gif", script)
-        self.assertIn("brand-intro-running", script)
-        self.assertIn("new MutationObserver(syncIntro)", script)
-        self.assertIn("brand-photo-bat", script)
-        self.assertIn("3.85s", script)
-
-    def test_ghiel_bats_have_a_continuous_loop_without_smoke(self):
-        script = (ROOT / "ghiel-bats.js").read_text(encoding="utf-8")
+    def test_ghiel_brand_is_static(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn("brand-loop-running", script)
-        self.assertIn("animation-play-state: running", script)
-        self.assertIn("animation-iteration-count: infinite", script)
-        self.assertIn("playBrandIntro(root, true, useGhielLogo)", app)
-        self.assertIn("overlayRoot.classList.add('brand-reveal')", app)
-        self.assertNotIn("element.animate(", app)
-        self.assertIn("if (loop) overlayRoot.classList.add('brand-loop-running')", app)
-        self.assertNotIn("brand-intro-smoke", css)
-        self.assertNotIn("ghiel-smoke-", css)
-        self.assertIn(".brand-loop-running .brand-intro-bats { opacity:1; animation:none; }", css)
-        self.assertIn("brand-loop-running .brand-photo-bat", script)
-        self.assertIn("animation-duration: 7s", script)
-        self.assertIn(".brand-loop-running .brand-logo,.brand-loop-running .brand-text", css)
-        self.assertIn("animation:ghiel-brand-loop 7s", css)
-        self.assertIn("@keyframes ghiel-brand-loop", css)
-        self.assertIn("16%,100% { opacity:1; transform:scale(1);", css)
-        self.assertIn(".brand-reveal .brand-logo,.brand-reveal .brand-text", css)
-        self.assertIn("@keyframes ghiel-brand-zoom-in { 0%{opacity:0;transform:scale(.18)", css)
-        self.assertNotIn("ghiel-brand-zoom-out", css)
-        self.assertIn(".brand-intro-running .brand-logo,.brand-intro-running .brand-text { opacity:0 !important; visibility:hidden !important;", css)
-        self.assertIn(".brand-reveal .brand-logo,.brand-reveal .brand-text { visibility:visible !important;", css)
-        self.assertIn("}, 4500);", app)
-        self.assertNotRegex(css, r"@media\(prefers-reduced-motion:reduce\)\s*\{[^}]*brand-intro-running")
+        self.assertIn("GHIEL brand is intentionally static", app)
+        self.assertIn("overlayRoot.classList.remove('brand-intro-running', 'brand-loop-running', 'brand-reveal')", app)
+        self.assertIn(".brand-logo", css)
+        self.assertIn("animation:none !important", css)
+        self.assertIn("transform:none !important", css)
+        self.assertNotIn("animation:ghiel-brand-loop", css)
+
+    def test_no_bat_flight_or_ghiel_intro_animation_is_active(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".horror-bats { display:none !important;", css)
+        self.assertIn(".brand-intro,", css)
+        self.assertIn(".brand-photo-bat", css)
+        self.assertIn("animation:none !important", css)
 
 
 if __name__ == "__main__":
