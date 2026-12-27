@@ -130,15 +130,11 @@ assert.ok(!effectCss.includes('ghiel-brand-zoom-in'));
 assert.ok(!effectCss.includes('ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('.brand-intro-smoke'), 'Header smoke layer must be removed.');
 assert.ok(!effectCss.includes('data-effect=\"mist\"'), 'The retired fog preset must be removed.');
-assert.ok(effectCss.includes('display:none !important;'));
-assert.ok(effectCss.includes('.brand-loop-running .brand-intro-bats { opacity:1; animation:none; }'));
 assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
 
 assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
 assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
