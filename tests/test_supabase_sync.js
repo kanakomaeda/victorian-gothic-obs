@@ -119,18 +119,15 @@ assert.ok(!appJs.includes('const moonDustCount='), 'Moonlight should avoid decor
 assert.ok(appJs.includes('moonBeams.forEach((beam,i)=>'), 'Moonlight reflection should animate subtly.');
 assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should use a soft radial glow.');
 
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(broadcastHtml.includes('brand-intro-bats'));
-assert.ok(appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
-assert.ok(appJs.includes("if (loop) overlayRoot.classList.add('brand-loop-running')"));
-assert.ok(appJs.includes("overlayRoot.classList.add('brand-reveal')"));
-assert.ok(!appJs.includes('element.animate('), 'GHIEL reveal must use the CSS class path consistently in OBS.');
-assert.ok(appJs.includes("playBrandIntro(root, Boolean(brand), isGhielLogo)"));
-assert.ok(appJs.includes("}, 4500);"));
-assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
-assert.ok(effectCss.includes('@keyframes ghiel-brand-zoom-in'));
-assert.ok(!effectCss.includes('@keyframes ghiel-brand-zoom-out'));
-assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
+assert.ok(!broadcastHtml.includes('brand-intro-bats'));
+assert.ok(!broadcastHtml.includes('horror-bats'));
+assert.ok(appJs.includes('GHIEL brand is intentionally static'));
+assert.ok(!appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
+assert.ok(!appJs.includes("overlayRoot.classList.add('brand-loop-running')"));
+assert.ok(!appJs.includes("overlayRoot.classList.add('brand-reveal')"));
+assert.ok(!effectCss.includes('ghiel-brand-loop'));
+assert.ok(!effectCss.includes('ghiel-brand-zoom-in'));
+assert.ok(!effectCss.includes('ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('.brand-intro-smoke'), 'Header smoke layer must be removed.');
 assert.ok(!effectCss.includes('data-effect=\"mist\"'), 'The retired fog preset must be removed.');
 assert.ok(effectCss.includes('display:none !important;'));
