@@ -763,6 +763,7 @@ body {
 }
 
 /* User-requested static branding: remove every bat animation and keep GHIEL motionless. */
+.horror-bats { display:none !important; }
 .brand-intro, .brand-intro-bats, .brand-photo-bat, .horror-bats { display:none !important; animation:none !important; opacity:0 !important; visibility:hidden !important; }
 .brand-logo,
 .brand-text,
