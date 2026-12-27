@@ -42,7 +42,7 @@ const effectCss = read('styles.css');
 for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261227-static-brand-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20261227-timer-ghiel-position-v1'));
 assert.ok(panelHtml.includes('id="kanakoBannerEnabled"'));
 assert.ok(panelHtml.includes('id="kanakoBannerPosition"'));
 assert.ok(panelHtml.includes('id="kanakoBannerWidth"'));
