@@ -580,6 +580,8 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("position:relative; z-index:7; top:auto; left:auto; transform:none; flex:0 0 360px;", overlay_css)
         self.assertNotIn("top:130px; left:50%; transform:translateX(-50%)", overlay_css)
         self.assertIn("updateScheduledCountdown", app)
+        self.assertIn("countdownAt.textContent = String(next.event.message).slice(0, 180)", app)
+        self.assertNotIn("countdownAt.textContent = 'AT ' + next.event.time", app)
         self.assertIn("scheduled-countdown", overlay_css)
         self.assertIn("horror-screen-flash", overlay_css)
 
