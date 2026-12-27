@@ -781,3 +781,23 @@ body {
 
 /* Kanako Banner image picker preview in the Control Panel. */
 #kanakoBannerImagePreview { background: rgba(12, 9, 12, .75); }
+
+/* Static-brand override: bats and all GHIEL logo intro/loop animations are disabled. */
+.brand-intro,
+.brand-intro-bats,
+.brand-photo-bat { display:none !important; animation:none !important; opacity:0 !important; visibility:hidden !important; }
+.brand-logo,
+.brand-text,
+.brand-loop-running .brand-logo,
+.brand-loop-running .brand-text,
+.brand-intro-running .brand-logo,
+.brand-intro-running .brand-text,
+.brand-reveal .brand-logo,
+.brand-reveal .brand-text {
+  animation:none !important;
+  transition:none !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  transform:none !important;
+  filter:drop-shadow(0 0 7px rgba(175,12,38,.55)) !important;
+}
