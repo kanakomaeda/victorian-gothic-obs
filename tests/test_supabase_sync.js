@@ -139,7 +139,6 @@ assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
-assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 
 assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
@@ -152,7 +151,7 @@ assert.ok(!broadcastHtml.includes('<i></i>'));
 assert.ok(!appJs.includes('initGhielBats'), 'The unused legacy GHIEL WebGL renderer must stay removed.');
 assert.ok(!broadcastHtml.includes('brand-bats-webgl') && !broadcastHtml.includes('brand-bats-webgl'), 'The obsolete GHIEL WebGL canvas must stay removed from both scenes.');
 assert.ok(!effectCss.includes('brand-bats-webgl') && !effectCss.includes('ghiel-bats-cloud'), 'Unused GHIEL canvas and bat keyframe CSS must stay removed.');
-assert.ok(broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1') && broadcastHtml.includes('ghiel-bats.js?v=20261205-ghiel-dead-code-cleanup-v1'));
+assert.ok(!broadcastHtml.includes('ghiel-bats.js'), 'The retired GHIEL bat script must not load.');
 
 
 
