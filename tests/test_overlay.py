@@ -259,6 +259,11 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("for (let index = 0; index < 2; index += 1)", app)
         self.assertIn("ticker.append(segment)", news)
         self.assertIn("translateX(-50%)", css)
+        self.assertIn('<header class="top-ornament">', html)
+        self.assertLess(html.index('class="crest">✦</span>'), html.index('id="scheduledCountdown"'))
+        self.assertLess(html.index('id="scheduledCountdown"'), html.rindex('class="crest">✦</span>'))
+        self.assertIn("position:relative; z-index:7; top:auto; left:auto; transform:none; flex:0 0 360px;", css)
+        self.assertNotIn("top:130px; left:50%; transform:translateX(-50%)", css)
         self.assertIn("padding-right: calc(60px + var(--ticker-window-width, 0px))", css)
         self.assertIn(".ticker-track span", css)
 
