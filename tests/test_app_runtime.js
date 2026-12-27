@@ -447,20 +447,11 @@ function createEnvironment(search = '', reducedMotion = false, deferImageLoad = 
 }
 
 {
-  const env = createEnvironment();
-  assert.equal(env.selectors['.brand-text'].textContent, '');
-  assert.equal(env.selectors['.game-window-label'].textContent, '');
-  assert.equal(env.selectors['.brand-text'].textContentWrites, 0,
-               'an unset optional brand remains blank when no URL override is supplied');
-  assert.equal(env.selectors['.game-window-label'].textContentWrites, 0,
-               'an unset optional center label remains blank when no URL override is supplied');
-}
-
-{
-  const env = createEnvironment('?brand=Custom%20Manor');
-  assert.equal(env.selectors['.brand-text'].textContent, 'Custom Manor');
-  assert.equal(env.selectors['.brand-text'].textContentWrites, 1,
-               'a supplied brand override replaces the authored wordmark text once');
+  const env = createEnvironment('?brand=Custom%20Manor&gameLabel=Legacy');
+  assert.equal(env.selectors['.brand-text'].textContent, '',
+               'legacy brand parameters cannot restore the removed Top Brand');
+  assert.equal(env.selectors['.game-window-label'].textContent, '',
+               'legacy gameLabel parameters cannot restore the removed Center Label');
 }
 
 
