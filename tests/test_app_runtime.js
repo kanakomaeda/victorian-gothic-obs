@@ -566,3 +566,5 @@ console.log('Overlay app runtime smoke tests passed.');
   assert.ok(env.timers.some(timer => timer.delay === 4500),
             'the visible bats lead-in lasts at least four seconds before the wordmark reveal');
 }
+
+// Scheduled countdown regression coverage is included above.
