@@ -529,19 +529,11 @@ body {
   animation:horror-text-pulse 1.6s ease-in-out infinite alternate;
 }
 .horror-warning { font-size:16px; letter-spacing:6px; color:#a94a62; }
-.horror-bats { position:absolute; inset:0; pointer-events:none; }
-.horror-bats span { position:absolute; top:-15%; font-size:clamp(32px,5vw,72px); filter:grayscale(1) brightness(.25) drop-shadow(0 0 10px #b00032); animation:horror-bat-flight 7s linear infinite; }
-.horror-bats span:nth-child(1){left:5%;animation-delay:-1s}
-.horror-bats span:nth-child(2){left:27%;animation-delay:-5s;animation-duration:9s}
-.horror-bats span:nth-child(3){left:58%;animation-delay:-3s;animation-duration:8s}
-.horror-bats span:nth-child(4){left:82%;animation-delay:-6s;animation-duration:10s}
-.horror-bats span:nth-child(5){left:45%;animation-delay:-2s;animation-duration:11s}
 @keyframes horror-screen-flash { 0%,100%{background-color:rgba(5,2,5,.97)} 50%{background-color:rgba(88,0,22,.9)} }
 @keyframes horror-alert-enter { from{opacity:0} to{opacity:1} }
 @keyframes horror-text-pulse { from{transform:scale(.985);filter:brightness(.75)} to{transform:scale(1.015);filter:brightness(1.25)} }
-@keyframes horror-bat-flight { 0%{transform:translate3d(-35px,-15vh,0) rotate(-12deg)} 50%{transform:translate3d(45px,55vh,0) rotate(12deg)} 100%{transform:translate3d(-20px,115vh,0) rotate(-8deg)} }
 @media(prefers-reduced-motion:reduce) {
- .scheduled-horror-alert.is-visible,.horror-message,.horror-bats span { animation:none !important; }
+ .scheduled-horror-alert.is-visible,.horror-message { animation:none !important; }
  .scheduled-horror-alert.is-visible { opacity:1; visibility:visible; }
 }
 
@@ -763,7 +755,6 @@ body {
 }
 
 /* User-requested static branding: remove every bat animation and keep GHIEL motionless. */
-.horror-bats { display:none !important; }
 .brand-intro, .brand-intro-bats, .brand-photo-bat, .horror-bats { display:none !important; animation:none !important; opacity:0 !important; visibility:hidden !important; }
 .brand-logo,
 .brand-text,
