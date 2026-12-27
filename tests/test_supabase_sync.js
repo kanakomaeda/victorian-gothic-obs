@@ -214,7 +214,7 @@ assert.match(appJs, /loadVideoById/);
 assert.match(appJs, /youtubePlayer\.seekTo\(0, true\)/);
 assert.match(appJs, /stopYoutubePlayer\(\)/);
 assert.match(broadcastHtml, /id="mediaPlayerYouTubeFrame"/);
-assert.match(broadcastHtml, /app\.js\?v=20261213-rotating-message-display-v8/);
+assert.match(broadcastHtml, /app\.js\?v=20261227-scheduled-countdown-v1/);
 
 
 assert.match(panelHtml, /id="ytAutoResponseEnabled"/);
