@@ -121,7 +121,10 @@ assert.ok(effectCss.includes('radial-gradient'), 'Moonlight CSS fallback should 
 
 assert.ok(!broadcastHtml.includes('brand-intro-bats'));
 assert.ok(!broadcastHtml.includes('horror-bats'));
-assert.ok(appJs.includes('GHIEL brand is intentionally static'));
+assert.ok(!appJs.includes('settings.brand'));
+assert.ok(!appJs.includes('gameLabel'));
+assert.ok(!broadcastHtml.includes('class="brand"'));
+assert.ok(!broadcastHtml.includes('class="game-window-label"'));
 assert.ok(!appJs.includes("overlayRoot.classList.add('brand-intro-running')"));
 assert.ok(!appJs.includes("overlayRoot.classList.add('brand-loop-running')"));
 assert.ok(!appJs.includes("overlayRoot.classList.add('brand-reveal')"));
@@ -133,11 +136,10 @@ assert.ok(!effectCss.includes('data-effect=\"mist\"'), 'The retired fog preset m
 assert.ok(!effectCss.includes('brand-loop-running .brand-intro-smoke i { animation:'));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
 
-assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
-assert.ok(broadcastHtml.includes('assets/images/ghiel-logo.png'));
+assert.ok(!broadcastHtml.includes('assets/images/ghiel-logo.png'));
+assert.ok(!appJs.includes('isGhielLogo'));
 assert.ok(appJs.includes("window.history.replaceState(null,'',target.toString())"));
 assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
-assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
 
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));

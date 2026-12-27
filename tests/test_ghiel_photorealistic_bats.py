@@ -11,15 +11,19 @@ class StaticBrandTests(unittest.TestCase):
         self.assertNotIn("brand-intro-bats", html)
         self.assertNotIn("horror-bats", html)
 
-    def test_ghiel_brand_is_static(self):
+    def test_top_brand_and_center_label_are_permanently_removed(self):
+        html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn("GHIEL brand is intentionally static", app)
-        self.assertIn("overlayRoot.classList.remove('brand-intro-running', 'brand-loop-running', 'brand-reveal')", app)
-        self.assertIn(".brand-logo", css)
-        self.assertIn("animation:none !important", css)
-        self.assertIn("transform:none !important", css)
-        self.assertNotIn("animation:ghiel-brand-loop", css)
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        panel_js = (ROOT / "control-panel.js").read_text(encoding="utf-8")
+        self.assertNotIn('class="brand"', html)
+        self.assertNotIn('class="game-window-label"', html)
+        self.assertNotIn('id="brand"', panel)
+        self.assertNotIn('id="gameLabel"', panel)
+        self.assertNotIn("settings.brand", app)
+        self.assertNotIn("gameLabel", app)
+        self.assertNotIn("'brand'", panel_js)
+        self.assertNotIn("'gameLabel'", panel_js)
 
     def test_no_bat_flight_or_ghiel_intro_animation_is_active(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")

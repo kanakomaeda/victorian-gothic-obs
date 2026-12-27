@@ -288,22 +288,6 @@
         el.textContent = text;
         el.hidden = !text;
       };
-      const brand = String(settings.brand || '').trim().slice(0, 32);
-      const brandContainer = document.querySelector('.brand');
-      const brandText = document.querySelector('.brand-text');
-      const brandLogo = document.querySelector('.brand-logo');
-      const isGhielLogo = brand.toUpperCase() === 'GHIEL';
-      if (brandContainer) brandContainer.hidden = !brand;
-      if (brandText) {
-        brandText.textContent = brand;
-        brandText.hidden = !brand || isGhielLogo;
-      }
-      if (brandLogo) brandLogo.hidden = !isGhielLogo;
-      if (brand !== lastRealtimeBrand) {
-        lastRealtimeBrand = brand;
-        playBrandIntro(root, Boolean(brand), isGhielLogo);
-      }
-      setText('.game-window-label', settings.gameLabel, 40);
       setText('.ticker-title', settings.tickerLabel || 'THE GOTHIC GAZETTE', 32);
       setText('.camera-label', settings.cameraLabel || 'LIVE FROM SAPPHIRE 1', 48);
       const scene = 'broadcast';
@@ -366,7 +350,7 @@
       const target = new URL(window.location.href);
       target.pathname = new URL('broadcast.html', target).pathname;
       const values = {
-        scene, brand, gameLabel:settings.gameLabel || '', tickerLabel:settings.tickerLabel || 'THE GOTHIC GAZETTE',
+        scene, tickerLabel:settings.tickerLabel || 'THE GOTHIC GAZETTE',
         ticker:settings.ticker === false ? 'off' : (String(settings.tickerMessage || '').trim().slice(0,1000) || null),
         tickerPixelsPerSecond:settings.tickerPixelsPerSecond ?? 60,
         cameraLabel:settings.cameraLabel || 'LIVE FROM SAPPHIRE 1',
@@ -386,7 +370,6 @@
       });
       if (target.toString() !== window.location.href) window.history.replaceState(null,'',target.toString());
     };
-    let lastRealtimeBrand = new URLSearchParams(window.location.search).get('brand') || '';
     syncClient.from('overlay_settings')
       .select('settings, updated_at')
       .eq('id', 'main')
@@ -509,29 +492,7 @@
       element.hidden = !label;
     }
   };
-  const brandParam = params.get('brand');
-  const brandValue = (brandParam || '').trim().slice(0,32);
-  const brandContainer = document.querySelector('.brand');
-  const brandText = document.querySelector('.brand-text');
-  const brandLogo = document.querySelector('.brand-logo');
-  const useGhielLogo = brandValue.toUpperCase() === 'GHIEL';
-  if (brandParam !== null) {
-    if (brandContainer) brandContainer.hidden = !brandValue;
-    if (brandText) {
-      brandText.textContent = brandValue;
-      brandText.hidden = !brandValue || useGhielLogo;
-    }
-    if (brandLogo) brandLogo.hidden = !useGhielLogo;
-  }
-
-  // GHIEL brand is intentionally static: no intro, zoom, fade, or looping animation.
-  const playBrandIntro = (overlayRoot) => {
-    if (!overlayRoot) return;
-    overlayRoot.classList.remove('brand-intro-running', 'brand-loop-running', 'brand-reveal');
-  };
-  if (brandValue) playBrandIntro(root, true, useGhielLogo);
   setLabel('.ticker-title', 'tickerLabel', 32);
-  setLabel('.game-window-label', 'gameLabel', 40);
   const statusPanel = document.querySelector('.status-panel');
   if (params.get('status') === 'off') statusPanel.hidden = true;
 
