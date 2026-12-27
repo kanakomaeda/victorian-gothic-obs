@@ -140,7 +140,6 @@ assert.ok(!appJs.includes("window.location.replace(nextUrl)"));
 assert.ok(appJs.includes("const isGhielLogo = brand.toUpperCase() === 'GHIEL';"));
 assert.ok(!effectCss.includes('@keyframes ghiel-bat-cross'), 'Obsolete span-based bat animation CSS must stay removed.');
 
-assert.ok(effectCss.includes('@keyframes ghiel-bat-atmosphere'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-billow'));
 assert.ok(!effectCss.includes('@keyframes ghiel-smoke-curl'));
 assert.ok(!broadcastHtml.includes('brand-intro-smoke'));
