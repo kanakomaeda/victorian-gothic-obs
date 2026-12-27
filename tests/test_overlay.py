@@ -293,19 +293,18 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("left: 100%", css)
         self.assertIn("translateX(-50%)", css)
 
-    def test_ghiel_intro_uses_bats_without_smoke(self):
+    def test_ghiel_brand_and_bats_are_static_or_removed(self):
         html = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertNotIn('brand-bats-webgl', html)
-        self.assertNotIn('<svg viewBox="0 0 40 26">', html)
-        self.assertNotIn("initGhielBats", app)
-        self.assertNotIn("brand-bats-webgl", css)
-        self.assertIn("brand-intro-running .brand-intro-bats", css)
-        self.assertNotIn("brand-intro-smoke", css)
-        self.assertNotIn("brand-intro-smoke", html)
+        self.assertNotIn("ghiel-bats.js", html)
+        self.assertNotIn("brand-intro-bats", html)
+        self.assertNotIn("horror-bats", html)
+        self.assertIn("GHIEL brand is intentionally static", app)
+        self.assertIn("animation:none !important", css)
+        self.assertIn(".horror-bats { display:none !important;", css)
+        self.assertNotIn("animation:ghiel-brand-loop", css)
         self.assertNotIn("value=\"mist\"", (ROOT / "control-panel.html").read_text(encoding="utf-8"))
-        self.assertIn("20261205-ghiel-dead-code-cleanup-v1", html)
 
     def test_media_player_supports_uploaded_mp3_audio(self):
         panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
