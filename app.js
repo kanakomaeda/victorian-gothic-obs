@@ -674,6 +674,32 @@
         showNextScheduledEvent();
       }, duration * 1000);
     };
+    const countdownPanel = document.getElementById('scheduledCountdown');
+    const countdownTime = document.getElementById('scheduledCountdownTime');
+    const countdownAt = document.getElementById('scheduledCountdownAt');
+    const updateScheduledCountdown = () => {
+      if (!countdownPanel || !countdownTime || !countdownAt) return;
+      if (!scheduledEvents.length) {
+        countdownPanel.hidden = true;
+        return;
+      }
+      const now = new Date();
+      const nextEvents = scheduledEvents.map(event => {
+        const [hours,minutes] = event.time.split(':').map(Number);
+        const target = new Date(now.getFullYear(),now.getMonth(),now.getDate(),hours,minutes,0,0);
+        if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+        return { event, target };
+      }).sort((a,b) => a.target.getTime() - b.target.getTime());
+      const next = nextEvents[0];
+      const remaining = Math.max(0,Math.ceil((next.target.getTime() - now.getTime()) / 1000));
+      const hours = Math.floor(remaining / 3600);
+      const minutes = Math.floor((remaining % 3600) / 60);
+      const seconds = remaining % 60;
+      countdownTime.textContent = [hours,minutes,seconds]
+        .map(value => String(value).padStart(2,'0')).join(':');
+      countdownAt.textContent = 'AT ' + next.event.time;
+      countdownPanel.hidden = false;
+    };
     const checkScheduledEvents = () => {
       const now = new Date();
       const dateKey = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
@@ -689,11 +715,13 @@
         }
       });
       showNextScheduledEvent();
+      updateScheduledCountdown();
     };
     // Shared settings can arrive after OBS has already loaded. Update the live
     // scheduler immediately instead of relying on the URLSearchParams snapshot.
     window.victorianGothicSetScheduledEvents = value => {
       scheduledEvents = normalizeScheduledEvents(value);
+      triggeredToday.clear();
       checkScheduledEvents();
     };
     checkScheduledEvents();

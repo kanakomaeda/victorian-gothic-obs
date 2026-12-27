@@ -27,6 +27,35 @@ body { color: #e8e0e1; font-family: var(--serif); }
 .breaking-news { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); width: 1060px; height: 44px; display: flex; align-items: center; border: 1px solid var(--line); background: linear-gradient(90deg, rgba(38,8,17,.94), rgba(13,10,13,.92), rgba(38,8,17,.94)); box-shadow: 0 5px 20px #0008; }
 .news-label { height: 100%; display: flex; align-items: center; padding: 0 20px; background: linear-gradient(90deg, #65182a, #3b0d1a); border-right: 1px solid var(--line); font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
 .news-copy { padding: 0 20px; font-size: 13px; letter-spacing: 1.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Compact upper-middle countdown for the next Scheduled Event Message. */
+.scheduled-countdown {
+  position:absolute; z-index:7; top:130px; left:50%; transform:translateX(-50%);
+  width:360px; min-height:76px; padding:8px 18px 7px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  text-align:center; pointer-events:none; overflow:hidden;
+  border:1px solid rgba(190,163,174,.78);
+  background:linear-gradient(135deg,rgba(7,5,9,.94),rgba(43,8,22,.92) 50%,rgba(8,5,10,.95));
+  box-shadow:inset 0 0 0 3px rgba(6,4,8,.72),inset 0 0 20px rgba(131,23,55,.28),0 6px 20px rgba(0,0,0,.5);
+}
+.scheduled-countdown[hidden] { display:none !important; }
+.scheduled-countdown::before {
+  content:""; position:absolute; inset:4px; pointer-events:none;
+  border:1px solid rgba(177,138,157,.38);
+}
+.scheduled-countdown-heading {
+  color:#c6a7b4; font:700 9px/1.2 Georgia,"Times New Roman",serif;
+  letter-spacing:2.5px; text-shadow:0 0 9px rgba(186,51,94,.55);
+}
+.scheduled-countdown-heading span { color:#b58c67; padding:0 5px; }
+.scheduled-countdown-time {
+  color:#fff1f5; font:700 30px/1.05 Georgia,"Times New Roman",serif;
+  font-variant-numeric:tabular-nums; letter-spacing:3px;
+  text-shadow:0 2px 3px #000,0 0 12px rgba(193,37,84,.65);
+}
+.scheduled-countdown-at {
+  color:#c9b8bd; font:700 8px/1.2 Georgia,"Times New Roman",serif;
+  letter-spacing:2px; text-transform:uppercase;
+}
 .rotating-message-display {
   position:absolute; top:128px; right:68px; left:auto; z-index:6;
   width:420px; min-height:132px; padding:14px 20px 11px;

@@ -34,6 +34,7 @@ The Control Panel supports:
 - Kanako Crimson Moon banner: show/hide, Bottom Center/Bottom Left/Bottom Right position, width, and distance from the bottom; changes preview immediately and sync to the live OBS overlay.
 - Visual effect preset, intensity, opacity, and animation speed.
 - Separate Video and MP3 playlists with GitHub uploads for MP4/WebM/OGG video and MP3 audio (40 MB per file), plus direct video links. Playlist ordering and uploaded-file deletion are managed in the Control Panel; MP4 and MP3 audio play with sound in the OBS Browser Source. The Control Panel preview mutes media playback to avoid duplicate sound while OBS is playing. Media uploaded to the public GitHub media repository is publicly accessible.
+- Upper-middle Scheduled Event countdown: automatically counts down to the next event in the Scheduled Event Messages schedule, updates every second, and hides when no events are configured. It uses the computer local timezone and advances to the next day for daily recurring events.
 - Optional Japanese voice test routed through the existing Supabase sync to the selected OBS Browser Source, using built-in browser speech synthesis (no separate voice service). A Japanese voice must be exposed by the OBS browser runtime. This is a voice-path test only; automatic YouTube subscriber events are not connected.
 - Live preview, generated OBS URL, local browser backup, secure sign-in, and Supabase cloud sync.
 
@@ -76,7 +77,7 @@ The Control Panel generates the normal OBS URL. These parameters are available f
 - **flashes=off** — disable automatic image flashes.
 - **flashMinSeconds=120** and **flashMaxSeconds=300** — set the random flash interval (30–1800 seconds).
 - **flashEffects=fade,glitch** — choose image-flash effects: fade, flash, or glitch.
-- **scheduledEvents=URL_ENCODED_JSON_ARRAY** — configure up to 30 daily scheduled event messages. Each object uses **time** (24-hour local time), **message**, optional **duration** (5–120 seconds), and optional **sound** (false to mute). Each event begins three minutes before its configured time. The browser uses the computer's local timezone; audio may be blocked by browser autoplay policy.
+- **scheduledEvents=URL_ENCODED_JSON_ARRAY** — configure up to 30 daily scheduled event messages. Each object uses **time** (24-hour local time), **message**, optional **duration** (5–120 seconds), and optional **sound** (false to mute). Each event begins three minutes before its configured time. The upper-middle countdown tracks the next scheduled event and updates every second. The browser uses the computer's local timezone; audio may be blocked by browser autoplay policy.
 
 All user-provided text is inserted as text, not HTML. URL-encode spaces and special characters.
 
