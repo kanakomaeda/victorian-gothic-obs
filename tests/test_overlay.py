@@ -103,13 +103,14 @@ class OverlayFoundationTests(unittest.TestCase):
         overlay = (ROOT / "broadcast.html").read_text(encoding="utf-8")
         loader = (ROOT / "kanako-banner.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        for element_id in ("kanakoBannerEnabled", "kanakoBannerPosition", "kanakoBannerWidth", "kanakoBannerBottom"):
+        for element_id in ("kanakoBannerEnabled", "kanakoBannerPosition", "kanakoBannerWidth", "kanakoBannerHeight", "kanakoBannerBottom"):
             self.assertIn(f'id="{element_id}"', panel)
             self.assertIn("'" + element_id + "'", panel_js)
         self.assertIn("kanakoBannerEnabled:true", panel_js)
         self.assertIn("p.set('kanakoBanner', d.kanakoBannerEnabled ? '1' : '0')", panel_js)
         self.assertIn("p.set('kanakoBannerPosition'", panel_js)
         self.assertIn("p.set('kanakoBannerWidth'", panel_js)
+        self.assertIn("p.set('kanakoBannerHeight'", panel_js)
         self.assertIn("p.set('kanakoBannerBottom'", panel_js)
         self.assertIn('id="kanakoBanner"', overlay)
         self.assertIn("params.get('kanakoBanner') !== '0'", loader)
@@ -424,7 +425,9 @@ class OverlayFoundationTests(unittest.TestCase):
         self.assertIn("data:image/webp;base64,", loader)
         self.assertIn("bottom: var(--kanako-banner-bottom, 118px)", css)
         self.assertIn('.kanako-banner[data-position="bottom-center"] { left: 50%', css)
-        self.assertIn("width: var(--kanako-banner-width, 540px)", css)
+        self.assertIn("width: min(var(--kanako-banner-width, 540px), calc(100vw - 80px))", css)
+        self.assertIn("height: var(--kanako-banner-height, 220px)", css)
+        self.assertIn("max-height: none", css)
         self.assertIn("pointer-events: none", css)
 
     def test_stylesheet_braces_are_balanced_and_remote_fonts_are_not_imported(self):
