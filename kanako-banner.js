@@ -47,8 +47,10 @@
     const positions = new Set(['bottom-center', 'bottom-left', 'bottom-right']);
     banner.dataset.position = positions.has(settings.position) ? settings.position : 'bottom-center';
     const width = Number(settings.width);
+    const height = Number(settings.height);
     const bottom = Number(settings.bottom);
-    banner.style.setProperty('--kanako-banner-width', Math.max(280, Math.min(900, Number.isFinite(width) && width ? width : 540)) + 'px');
+    banner.style.setProperty('--kanako-banner-width', Math.max(280, Math.min(1600, Number.isFinite(width) && width ? width : 540)) + 'px');
+    banner.style.setProperty('--kanako-banner-height', Math.max(80, Math.min(700, Number.isFinite(height) && height ? height : 220)) + 'px');
     banner.style.setProperty('--kanako-banner-bottom', Math.max(0, Math.min(300, Number.isFinite(bottom) ? bottom : 118)) + 'px');
     banner.hidden = true;
 
@@ -82,6 +84,7 @@
     enabled: params.get('kanakoBanner') !== '0',
     position: params.get('kanakoBannerPosition') || 'bottom-center',
     width: Number(params.get('kanakoBannerWidth') || 540),
+    height: Number(params.get('kanakoBannerHeight') || 220),
     bottom: Number(params.get('kanakoBannerBottom') || 118),
     imageUrl: params.get('kanakoBannerImage') || ''
   });
