@@ -720,11 +720,11 @@ body {
   z-index: 3;
   bottom: var(--kanako-banner-bottom, 118px);
   display: block;
-  width: var(--kanako-banner-width, 540px);
-  max-width: min(900px, calc(100vw - 80px));
-  max-height: min(300px, 35vh);
-  height: auto;
-  object-fit: contain;
+  width: min(var(--kanako-banner-width, 540px), calc(100vw - 80px));
+  max-width: none;
+  height: var(--kanako-banner-height, 220px);
+  max-height: none;
+  object-fit: fill;
   pointer-events: none;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .72));
 }
