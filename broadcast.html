@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d10">
+  <title>Victorian Gothic — Broadcast Studio</title>
+  <link rel="stylesheet" href="./styles.css?v=20261227-event-timer-readable-v2">
+</head>
+<body>
+  <main id="overlay" class="overlay" data-scene="broadcast">
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="effect-layer" id="effectLayer" data-effect="none" aria-hidden="true"></div>
+    <header class="top-ornament">
+      <span class="ornament-line"></span>
+      <span class="crest">✦</span>
+      <section class="scheduled-countdown panel" id="scheduledCountdown" aria-live="off" hidden>
+        <div class="scheduled-countdown-heading"><span>✦</span> NEXT SCHEDULED EVENT <span>✦</span></div>
+        <time class="scheduled-countdown-time" id="scheduledCountdownTime" aria-label="Time until next scheduled event">00:00:00</time>
+        <div class="scheduled-countdown-at" id="scheduledCountdownAt"></div>
+      </section>
+      <span class="crest">✦</span>
+      <span class="ornament-line"></span>
+    </header>
+
+    <aside class="rotating-message-display" id="rotatingMessageDisplay" aria-live="polite" aria-atomic="true" hidden>
+      <div class="rotating-message-kicker"><span>✦</span> A MESSAGE FROM THE NIGHT <span>✦</span></div>
+      <div class="rotating-message-copy" id="rotatingMessageText"></div>
+      <div class="rotating-message-footer">VAMPIRIC TRANSMISSION</div>
+    </aside>
+
+    <section class="breaking-news" id="breakingNews" aria-live="polite">
+      <span class="news-label">BREAKING NEWS</span>
+      <span class="news-copy" id="breakingCopy">THE NIGHT IS YOUNG — WELCOME TO THE BROADCAST</span>
+    </section>
+
+
+    <section class="stream-alert" id="streamAlert" role="status" aria-live="polite">
+      <span class="stream-alert-label">LIVE ALERT</span>
+      <span class="stream-alert-copy" id="streamAlertCopy"></span>
+    </section>
+
+    <section class="scheduled-horror-alert" id="scheduledHorrorAlert" role="alert" aria-live="assertive" hidden>
+      <div class="horror-kicker">A MESSAGE FROM THE SHADOWS</div>
+      <div class="horror-message" id="scheduledHorrorCopy"></div>
+      <div class="horror-warning">THE HOUR IS NEAR</div>
+    </section>
+
+    <section class="stage" aria-label="Streaming scene">
+      <section class="game-window panel" id="gameWindow">
+        <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+      </section>
+
+      <aside class="camera-column">
+        <section class="camera-frame panel" id="cameraFrame">
+          <div class="camera-inner"><span class="camera-label">LIVE FROM SAPPHIRE 1</span></div>
+        </section>
+        <section class="media-player panel" id="mediaPlayerPanel" hidden aria-label="Media player">
+          <video id="mediaPlayerVideo" muted playsinline controls preload="metadata"></video>
+          <div class="media-player-youtube-frame" id="mediaPlayerYouTubeFrame" hidden><div id="mediaPlayerYouTube"></div></div>
+          <audio id="mediaPlayerAudio" controls preload="metadata" hidden></audio>
+          <div class="media-player-navigation" aria-label="Media playlist controls">
+            <button id="mediaPlayerPrevious" type="button" class="media-player-nav-button" aria-label="Previous media" disabled>◀ Previous</button>
+            <button id="mediaPlayerNext" type="button" class="media-player-nav-button" aria-label="Next media" disabled>Next ▶</button>
+          </div>
+          <div class="media-player-caption" id="mediaPlayerCaption">MEDIA PLAYER</div>
+        </section>
+        <section class="status-panel panel">
+          <span class="status-dot"></span><span>ON AIR</span>
+          <span class="status-divider">✦</span><time id="clock" aria-label="Elapsed livestream time">00:00:00</time>
+        </section>
+      </aside>
+    </section>
+
+    <section class="ticker panel" id="ticker">
+      <span class="ticker-title">THE GOTHIC GAZETTE</span>
+      <div class="ticker-window"><div class="ticker-track" id="tickerTrack">GAMING • TECHNOLOGY • LIVE UPDATES • THE GOTHIC GAZETTE</div></div>
+    </section>
+
+    <img id="kanakoBanner" class="kanako-banner" alt="Kanako Crimson Moon Gothic Vampire banner" hidden>
+    <footer class="bottom-ornament"><span>✦</span><span>VAMPIR</span><span>✦</span></footer>
+    <div class="flash-layer" id="flashLayer" aria-hidden="true"><img id="flashImage" alt=""></div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="./app.js?v=20261227-event-name-in-timer-v1"></script>
+  <script src="./kanako-banner.js?v=20261220-kanako-banner-v1"></script>
+  <script src="./news.js?v=20261206-gazette-full-width-v1"></script>
+  <script src="./update-check.js?v=20261213-youtube-url-support-v1"></script>
+</body>
+</html>

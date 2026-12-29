@@ -1,0 +1,30 @@
+name: Overlay source checks
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Validate overlay structure and assets
+        run: python -m unittest discover -s tests -v
+      - name: Check JavaScript syntax
+        run: node --check app.js && node --check kanako-banner.js && node --check update-check.js && node --check news.js && node --check control-panel.js && node --check youtube-auto-response.js && node --check tests/test_app_runtime.js && node --check tests/test_news_runtime.js && node --check tests/test_supabase_sync.js && node --check tests/test_update_check_runtime.js
+      - name: Run overlay app runtime smoke tests
+        run: node tests/test_app_runtime.js && node tests/test_news_runtime.js && node tests/test_supabase_sync.js && node tests/test_update_check_runtime.js
