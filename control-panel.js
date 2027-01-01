@@ -5,7 +5,7 @@ const OWNER_EMAIL = 'kanak0.ma3da@gmail.com';
 const SUPABASE_URL = 'https://sszhcggkfiofktjpncyy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YaYdu9q4ug1f4THOqzpKlA_G7H9KkQt';
 const CONTROL_PANEL_URL = window.location.origin + window.location.pathname;
-const ids = ['tickerLabel','tickerMessage','tickerPixelsPerSecond','message1','message2','message3','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','kanakoBannerEnabled','kanakoBannerPosition','kanakoBannerWidth','kanakoBannerHeight','kanakoBannerBottom'];
+const ids = ['tickerLabel','tickerMessage','tickerPixelsPerSecond','message1','message2','message3','cameraLabel','camera','ticker','status','cameraWidth','cameraHeight','effect','effectIntensity','effectOpacity','effectSpeed','kanakoBannerEnabled','kanakoBannerPosition','kanakoBannerWidth','kanakoBannerHeight','kanakoBannerBottom','vsBattleEnabled','vsBattleLeftText','vsBattleRightText','vsBattleDuration'];
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024;
 const MAX_KANAKO_BANNER_BYTES = 10 * 1024 * 1024;
 const GITHUB_OWNER = 'kanakomaeda';
@@ -19,7 +19,7 @@ let audioPlaylist = [];
 let activeMediaType = 'video';
 let scheduledEvents = [];
 let editingScheduledIndex = -1;
-const defaults = {scheduledEvents:[],scene:'broadcast',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,kanakoBannerEnabled:true,kanakoBannerImageUrl:'',kanakoBannerPosition:'bottom-center',kanakoBannerWidth:540,kanakoBannerHeight:220,kanakoBannerBottom:118};
+const defaults = {scheduledEvents:[],scene:'broadcast',tickerLabel:'THE GOTHIC GAZETTE',tickerMessage:'',tickerPixelsPerSecond:60,message1:'',message2:'',message3:'',cameraLabel:'LIVE FROM SAPPHIRE 1',camera:true,ticker:true,status:true,cameraWidth:330,cameraHeight:270,effect:'none',effectIntensity:65,effectOpacity:70,effectSpeed:100,kanakoBannerEnabled:true,kanakoBannerImageUrl:'',kanakoBannerPosition:'bottom-center',kanakoBannerWidth:540,kanakoBannerHeight:220,kanakoBannerBottom:118,vsBattleEnabled:false,vsBattleLeftText:'HOALOHA',vsBattleRightText:'シバクヅ',vsBattleDuration:10,vsBattleUntil:0};
 let client = null;
 let activeUser = null;
 let kanakoBannerImageUrl = '';
@@ -41,6 +41,7 @@ function read() {
   data.activeMediaType = activeMediaType;
   data.scheduledEvents = scheduledEvents.slice();
   data.kanakoBannerImageUrl = kanakoBannerImageUrl;
+  data.vsBattleUntil = Number(window.vsBattleUntil || 0);
   return data;
 }
 function apply(data) {
@@ -59,6 +60,8 @@ function apply(data) {
   }
   activeMediaType = data.activeMediaType === 'audio' ? 'audio' : 'video';
   kanakoBannerImageUrl = typeof data.kanakoBannerImageUrl === 'string' ? data.kanakoBannerImageUrl : '';
+  window.vsBattleUntil = Number(data.vsBattleUntil || 0);
+  updateVsBattleStatus();
   renderKanakoBannerImagePreview();
   if (Array.isArray(data.scheduledEvents)) scheduledEvents = data.scheduledEvents.filter(item => item && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(item.time || '')) && typeof item.message === 'string' && item.message.trim()).slice(0,30).map(({ repeatInterval, ...item }) => item);
   renderMediaPlaylist();
@@ -87,6 +90,11 @@ function paramsFor(d) {
   if (!d.camera) p.set('camera', 'off');
   if (!d.ticker) p.set('ticker', 'off');
   if (Array.isArray(d.scheduledEvents) && d.scheduledEvents.length) p.set('scheduledEvents', JSON.stringify(d.scheduledEvents));
+  p.set('vsBattleEnabled', d.vsBattleEnabled ? '1' : '0');
+  p.set('vsBattleLeftText', String(d.vsBattleLeftText || '').slice(0,32));
+  p.set('vsBattleRightText', String(d.vsBattleRightText || '').slice(0,32));
+  p.set('vsBattleDuration', Math.max(3,Math.min(120,Number(d.vsBattleDuration)||10)));
+  p.set('vsBattleUntil', Number(d.vsBattleUntil || 0));
   p.set('effect', d.effect);
   p.set('effectIntensity', d.effectIntensity);
   p.set('effectOpacity', d.effectOpacity);
@@ -681,6 +689,31 @@ function addScheduledEvent() {
   save();
   setSaveStatus('Scheduled message saved. OBS will display it once daily, 3 minutes before the set time.');
 }
+function updateVsBattleStatus(message) {
+  const status = $('vsBattleStatus');
+  if (status) status.textContent = message || (read().vsBattleEnabled ? 'Enabled. Press Show Now when you want the announcement to appear.' : 'VS announcement is OFF.');
+}
+function showVsBattleNow() {
+  const data = read();
+  if (!data.vsBattleEnabled) {
+    setSaveStatus('Turn on Enable VS Battle Announcement first.');
+    updateVsBattleStatus('Turn ON the feature before showing it.');
+    return;
+  }
+  const duration = Math.max(3, Math.min(120, Number(data.vsBattleDuration) || 10));
+  window.vsBattleUntil = Date.now() + duration * 1000;
+  saveLocal();
+  update();
+  if (activeUser) saveCloudNow();
+  updateVsBattleStatus('Showing now for ' + duration + ' seconds.');
+}
+function hideVsBattleNow() {
+  window.vsBattleUntil = 0;
+  saveLocal();
+  update();
+  if (activeUser) saveCloudNow();
+  updateVsBattleStatus('Hidden.');
+}
 function restore() {
   try {
     const data = JSON.parse(localStorage.getItem('victorianGothicControlPanel') || 'null');
@@ -691,9 +724,12 @@ function restore() {
 }
 ids.forEach(id => $(id).addEventListener('input', () => {
   update();
+  if (id === 'vsBattleEnabled') { if (!$(id).checked) hideVsBattleNow(); else updateVsBattleStatus(); }
   if (activeUser) scheduleCloudSave();
 }));
 $('addScheduledEvent').addEventListener('click', addScheduledEvent);
+$('vsBattleShowNow').addEventListener('click', showVsBattleNow);
+$('vsBattleHideNow').addEventListener('click', hideVsBattleNow);
 $('uploadKanakoBanner').addEventListener('click', () => $('kanakoBannerFile').click());
 $('kanakoBannerFile').addEventListener('change', event => prepareKanakoBannerFile(event.target.files && event.target.files[0]));
 $('saveKanakoBanner').addEventListener('click', uploadKanakoBanner);
