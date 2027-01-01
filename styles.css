@@ -778,7 +778,7 @@ body {
 /* VS Battle Announcement — original fantasy duel artwork, manually triggered. */
 .vs-battle-announcement {
   position:absolute; inset:0; z-index:30; display:grid;
-  grid-template-columns:1fr 190px 1fr; align-items:end;
+  grid-template-columns:1fr 1fr; align-items:end;
   padding:0 11% 11.2%; gap:0;
   background-image:url('./assets/images/vs-battle-background.webp');
   background-position:center; background-size:100% 100%; background-repeat:no-repeat;
@@ -791,11 +791,6 @@ body {
   font:700 30px/1.1 Georgia,'Times New Roman',serif; letter-spacing:2px;
   text-shadow:0 2px 3px #160307,0 0 12px rgba(0,0,0,.95);
   overflow-wrap:anywhere; overflow:hidden;
-}
-.vs-battle-center {
-  display:flex; align-items:center; justify-content:center; height:150px;
-  color:#f8e9e8; font:900 104px/.9 Georgia,'Times New Roman',serif;
-  font-style:italic; text-shadow:0 4px 4px #23050a,0 0 18px #b62b42;
 }
 .vs-battle-enter { animation:vs-battle-reveal .48s ease-out both; }
 @keyframes vs-battle-reveal { from { opacity:0; transform:scale(1.025); } to { opacity:1; transform:scale(1); } }
