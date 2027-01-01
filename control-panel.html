@@ -66,6 +66,14 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <h3>MP3 Playlist</h3>
 <div class="actions"><button id="playAudioPlaylist" type="button">Play MP3 Playlist in OBS</button></div>
 <div id="audioPlaylist" class="media-playlist" aria-live="polite"><p class="hint">No MP3 files added yet.</p></div>
+<h3>VS Battle Announcement</h3>
+<p class="hint">Use the original fantasy-versus artwork. The overlay stays hidden until you enable it and press Show Now.</p>
+<div class="check"><input type="checkbox" id="vsBattleEnabled"><label for="vsBattleEnabled">Enable VS Battle Announcement</label></div>
+<label for="vsBattleLeftText">Left nameplate text</label><input id="vsBattleLeftText" maxlength="32" value="HOALOHA" placeholder="Enter left-side name">
+<label for="vsBattleRightText">Right nameplate text</label><input id="vsBattleRightText" maxlength="32" value="シバクヅ" placeholder="Enter right-side name">
+<label for="vsBattleDuration">Display duration (seconds)</label><input id="vsBattleDuration" type="number" min="3" max="120" value="10">
+<div class="actions"><button id="vsBattleShowNow" type="button">Show Now</button><button id="vsBattleHideNow" type="button" class="secondary">Hide Now</button></div>
+<p id="vsBattleStatus" class="hint" role="status" aria-live="polite">VS announcement is OFF.</p>
 <h3>Scheduled Event Messages</h3>
 <p class="hint">Add up to 30 daily announcements. Each appears 3 minutes before its scheduled time, using your computer's local time. Each message appears once daily, 3 minutes before its scheduled time.</p>
 <div class="grid2"><div><label for="scheduledTime">Event time</label><input id="scheduledTime" type="time"></div><div><label for="scheduledDuration">Display duration (seconds)</label><input id="scheduledDuration" type="number" min="5" max="120" value="30"></div></div>
@@ -97,6 +105,6 @@ button{border:1px solid #8b3a55;background:linear-gradient(120deg,#69243d,#32121
 <section class="preview"><h2>Live Preview</h2><p class="hint">This preview uses the current settings. </p><div class="preview-viewport" id="previewViewport"><iframe id="previewFrame" title="Overlay live preview" allow="autoplay"></iframe></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./control-panel.js?v=20261228-kanako-banner-dimensions-v2"></script>
+<script src="./control-panel.js?v=20270101-vs-battle-announcement-v1"></script>
 </body>
 </html>
