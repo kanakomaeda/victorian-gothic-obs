@@ -270,6 +270,9 @@
       if (typeof window.victorianGothicSetScheduledEvents === 'function') {
         window.victorianGothicSetScheduledEvents(settings.scheduledEvents);
       }
+      if (typeof window.victorianGothicSetVsBattleSettings === 'function') {
+        window.victorianGothicSetVsBattleSettings(settings);
+      }
       if (typeof window.victorianGothicSetKanakoBannerSettings === 'function') {
         window.victorianGothicSetKanakoBannerSettings({
           enabled: settings.kanakoBannerEnabled !== false,
@@ -404,6 +407,35 @@
   const root = document.getElementById('overlay');
   const scene = 'broadcast';
   root.dataset.scene = 'broadcast';
+
+  // VS Battle Announcement: hidden by default and controlled through Supabase Realtime.
+  const vsBattleRoot = document.getElementById('vsBattleAnnouncement');
+  const vsBattleLeft = document.getElementById('vsBattleLeftText');
+  const vsBattleRight = document.getElementById('vsBattleRightText');
+  let vsBattleHideTimer = 0;
+  const setVsBattleSettings = settings => {
+    if (!vsBattleRoot || !settings) return;
+    const enabled = settings.vsBattleEnabled === true;
+    const until = Number(settings.vsBattleUntil || 0);
+    if (vsBattleLeft) vsBattleLeft.textContent = String(settings.vsBattleLeftText || '').trim().slice(0,32);
+    if (vsBattleRight) vsBattleRight.textContent = String(settings.vsBattleRightText || '').trim().slice(0,32);
+    if (vsBattleHideTimer) window.clearTimeout(vsBattleHideTimer);
+    const visible = enabled && until > Date.now();
+    vsBattleRoot.hidden = !visible;
+    if (visible) {
+      vsBattleRoot.classList.remove('vs-battle-enter');
+      void vsBattleRoot.offsetWidth;
+      vsBattleRoot.classList.add('vs-battle-enter');
+      vsBattleHideTimer = window.setTimeout(() => { vsBattleRoot.hidden = true; }, Math.max(0, until - Date.now()));
+    }
+  };
+  window.victorianGothicSetVsBattleSettings = setVsBattleSettings;
+  setVsBattleSettings({
+    vsBattleEnabled: params.get('vsBattleEnabled') === '1',
+    vsBattleLeftText: params.get('vsBattleLeftText') || 'HOALOHA',
+    vsBattleRightText: params.get('vsBattleRightText') || 'シバクヅ',
+    vsBattleUntil: Number(params.get('vsBattleUntil') || 0)
+  });
 
   // Three editable Control Panel messages rotate in the animated upper-right frame.
   const rotatingMessageDisplay = document.getElementById('rotatingMessageDisplay');
