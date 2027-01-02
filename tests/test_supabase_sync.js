@@ -210,20 +210,12 @@ assert.match(broadcastHtml, /id="mediaPlayerYouTubeFrame"/);
 assert.match(broadcastHtml, /app\.js\?v=20270101-vs-battle-announcement-v1/);
 
 
-assert.match(panelHtml, /id="ytAutoResponseEnabled"/);
-assert.match(panelHtml, /id="ytGoogleClientId"/);
-assert.match(panelHtml, /id="ytAutoResponseText"/);
-assert.match(panelHtml, /value="\(hmmm😖\)"/);
-assert.match(panelHtml, /youtube-auto-response\.js\?v=20261216-ai-personal-info-v1/);
-const youtubeResponder = read('youtube-auto-response.js');
-assert.match(youtubeResponder, /youtube\.force-ssl/);
-assert.match(youtubeResponder, /liveBroadcasts\?part=snippet%2Cstatus&mine=true&maxResults=50/);
-assert.match(youtubeResponder, /liveChat\/messages\?part=snippet%2CauthorDetails%2Cid/);
-assert.match(youtubeResponder, /youtube-auto-response-classify/);
-assert.match(youtubeResponder, /liveChat\/messages\?part=snippet/);
-assert.match(youtubeResponder, /author\.channelId/);
-assert.match(youtubeResponder, /localStorage/);
-assert.ok(!youtubeResponder.includes('OPENAI_API_KEY'), 'OpenAI API key must never appear in browser code.');
+assert.ok(!panelHtml.includes('ytAutoResponseEnabled'));
+assert.ok(!panelHtml.includes('ytGoogleClientId'));
+assert.ok(!panelHtml.includes('YouTube AI Auto Response'));
+assert.ok(!appJs.includes('youtube-auto-response.js'));
+assert.ok(!broadcastHtml.includes('youtube-auto-response.js'));
+
 
 assert.ok(panelHtml.includes('id="vsBattleEnabled"'));
 assert.ok(panelHtml.includes('id="vsBattleLeftText"'));
