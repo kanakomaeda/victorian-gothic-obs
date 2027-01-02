@@ -42,7 +42,7 @@ const effectCss = read('styles.css');
 for (const preset of ['embers','blood-rain','moonlight','arcane-runes','lightning','glitch','snow','cinematic']) {
   assert.ok(effectCss.includes('data-effect="' + preset + '"'), 'Missing visual treatment for ' + preset);
 }
-assert.ok(broadcastHtml.includes('styles.css?v=20261227-event-timer-readable-v2'));
+assert.ok(broadcastHtml.includes('styles.css?v=20270101-vs-battle-announcement-v1'));
 assert.ok(panelHtml.includes('id="kanakoBannerEnabled"'));
 assert.ok(panelHtml.includes('id="kanakoBannerPosition"'));
 assert.ok(panelHtml.includes('id="kanakoBannerWidth"'));
@@ -52,10 +52,10 @@ assert.ok(panelJs.includes("p.set('kanakoBannerPosition'"));
 assert.ok(appJs.includes('window.victorianGothicSetKanakoBannerSettings({'));
 assert.ok(appJs.includes("kanakoBanner:settings.kanakoBannerEnabled === false ? '0' : '1'"));
 
-assert.ok(broadcastHtml.includes('styles.css?v=20261227-event-timer-readable-v2'));
-assert.ok(broadcastHtml.includes('app.js?v=20261227-event-name-in-timer-v1'));
+assert.ok(broadcastHtml.includes('styles.css?v=20270101-vs-battle-announcement-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20270101-vs-battle-announcement-v1'));
 assert.ok(broadcastHtml.includes('id="mediaPlayerAudio"'), 'Broadcast overlay includes the MP3 audio player.');
-assert.ok(broadcastHtml.includes('app.js?v=20261227-event-name-in-timer-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20270101-vs-battle-announcement-v1'));
 
 
 
@@ -71,8 +71,8 @@ assert.match(appJs, /new THREE\.PerspectiveCamera/);
 assert.match(appJs, /ShaderMaterial/);
 assert.match(appJs, /threejs-webgl/);
 assert.match(appJs, /moonCanvas\.getContext\('2d'\)/, 'The 2D canvas is used only to generate the lunar surface texture; scene rendering remains WebGL.');
-assert.ok(broadcastHtml.includes('app.js?v=20261227-event-name-in-timer-v1'));
-assert.ok(broadcastHtml.includes('app.js?v=20261227-event-name-in-timer-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20270101-vs-battle-announcement-v1'));
+assert.ok(broadcastHtml.includes('app.js?v=20270101-vs-battle-announcement-v1'));
 assert.ok(effectCss.includes('.webgl-effect-canvas'));
 assert.ok(effectCss.includes('.effect-layer.depth-engine::before,\n.effect-layer.depth-engine::after { content: ""; display: block; }'),
   'The original CSS preset effects must remain visible beneath the WebGL canvas.');
@@ -224,3 +224,12 @@ assert.match(youtubeResponder, /liveChat\/messages\?part=snippet/);
 assert.match(youtubeResponder, /author\.channelId/);
 assert.match(youtubeResponder, /localStorage/);
 assert.ok(!youtubeResponder.includes('OPENAI_API_KEY'), 'OpenAI API key must never appear in browser code.');
+
+assert.ok(panelHtml.includes('id="vsBattleEnabled"'));
+assert.ok(panelHtml.includes('id="vsBattleLeftText"'));
+assert.ok(panelHtml.includes('id="vsBattleRightText"'));
+assert.ok(panelHtml.includes('id="vsBattleShowNow"'));
+assert.ok(panelHtml.includes('id="vsBattleHideNow"'));
+assert.ok(panelJs.includes('vsBattleEnabled:false'));
+assert.ok(panelJs.includes("p.set('vsBattleUntil'"));
+assert.ok(appJs.includes('victorianGothicSetVsBattleSettings'));
