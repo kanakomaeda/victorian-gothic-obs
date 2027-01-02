@@ -59,7 +59,7 @@ class MockElement {
 
 function createEnvironment(search = '', reducedMotion = false, deferImageLoad = false) {
   const ids = [
-    'overlay', 'streamAlert', 'streamAlertCopy',
+    'overlay', 'vsBattleAnnouncement', 'vsBattleLeftText', 'vsBattleRightText', 'streamAlert', 'streamAlertCopy',
     'clock', 'breakingNews', 'breakingCopy', 'ticker', 'tickerTrack',
     'flashLayer', 'flashImage',
     'scheduledHorrorAlert', 'scheduledHorrorCopy', 'scheduledCountdown', 'scheduledCountdownTime', 'scheduledCountdownAt', 'rotatingMessageDisplay', 'rotatingMessageText',
