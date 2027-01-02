@@ -385,10 +385,29 @@ class OverlayFoundationTests(unittest.TestCase):
             self.assertNotIn("combinedChat", source)
             self.assertNotIn("YouTube Live Chat", source)
         panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
-        self.assertIn("YouTube AI Auto Response", panel)
+        self.assertNotIn("YouTube AI Auto Response", panel)
+        self.assertIn('id="vsBattleEnabled"', panel)
+        self.assertIn('id="vsBattleShowNow"', panel)
+        self.assertIn('id="vsBattleHideNow"', panel)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         for selector in (".chat-panel", ".chat-embed", ".social-column", ".platform-mark"):
             self.assertNotIn(selector, css)
+
+    def test_vs_battle_announcement_has_original_art_asset_and_manual_controls(self):
+        panel = (ROOT / "control-panel.html").read_text(encoding="utf-8")
+        overlay = (ROOT / "broadcast.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn('id="vsBattleEnabled"', panel)
+        self.assertIn('id="vsBattleLeftText"', panel)
+        self.assertIn('id="vsBattleRightText"', panel)
+        self.assertIn('id="vsBattleShowNow"', panel)
+        self.assertIn('id="vsBattleHideNow"', panel)
+        self.assertIn('id="vsBattleAnnouncement"', overlay)
+        self.assertIn("victorianGothicSetVsBattleSettings", app)
+        self.assertIn("vs-battle-background.webp", css)
+        self.assertTrue((ROOT / "assets/images/vs-battle-background.webp").is_file())
+
     def test_scene_columns_and_camera_stack_cannot_force_grid_overflow(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
 
